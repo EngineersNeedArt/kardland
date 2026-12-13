@@ -1,31 +1,33 @@
 // ------------------------------------------------------------------------- prepare_modal_window ()
+// Returns an object with open () and close () functions for the modal.
 
 prepare_modal_window = function (modalID, closeID)
 {
 	var modalElement = document.getElementById (modalID);
 	var closeElement = document.getElementById (closeID);
-	
-	// Hide modal element when close element clicked.
-	closeElement.onclick = function ()
+
+	var open = function ()
+	{
+		modalElement.style.display = "block";
+	};
+
+	var close = function ()
 	{
 		modalElement.style.display = "none";
-	}
-	
-	// When the user clicks anywhere outside of the modal element, close it.
-	window.onclick = function (event)
+	};
+
+	// Hide modal element when close element clicked.
+	closeElement.onclick = close;
+
+	// When the user clicks anywhere outside of the modal element, close it. (Added as a listener,
+	// rather than assigned to window.onclick, so that more than one modal can be prepared.)
+	window.addEventListener ('click', function (event)
 	{
 		if (event.target == modalElement)
 		{
-			modalElement.style.display = "none";
+			close ();
 		}
-	}
+	}, false);
 
-	// When the user clicks anywhere outside of the modal element, close it.
-	close = function ()
-	{
-		modalElement.style.display = "none";
-	}
-	
-	return {close : close};
+	return {open : open, close : close};
 };
-

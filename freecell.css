@@ -73,3 +73,17 @@ html, body
 	width: 100%;
 /*	border: 1px solid rgba(0, 255, 0, 1);*/
 }
+
+/* "Game #" label above the buttons in the left sidebar */
+.game_number
+{
+	margin: 0;
+	text-align: center;
+	color: rgba(0, 0, 0, 0.67);
+}
+
+.game_number_note
+{
+	font-size: 12px;
+	color: #A00;
+}

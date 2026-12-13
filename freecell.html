@@ -16,7 +16,9 @@
 		<a href="index.html">
 		<img src="images/KardLandLogo.svg" width="128" id="logo" draggable="false">
 		</a>
-		<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
+		<p id="game_number" class="game_number unselectable" style="position:absolute; bottom:162px; left:0; width:160px;"></p>
+		<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:120px; left:26px; width:92px;">New Game</span>
+		<span id="choose_button" class="pillbutton unselectable" onclick="choose_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">Pick Game</span>
 		<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
 		<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
 	</div>
@@ -49,7 +51,9 @@
 		<div class="text_box" style="width:416px;">
 			<p class="text_heading">Esoterica:</p>
 			<p>&bull; You may <span class="red_text">bring a card back down from the foundation</span> and return it to the tableau. This is called "worrying back" a card and is, I understand, technically not allowed in FreeCell. If you want to play "pure" then resist the temptation to worry back a card. It has saved a few of my games though.</p>
+			<p>&bull; Every deal has a <span class="red_text">game number</span> (shown above the buttons), the same numbering Microsoft FreeCell uses. Click "Pick Game" to play a particular deal, or share a deal with a link like <i>freecell.html?game=617</i>. Game #11982 is famously impossible &mdash; it is one of only eight deals in the first million known to have no solution.</p>
 			<p>&bull; Note: <span class="red_text">cards you worry-back are not automatically put away again</span> &mdash; you'll have to put them away yourself. This is true also for cards moved back down when you click the "Undo" button.</p>
+			<p>&bull; <span class="red_text">Undo takes back a whole move</span> &mdash; the card(s) you moved along with any cards that were then put away in the foundation for you.</p>
 		</div>
 	</div>
 </div>
@@ -59,7 +63,7 @@
 	<div class="modal-content" style="width:480px;">
 		<span class="close_modal" id="gameover_close">&times;</span>
 		<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
-		<p class="modal_header" style="text-align:center;">Congratulations, you completed FreeCell!</p>
+		<p class="modal_header" style="text-align:center;">Congratulations, you completed FreeCell game #<span id="gameover_deal"></span>!</p>
 		<br>
 		<p class="modal_text" style="text-align:center;">FreeCell games played: <span class="modal_text" id="gameover_played">0</span></p>
 		<p class="modal_text" style="text-align:center;">FreeCell games won: <span class="modal_text" id="gameover_won">0</span></p>
@@ -68,8 +72,23 @@
 	</div>
 </div>
 
+<!-- Choose Game Modal Window -->
+<div id="choose_modal" class="modal">
+	<div class="modal-content" style="width:420px;">
+		<span class="close_modal" id="choose_close">&times;</span>
+		<p class="modal_header">Choose a game</p>
+		<br>
+		<p class="modal_text">Enter a game number from 1 to 1,000,000. The deals are the same as in Microsoft FreeCell, so game #617 here is game #617 there.</p>
+		<br>
+		<form id="choose_form" onsubmit="choose_form_submit(); return false;" style="margin:0 26px;">
+			<input type="number" id="choose_number" class="text_input" min="1" max="1000000" step="1" placeholder="Game number" style="width:180px;">
+			<button type="submit" class="pillbutton unselectable" style="display:inline-block; margin-left:12px; width:80px;">Deal</button>
+		</form>
+		<p class="modal_text text_error" id="choose_error"></p>
+	</div>
+</div>
+
 <script type="text/javascript" src="scripts/fiftytwo.js"></script>
-<script type="text/javascript" src="scripts/kardland.js"></script>
 <script type="text/javascript" src="scripts/modal.js"></script>
 <script type="text/javascript" src="scripts/freecell.js"></script>
 	

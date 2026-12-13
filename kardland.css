@@ -209,6 +209,14 @@ input[type="text"], input[type="password"]
     text-decoration: none;
 }
 
+/* Disabled pill buttons don't light up. */
+.pillbutton.nohover:hover,
+.pillbutton.nohover:active
+{
+    background: white;
+    cursor: default;
+}
+
 .buy_me_a_coffee
 {
 	font-family: arial;

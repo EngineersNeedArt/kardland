@@ -9,7 +9,12 @@ autoPutAwayCards = [];
 fieldWidth = 0;
 gameOver = false;
 playerHasNotYetMoved = true;
-loggedIn = false;
+currentDealNumber = null;
+
+// Microsoft FreeCell game numbers. Of the first million deals these eight are known to have
+// no solution (11982 is the only one among the original 32,000).
+var maxDealNumber = 1000000;
+var impossibleDeals = [11982, 146692, 186216, 455889, 495505, 512118, 517776, 781948];
 
 // ---------------------------------------------------------------------------------- layoutTable ()
 
@@ -702,6 +707,7 @@ function displayGameOver () {
 	
 	var gamesWon = indicate_won_freecell ()
 	
+	document.getElementById ('gameover_deal').innerHTML = currentDealNumber;
 	document.getElementById ('gameover_played').innerHTML = gamesPlayed;
 	document.getElementById ('gameover_won').innerHTML = gamesWon;
 	document.getElementById ('gameover_modal').style.display = "block";
@@ -710,6 +716,9 @@ function displayGameOver () {
 // ---------------------------------------------------------------------------- animationComplete ()
 
 function animationComplete (table) {
+	// Undo is not available while cards are moving; now that they've stopped, it may be.
+	evaulateUndoState ();
+	
 	if (gameOver) {
 		setTimeout (displayGameOver, 750);
 	}
@@ -735,9 +744,9 @@ function evaluate_if_game_over () {
 	return gameOver;
 }
 
-// ----------------------------------------------------------------------------- new_button_click ()
+// ------------------------------------------------------------------------------- start_new_game ()
 
-function new_button_click () {
+function start_new_game (dealNumber) {
 	gameOver = false;
 	table.reset ();
 	
@@ -747,14 +756,95 @@ function new_button_click () {
 		fieldNode.removeChild (fieldNode.firstChild);
 	}
 	
-	// Replace 'null' with Microsoft FreeCell game number; only impossible game known: 11982.
-	begin_game (null);
+	begin_game (dealNumber);
+}
+
+// ----------------------------------------------------------------------------- new_button_click ()
+
+function new_button_click () {
+	start_new_game (random_deal_number ());
+}
+
+// -------------------------------------------------------------------------- choose_button_click ()
+
+function choose_button_click () {
+	var numberField = document.getElementById ('choose_number');
+	
+	document.getElementById ('choose_error').innerHTML = '';
+	numberField.value = '';
+	choose_modal.open ();
+	numberField.focus ();
+}
+
+// --------------------------------------------------------------------------- choose_form_submit ()
+
+function choose_form_submit () {
+	var dealNumber = parse_deal_number (document.getElementById ('choose_number').value);
+	
+	if (dealNumber) {
+		choose_modal.close ();
+		start_new_game (dealNumber);
+	} else {
+		document.getElementById ('choose_error').innerHTML = 'Please enter a whole number from 1 to 1,000,000.';
+	}
+}
+
+// --------------------------------------------------------------------------- random_deal_number ()
+
+function random_deal_number () {
+	return Math.floor (Math.random () * maxDealNumber) + 1;
+}
+
+// ---------------------------------------------------------------------------- parse_deal_number ()
+// Returns the game number in 'text', or null if it is not a valid game number.
+
+function parse_deal_number (text) {
+	var dealNumber;
+	
+	if ((text === null) || (!/^\s*\d+\s*$/.test (text))) {
+		return null;
+	}
+	
+	dealNumber = parseInt (text, 10);
+	if ((dealNumber < 1) || (dealNumber > maxDealNumber)) {
+		return null;
+	}
+	
+	return dealNumber;
+}
+
+// ------------------------------------------------------------------------ deal_number_from_url ()
+// A specific game can be linked to as: freecell.html?game=617
+
+function deal_number_from_url () {
+	return parse_deal_number (new URLSearchParams (window.location.search).get ('game'));
+}
+
+// --------------------------------------------------------------------------- display_deal_number ()
+
+function display_deal_number (dealNumber) {
+	var label = 'Game #' + dealNumber;
+	
+	if (impossibleDeals.indexOf (dealNumber) >= 0) {
+		label += '<br><span class="game_number_note">(known to be impossible)</span>';
+	}
+	document.getElementById ('game_number').innerHTML = label;
+	
+	// Keep the address bar pointing at this deal so it can be bookmarked or shared.
+	try {
+		history.replaceState (null, '', '?game=' + dealNumber);
+	} catch (e) {
+		// Some browsers refuse this for local files; the game plays fine without it.
+	}
 }
 
 // ---------------------------------------------------------------------------- undo_button_click ()
 
 function undo_button_click () {
-	table.undo ();
+	// The table will undo any move; it is up to us to only allow honest ones.
+	if (table.canUndo ()) {
+		table.undo ();
+	}
 	evaulateUndoState ();
 }
 
@@ -797,6 +887,8 @@ function evaluate_table () {
 
 function begin_game (dealNumber) {
 	playerHasNotYetMoved = true;
+	currentDealNumber = dealNumber;
+	display_deal_number (dealNumber);
 	
 	// Create deck of cards, shuffle them, all face up.
 	var deck = table.newDeck (false);
@@ -831,6 +923,7 @@ window.onload = function () {
 	
 	// Prepare 'Game Over' modal window.
 	gameover_modal = prepare_modal_window ('gameover_modal', 'gameover_close');
+	choose_modal = prepare_modal_window ('choose_modal', 'choose_close');
 	
 	// Layout the FreeCell stacks.
 	layoutTable ();
@@ -842,7 +935,6 @@ window.onload = function () {
 	table.cardDoubleClicked = cardDoubleClicked;
 	table.animationComplete = animationComplete;
 	
-	// Replace 'null' with Microsoft FreeCell game number; only impossible game known: 11982.
-	// One of the easiest deals: 11987.
-	begin_game (null);
+	// Play the game number in the address (freecell.html?game=617), otherwise a random one.
+	begin_game (deal_number_from_url () || random_deal_number ());
 }

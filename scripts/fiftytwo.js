@@ -31,6 +31,7 @@ var fiftytwo = fiftytwo || {};
 // _domImage
 // _hRandom
 // _vRandom
+// _seen          <- true once the player has had a chance to see the card's face.
 // ------------- Methods --------------
 // _suitForIndex (index)
 // _rankForIndex (index)
@@ -52,6 +53,7 @@ fiftytwo.Card = function (index, imagePath, faceUp)
 	this._domImage = null;
 	this._hRandom = Math.floor (Math.random () * 3) - 1;	// Value from -1 to 1.
 	this._vRandom = Math.floor (Math.random () * 3) - 1;	// Value from -1 to 1.
+	this._seen = false;
 	
 	// Call after other properties (like faceUp) have been assigned.
 	this.setIndex (index);
@@ -517,6 +519,7 @@ fiftytwo.Card.prototype._getDOMElement = function ()
 // indexOfCard (card)             <- returns index of card (if card is not in stack: returns -1).
 // topCard ()                     <- top card on stack (last card in _cards[] array).
 // setPlaceholderImage (imageSrc) <- image to display as a placeholder when no cards, null clears.
+// setClickableWhenEmpty (flag)   <- when empty, clicks on the stack call table's cardClicked (null, stack).
 // 
 // ------------------- Private --------------------
 // ------------------ Properties ------------------
@@ -530,6 +533,7 @@ fiftytwo.Card.prototype._getDOMElement = function ()
 // _wasStyleTop
 // _hitTestRect
 // _cardsInFlight[]
+// _clickableWhenEmpty
 // ------------------- Methods --------------------
 // _updateDOMElement ()
 // _getDOMElement ()
@@ -574,6 +578,7 @@ fiftytwo.Stack = function (hSpread, vSpread)
 	this._wasStyleTop = 0;
 	this._hitTestRect = null;
 	this._cardsInFlight = [];
+	this._clickableWhenEmpty = false;
 };
 
 // --------------------------------------------------------------------------- setHSpreadFaceDown ()
@@ -679,6 +684,21 @@ fiftytwo.Stack.prototype.setPlaceholderImage = function (imageSrc)
 			this._createDOMImage ();
 		}
 	}
+	
+	return this;
+};
+
+// ----------------------------------------------------------------------- setClickableWhenEmpty ()
+// An empty stack normally ignores the mouse. Set this for a stack the player can click on when 
+// it is empty (like the stock in Klondike, to turn the waste back over). The click is reported 
+// to the table's cardClicked () with a null card.
+
+fiftytwo.Stack.prototype.setClickableWhenEmpty = function (clickable)
+{
+	"use strict";
+	
+	this._clickableWhenEmpty = clickable;
+	this._updateDOMElement ();
 	
 	return this;
 };
@@ -804,6 +824,19 @@ fiftytwo.Stack.prototype._updateDOMElement = function ()
 		{
 			element.style.zIndex = 0;
 		}
+		
+		// With cards, the element sits over the top card and so must let the mouse through to it. 
+		// Only an empty stack that wants clicks takes the mouse.
+		if ((count === 0) && (this._clickableWhenEmpty))
+		{
+			element.style.pointerEvents = 'auto';
+			element.style.cursor = 'pointer';
+		}
+		else
+		{
+			element.style.pointerEvents = 'none';
+			element.style.cursor = '';
+		}
 	}
 };
 
@@ -829,14 +862,14 @@ fiftytwo.Stack.prototype._click = function (event)
 		event.which = event.button;
 	}
 	
-	// Only left-button double clicks.
+	// Only left-button clicks.
 	if (event.which > 1)
 	{
 		return;
 	}
 	
 	// Call through to table.	
-	this._tableContaining._cardClicked (null);
+	this._tableContaining._cardClicked (null, this);
 };
 
 // ------------------------------------------------------------------------------- _getDOMElement ()
@@ -858,9 +891,9 @@ fiftytwo.Stack.prototype._getDOMElement = function ()
 		element.style.position = 'absolute';
 		element.style.backgroundColor = 'transparent';
 		// element.style.backgroundBlendMode = 'multiply';
-		element.style.pointerEvents = 'none';	// MUST
+		element.style.pointerEvents = 'none';	// MUST (see _updateDOMElement () for the exception)
 		element.className = 'fiftytwo_stack';
-		element.style.cursor = 'pointer';
+		element.onclick = this._click.bind (this);
 		
 		// Assign.
 		this._domElement = element;
@@ -1520,6 +1553,7 @@ fiftytwo.Action = function (type)
 	this._cards = [];
 	this._sourceStack = null;
 	this._destStack = null;
+	this._revealed = false;		// True if this action showed the player a card they had not yet seen.
 };
 
 // ------------------------------------------------------------------------------- _reverseAction ()
@@ -1902,14 +1936,38 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // moveTopCardFromStackToStack (srcStack, destStack, animate)
 // appendCardElementsToElement (element)
 // newDeck (includeJokers)
-// shuffle (cardArray)
+// shuffle (cardArray, dealNumber)  <- dealNumber (optional): deal Microsoft FreeCell game number.
+// microsoftDealOrder (dealNumber)  <- card indices in the order Microsoft FreeCell deals them.
 // flipCards (cardArray, faceUp)
+// beginMove ()                     <- marks the start of a player move (see "Undo" below).
+// canUndo (allowReveals)           <- true if the player's last move may (honestly) be taken back.
+// undo ()                          <- takes back the player's last move (all of its actions).
 // canDragCardFromStack (card, stack)
 // canDragStackFromStackToStack (stack, srcStack, destStack)
 // cardDragCompleted (table)
 // cardDoubleClicked (card, stackContaining)
+// cardClicked (card, stackContaining)  <- card is null when an empty (clickable) stack is clicked.
 // animationComplete (table)
 // ...
+// 
+// --------------- Undo ---------------
+// Every undo-able call (moveTopCardFromStackToStack (), flipTopCard (), etc.) and every completed 
+// drag pushes one action onto the undo stack. Actions are grouped into player moves: the table 
+// starts a new move whenever the player begins a drag, clicks or double-clicks. Any actions that 
+// follow (a game putting cards away automatically, flipping a card over) belong to that move. A 
+// game with some other control that changes the cards should call beginMove () first.
+// 
+// canUndo () is honest: it is false for a move that showed the player a card they had not seen 
+// before (and so for anything before it), otherwise undo could be used to peek. A card counts as 
+// seen once it has been face up and visible (top of its stack, or in a stack spread so face-up 
+// cards show) when the table comes to rest: after the game handles the player's input, when the 
+// animation queue empties, and after an undo. In a game where every card is dealt face up 
+// (FreeCell) nothing is ever revealed and so every move can be undone.
+// 
+// Whether to allow cheating is up to the game, not the table: undo () takes back the last move 
+// whether or not canUndo () approves. canUndo (true) says whether there is any move to take back 
+// at all (a game might offer a "Cheat Undo" when canUndo () is false but canUndo (true) is not). 
+// Cards seen before a move was undone stay seen, so playing them again reveals nothing new.
 // 
 // ------------- Private --------------
 // ------------ Properties ------------
@@ -1917,6 +1975,7 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // _sourceStack
 // _lastStackHit
 // _actions
+// _moveStarts     <- index in _actions[] where each player move begins.
 // _dragShadowElement
 // _cardsToLoad
 // _loadCompletionFunction
@@ -1927,7 +1986,11 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // _mouseUp (event)
 // _mouseMoved (event)
 // _cardDoubleClicked (card)
-// _cardClicked (card)
+// _cardClicked (card, emptyStack)
+// _beginMove ()
+// _lastMoveStart ()
+// _noteCardsSeen ()
+// _noteCardsSeenIfAtRest ()
 // ...
 //
 // ---------------------------------------------------------------------------------------- Table ()
@@ -1945,9 +2008,14 @@ fiftytwo.Table = function (cardImagesPath)
 	this._sourceStack = null;
 	this._lastStackHit = null;
 	this._actions = [];
+	this._moveStarts = [];
 	this._animations = [];
 	this._animating = false;
 	this._intervalID = 0;
+	
+	// Bind the document-level drag handlers once so the same function objects can later be removed.
+	this._boundMouseUp = this._mouseUp.bind (this);
+	this._boundMouseMoved = this._mouseMoved.bind (this);
 	
 	// Load the images needed for the cards.
 	this._imageCache = new fiftytwo.ImageCache (cardImagesPath);
@@ -2128,6 +2196,9 @@ fiftytwo.Table.prototype._executeAnimation = function ()
 			clearInterval (this._intervalID);
 			this._intervalID = 0;
 			this._animating = false;
+			
+			// The table has come to rest: note the cards the player can now see.
+			this._noteCardsSeen ();
 			
 			// Call completion method (user can overide).
 			this.animationComplete (this);
@@ -2416,7 +2487,8 @@ fiftytwo.Table.prototype.newDeck = function (includeJokers)
 };
 
 // -------------------------------------------------------------------------------------- shuffle ()
-// TODO: perform "Windows" shuffle if 'dealNumber' passed in.
+// If 'dealNumber' is passed in (and cardArray is a single 52-card deck) the cards are put in the
+// order Microsoft FreeCell would deal for that game number. Otherwise a random shuffle.
 
 fiftytwo.Table.prototype.shuffle = function (cardArray, dealNumber)
 {
@@ -2424,7 +2496,28 @@ fiftytwo.Table.prototype.shuffle = function (cardArray, dealNumber)
 	var index = cardArray.length;
 	var otherIndex;
 	var temp;
-	
+	var dealOrder;
+	var cardsByIndex;
+	var i;
+
+	if ((dealNumber) && (cardArray.length === 52))
+	{
+		// Look up each card by its index, then lay them out in the order Microsoft would deal them.
+		cardsByIndex = [];
+		for (i = 0; i < 52; i += 1)
+		{
+			cardsByIndex[cardArray[i]._index] = cardArray[i];
+		}
+
+		dealOrder = this.microsoftDealOrder (dealNumber);
+		for (i = 0; i < 52; i += 1)
+		{
+			cardArray[i] = cardsByIndex[dealOrder[i]];
+		}
+
+		return cardArray;
+	}
+
 	// While there remain elements to shuffle...
 	while (index !== 0)
 	{
@@ -2439,6 +2532,67 @@ fiftytwo.Table.prototype.shuffle = function (cardArray, dealNumber)
 	}
 	
 	return cardArray;
+};
+
+// --------------------------------------------------------------------------- microsoftDealOrder ()
+// Returns the 52 card indices (1 to 52) in the order Microsoft FreeCell deals game 'dealNumber'.
+// Cards are dealt in that order row by row across the eight columns, left to right. Valid for
+// game numbers 1 to 1,000,000 (the range later versions of Windows offer).
+//
+// This reproduces the Microsoft C runtime's rand () (a linear congruential generator seeded
+// with the game number) and the original FreeCell shuffle. Microsoft numbers its cards
+// rank * 4 + suit, with suits ordered clubs, diamonds, hearts, spades; fiftytwo orders its
+// suits diamonds, clubs, hearts, spades, so clubs and diamonds swap when converting.
+
+fiftytwo.Table.prototype.microsoftDealOrder = function (dealNumber)
+{
+	"use strict";
+	var seed = dealNumber;
+	var remaining = 52;
+	var deck = [];
+	var order = [];
+	var i;
+	var j;
+	var msCard;
+	var msRank;
+	var msSuit;
+
+	// The Microsoft C runtime rand (): only bits 16 to 30 of the state are returned so
+	// arithmetic modulo 2^31 is enough (and stays exact in a Javascript number).
+	function msRand ()
+	{
+		seed = ((seed * 214013) + 2531011) % 2147483648;
+		return Math.floor (seed / 65536) & 0x7FFF;
+	}
+
+	for (i = 0; i < 52; i += 1)
+	{
+		deck[i] = i;
+	}
+
+	for (i = 0; i < 52; i += 1)
+	{
+		// Pick a card from those remaining, then fill its slot with the last remaining card.
+		j = msRand () % remaining;
+		msCard = deck[j];
+		remaining -= 1;
+		deck[j] = deck[remaining];
+
+		// Convert from Microsoft's card numbering to a fiftytwo card index.
+		msRank = Math.floor (msCard / 4);
+		msSuit = msCard % 4;
+		if (msSuit === 0)
+		{
+			msSuit = 1;		// Clubs.
+		}
+		else if (msSuit === 1)
+		{
+			msSuit = 0;		// Diamonds.
+		}
+		order.push ((msSuit * 13) + msRank + 1);
+	}
+
+	return order;
 };
 
 // ------------------------------------------------------------------------------------ flipCards ()
@@ -2488,28 +2642,181 @@ fiftytwo.Table.prototype._doAction = function (action)
 
 // ----------------------------------------------------------------------------------------- undo ()
 
+// Takes back the player's last move: every action since the move began, most recent first. This 
+// is done even if the move revealed cards (canUndo () would say no); deciding whether to allow 
+// that is up to the game. Nothing is done while cards are moving, or if there is no player move.
+
 fiftytwo.Table.prototype.undo = function ()
 {
 	"use strict";
+	var moveStart;
 	
-	// Pop last action off of stack.
-	var action = this._actions.pop ();
-		
-	// Perform its reverse action.
-	if (action)
+	if (!this.canUndo (true))
 	{
-		this._doAction (action._reverseAction ());
+		return;
 	}
+	
+	moveStart = this._lastMoveStart ();
+	while (this._actions.length > moveStart)
+	{
+		// Pop last action off of stack, perform its reverse action.
+		this._doAction (this._actions.pop ()._reverseAction ());
+	}
+	this._moveStarts.pop ();
+	
+	// Undo doesn't animate, so the table is at rest again.
+	this._noteCardsSeen ();
 };
 
 // -------------------------------------------------------------------------------------- canUndo ()
+// True if there is a player move to take back, it showed the player no card they had not seen 
+// before, and no cards are in motion. Pass true for 'allowReveals' to ignore whether the move 
+// showed new cards (is there any move that undo () could take back?). Only reads the table: by 
+// the time it is at rest, the last move has already been flagged if it revealed anything.
 
-fiftytwo.Table.prototype.canUndo = function ()
+fiftytwo.Table.prototype.canUndo = function (allowReveals)
+{
+	"use strict";
+	var moveStart;
+	var i;
+	
+	if (this._animating)
+	{
+		return false;
+	}
+	
+	moveStart = this._lastMoveStart ();
+	if (moveStart < 0)
+	{
+		return false;
+	}
+	
+	if (allowReveals)
+	{
+		return true;
+	}
+	
+	for (i = moveStart; i < this._actions.length; i += 1)
+	{
+		if (this._actions[i]._revealed)
+		{
+			return false;
+		}
+	}
+	
+	return true;
+};
+
+// ------------------------------------------------------------------------------------ beginMove ()
+// Marks the start of a player move. The table calls this itself when the player drags, clicks or 
+// double-clicks; a game only needs to call it for some other control (a button, say) that moves 
+// or flips cards.
+
+fiftytwo.Table.prototype.beginMove = function ()
 {
 	"use strict";
 	
-	// Pop last action off of stack.
-	return ((this._actions) && (this._actions.length > 0));
+	this._beginMove ();
+};
+
+// ----------------------------------------------------------------------------------- _beginMove ()
+
+fiftytwo.Table.prototype._beginMove = function ()
+{
+	"use strict";
+	var count = this._actions.length;
+	var lastStart = this._moveStarts.length - 1;
+	
+	// Normally the cards were noted when the table last came to rest. This is a backstop for a 
+	// game that changes the cards some other way (on a timer, say, without animating them).
+	this._noteCardsSeen ();
+	
+	// A move that ended up doing nothing (no actions) is simply replaced by this one.
+	if ((lastStart >= 0) && (this._moveStarts[lastStart] >= count))
+	{
+		this._moveStarts[lastStart] = count;
+	}
+	else
+	{
+		this._moveStarts.push (count);
+	}
+};
+
+// ---------------------------------------------------------------------- _noteCardsSeenIfAtRest ()
+// Called once the game has handled a player's input. If the game started any animation, the cards 
+// are noted instead when the animation queue empties.
+
+fiftytwo.Table.prototype._noteCardsSeenIfAtRest = function ()
+{
+	"use strict";
+	
+	if (!this._animating)
+	{
+		this._noteCardsSeen ();
+	}
+};
+
+// ------------------------------------------------------------------------------- _lastMoveStart ()
+// Index in _actions[] where the last move that did something begins, -1 if there is none. (Actions 
+// from before the player's first move, like turning over cards after the deal, are not a move.)
+
+fiftytwo.Table.prototype._lastMoveStart = function ()
+{
+	"use strict";
+	
+	// Drop moves that ended up with no actions.
+	while ((this._moveStarts.length > 0) && 
+			(this._moveStarts[this._moveStarts.length - 1] >= this._actions.length))
+	{
+		this._moveStarts.pop ();
+	}
+	
+	if (this._moveStarts.length === 0)
+	{
+		return -1;
+	}
+	
+	return this._moveStarts[this._moveStarts.length - 1];
+};
+
+// ------------------------------------------------------------------------------- _noteCardsSeen ()
+// Marks every card the player can see now as seen. If any of them had not been seen before, the 
+// most recent action is flagged as having revealed a card. Called only when the table comes to 
+// rest (a move is finished and nothing is animating), never in the middle of a move: dealing 
+// three cards one on top of the other leaves the player seeing only the last of them. (Cards 
+// shown face up while animating are not counted — call it a bonus for the attentive player.)
+
+fiftytwo.Table.prototype._noteCardsSeen = function ()
+{
+	"use strict";
+	var revealed = false;
+	var stack;
+	var card;
+	var spread;
+	var i;
+	var j;
+	
+	for (i = 0; i < this.stacks.length; i += 1)
+	{
+		stack = this.stacks[i];
+		spread = ((stack.hSpread !== 0) || (stack.vSpread !== 0));
+		for (j = 0; j < stack.numberOfCards; j += 1)
+		{
+			card = stack._cards[j];
+			
+			// A face-up card is visible if it is on top, or if face-up cards in this stack are spread.
+			if ((card.faceUp) && (!card._seen) && ((spread) || (j === stack.numberOfCards - 1)))
+			{
+				card._seen = true;
+				revealed = true;
+			}
+		}
+	}
+	
+	if ((revealed) && (this._actions.length > 0))
+	{
+		this._actions[this._actions.length - 1]._revealed = true;
+	}
 };
 
 // ---------------------------------------------------------------------------------------- reset ()
@@ -2522,6 +2829,7 @@ fiftytwo.Table.prototype.reset = function ()
 	this._sourceStack = null;
 	this._lastStackHit = null;
 	this._actions = [];
+	this._moveStarts = [];
 	this._animations = [];
 	this._animating = false;
 	if (this._intervalID)
@@ -2619,6 +2927,9 @@ fiftytwo.Table.prototype._beginDragCardFromStack = function (event, card, stack)
 	allowed = this._allowedDragCardFromStack (card, stack);
 	if (allowed)
 	{
+		// A drag is the start of a new player move.
+		this._beginMove ();
+		
 		// Store away the stack the card(s) came from.
 		this._sourceStack = stack;
 	
@@ -2645,17 +2956,17 @@ fiftytwo.Table.prototype._beginDragCardFromStack = function (event, card, stack)
 		
 		if (document.addEventListener)
 		{
-			document.addEventListener ('mouseup', this._mouseUp.bind (this), false);
-			document.addEventListener ('mousemove', this._mouseMoved.bind (this), false);
-			// document.addEventListener ('touchend', this._mouseUp.bind (this), false);
-			// document.addEventListener ('touchmove', this._mouseMoved.bind (this), false);
+			document.addEventListener ('mouseup', this._boundMouseUp, false);
+			document.addEventListener ('mousemove', this._boundMouseMoved, false);
+			// document.addEventListener ('touchend', this._boundMouseUp, false);
+			// document.addEventListener ('touchmove', this._boundMouseMoved, false);
 		}
 		else if (document.attachEvent)
 		{
-			document.attachEvent ('onmouseup', this._mouseUp.bind (this));
-			document.attachEvent ('onmousemove', this._mouseMoved.bind (this));
-			// document.attachEvent ('ontouchend', this._mouseUp.bind (this));
-			// document.attachEvent ('ontouchmove', this._mouseMoved.bind (this));
+			document.attachEvent ('onmouseup', this._boundMouseUp);
+			document.attachEvent ('onmousemove', this._boundMouseMoved);
+			// document.attachEvent ('ontouchend', this._boundMouseUp);
+			// document.attachEvent ('ontouchmove', this._boundMouseMoved);
 		}
 		else
 		{
@@ -2845,17 +3156,17 @@ fiftytwo.Table.prototype._mouseUp = function (event)
 	// Remove all event handlers
 	if (document.removeEventListener)
 	{
-		document.removeEventListener ('mouseup', this._mouseUp, false);
-		document.removeEventListener ('mousemove', this._mouseMoved, false);
-		// document.removeEventListener ('touchend', this._mouseUp, false);
-		// document.removeEventListener ('touchmove', this._mouseMoved, false);
+		document.removeEventListener ('mouseup', this._boundMouseUp, false);
+		document.removeEventListener ('mousemove', this._boundMouseMoved, false);
+		// document.removeEventListener ('touchend', this._boundMouseUp, false);
+		// document.removeEventListener ('touchmove', this._boundMouseMoved, false);
 	}
 	else if (document.detachEvent)
 	{
-		document.detachEvent ('onmouseup', this._mouseUp);
-		document.detachEvent ('onmousemove', this._mouseMoved);
-		// document.detachEvent ('ontouchend', this._mouseUp);
-		// document.detachEvent ('ontouchmove', this._mouseMoved);
+		document.detachEvent ('onmouseup', this._boundMouseUp);
+		document.detachEvent ('onmousemove', this._boundMouseMoved);
+		// document.detachEvent ('ontouchend', this._boundMouseUp);
+		// document.detachEvent ('ontouchmove', this._boundMouseMoved);
 	}
 	else
 	{
@@ -2867,6 +3178,7 @@ fiftytwo.Table.prototype._mouseUp = function (event)
 	
 	// Method to be over-ridden.
 	this.cardDragCompleted (this, cardsMoved);
+	this._noteCardsSeenIfAtRest ();
 	
 	this._draggingStack = null;
 	this._sourceStack = null;
@@ -2881,20 +3193,28 @@ fiftytwo.Table.prototype._cardDoubleClicked = function (card)
 	
 	if (!this._animating)
 	{
+		// A double-click is the start of a new player move.
+		this._beginMove ();
+		
 		// Call into method intended to be over-ridden.
 		this.cardDoubleClicked (card, card._stackContaining);
+		this._noteCardsSeenIfAtRest ();
 	}
 };
 
 // --------------------------------------------------------------------------------- _cardClicked ()
 
-fiftytwo.Table.prototype._cardClicked = function (card)
+fiftytwo.Table.prototype._cardClicked = function (card, emptyStack)
 {
 	"use strict";
 	
 	if (!this._animating)
 	{
-		// Call into method intended to be over-ridden.
-		this.cardClicked (card, card._stackContaining);
+		// A click is the start of a new player move.
+		this._beginMove ();
+		
+		// Call into method intended to be over-ridden. (No card if an empty stack was clicked.)
+		this.cardClicked (card, card ? card._stackContaining : emptyStack);
+		this._noteCardsSeenIfAtRest ();
 	}
 };
