@@ -31,7 +31,6 @@ var fiftytwo = fiftytwo || {};
 // _domImage
 // _hRandom
 // _vRandom
-// _seen          <- true once the player has had a chance to see the card's face.
 // ------------- Methods --------------
 // _suitForIndex (index)
 // _rankForIndex (index)
@@ -53,7 +52,6 @@ fiftytwo.Card = function (index, imagePath, faceUp)
 	this._domImage = null;
 	this._hRandom = Math.floor (Math.random () * 3) - 1;	// Value from -1 to 1.
 	this._vRandom = Math.floor (Math.random () * 3) - 1;	// Value from -1 to 1.
-	this._seen = false;
 	
 	// Call after other properties (like faceUp) have been assigned.
 	this.setIndex (index);
@@ -1553,7 +1551,7 @@ fiftytwo.Action = function (type)
 	this._cards = [];
 	this._sourceStack = null;
 	this._destStack = null;
-	this._revealed = false;		// True if this action showed the player a card they had not yet seen.
+	this._final = false;		// True if the game said this action may not (honestly) be undone.
 };
 
 // ------------------------------------------------------------------------------- _reverseAction ()
@@ -1933,17 +1931,20 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // stackWithIdentifier (identifier)
 // stacksWithRole (role)
 // dealCardToStack (card, stack)
-// moveTopCardFromStackToStack (srcStack, destStack, animate)
+// moveTopCardFromStackToStack (srcStack, destStack, animate, undoable)  <- undoable: see "Undo".
+// flipTopCard (stack, animate, undoable)
+// moveTopCardFromStackToStackAndFlip (srcStack, destStack, animate, undoable)
 // appendCardElementsToElement (element)
 // newDeck (includeJokers)
 // shuffle (cardArray, dealNumber)  <- dealNumber (optional): deal Microsoft FreeCell game number.
 // microsoftDealOrder (dealNumber)  <- card indices in the order Microsoft FreeCell deals them.
 // flipCards (cardArray, faceUp)
 // beginMove ()                     <- marks the start of a player move (see "Undo" below).
-// canUndo (allowReveals)           <- true if the player's last move may (honestly) be taken back.
+// canUndo (allowFinal)             <- true if the player's last move may (honestly) be taken back.
 // undo ()                          <- takes back the player's last move (all of its actions).
 // canDragCardFromStack (card, stack)
 // canDragStackFromStackToStack (stack, srcStack, destStack)
+// isDragUndoable (stack, srcStack, destStack)  <- asked when a drag completes (see "Undo").
 // cardDragCompleted (table)
 // cardDoubleClicked (card, stackContaining)
 // cardClicked (card, stackContaining)  <- card is null when an empty (clickable) stack is clicked.
@@ -1957,17 +1958,17 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // follow (a game putting cards away automatically, flipping a card over) belong to that move. A 
 // game with some other control that changes the cards should call beginMove () first.
 // 
-// canUndo () is honest: it is false for a move that showed the player a card they had not seen 
-// before (and so for anything before it), otherwise undo could be used to peek. A card counts as 
-// seen once it has been face up and visible (top of its stack, or in a stack spread so face-up 
-// cards show) when the table comes to rest: after the game handles the player's input, when the 
-// animation queue empties, and after an undo. In a game where every card is dealt face up 
-// (FreeCell) nothing is ever revealed and so every move can be undone.
+// Some moves should not be taken back: undoing them would let the player try one path, see the 
+// consequence, and then take another (dealing from the stock in Klondike, say, or turning over a 
+// card in the tableau). Which moves those are is up to the game. Pass false for 'undoable' to any 
+// of the undo-able calls above to make the move it belongs to final; for a drag, the table asks 
+// the game's isDragUndoable () (the default says yes). canUndo () is false when the last move is 
+// final, and so nothing before it can be undone either. In FreeCell nothing is final.
 // 
-// Whether to allow cheating is up to the game, not the table: undo () takes back the last move 
-// whether or not canUndo () approves. canUndo (true) says whether there is any move to take back 
-// at all (a game might offer a "Cheat Undo" when canUndo () is false but canUndo (true) is not). 
-// Cards seen before a move was undone stay seen, so playing them again reveals nothing new.
+// Whether a final move may be taken back anyway is also up to the game: undo () takes back the 
+// last move whether or not canUndo () approves. canUndo (true) says whether there is any move to 
+// take back at all (a game might offer a "Cheat Undo" when canUndo () is false but canUndo (true) 
+// is not).
 // 
 // ------------- Private --------------
 // ------------ Properties ------------
@@ -1989,8 +1990,6 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // _cardClicked (card, emptyStack)
 // _beginMove ()
 // _lastMoveStart ()
-// _noteCardsSeen ()
-// _noteCardsSeenIfAtRest ()
 // ...
 //
 // ---------------------------------------------------------------------------------------- Table ()
@@ -2197,9 +2196,6 @@ fiftytwo.Table.prototype._executeAnimation = function ()
 			this._intervalID = 0;
 			this._animating = false;
 			
-			// The table has come to rest: note the cards the player can now see.
-			this._noteCardsSeen ();
-			
 			// Call completion method (user can overide).
 			this.animationComplete (this);
 		}
@@ -2260,8 +2256,10 @@ fiftytwo.Table.prototype.dealCardToStack = function (card, stack)
 // ------------------------------------------------------------------ moveTopCardFromStackToStack ()
 // Undo-able. This should be called from clients so that
 // a proper undo action is pushed to the action stack.
+// Pass false for 'undoable' if the move this is a part of
+// should be final (omitted means undoable).
 
-fiftytwo.Table.prototype.moveTopCardFromStackToStack = function (srcStack, destStack, animate)
+fiftytwo.Table.prototype.moveTopCardFromStackToStack = function (srcStack, destStack, animate, undoable)
 {
 	"use strict";
 	// Remove top card from source stack.
@@ -2282,6 +2280,7 @@ fiftytwo.Table.prototype.moveTopCardFromStackToStack = function (srcStack, destS
 		action._destStack = destStack;
 		
 		// Push action onto stack.
+		action._final = (undoable === false);
 		this._actions.push (action);
 		
 		// Create an animation, enqueue.
@@ -2299,8 +2298,10 @@ fiftytwo.Table.prototype.moveTopCardFromStackToStack = function (srcStack, destS
 // ---------------------------------------------------------------------------------- flipTopCard ()
 // Undo-able. This should be called from clients so that
 // a proper undo action is pushed to the action stack.
+// Pass false for 'undoable' if the move this is a part of
+// should be final (omitted means undoable).
 
-fiftytwo.Table.prototype.flipTopCard = function (stack, animate)
+fiftytwo.Table.prototype.flipTopCard = function (stack, animate, undoable)
 {
 	"use strict";
 	var card = stack.topCard ();
@@ -2327,6 +2328,7 @@ fiftytwo.Table.prototype.flipTopCard = function (stack, animate)
 		// Create an action object to represent the change in the game state. Push onto stack.
 		action = new fiftytwo.Action ('flip');
 		action._cards.push (card);
+		action._final = (undoable === false);
 		this._actions.push (action);
 		
 		// Create an animation, enqueue.
@@ -2344,8 +2346,10 @@ fiftytwo.Table.prototype.flipTopCard = function (stack, animate)
 // ----------------------------------------------------------- moveTopCardFromStackToStackAndFlip ()
 // Undo-able. This should be called from clients so that
 // a proper undo action is pushed to the action stack.
+// Pass false for 'undoable' if the move this is a part of
+// should be final (omitted means undoable).
 
-fiftytwo.Table.prototype.moveTopCardFromStackToStackAndFlip = function (srcStack, destStack, animate)
+fiftytwo.Table.prototype.moveTopCardFromStackToStackAndFlip = function (srcStack, destStack, animate, undoable)
 {
 	"use strict";
 	// Remove top card from source stack.
@@ -2378,6 +2382,7 @@ fiftytwo.Table.prototype.moveTopCardFromStackToStackAndFlip = function (srcStack
 		action._destStack = destStack;
 		
 		// Push action onto stack.
+		action._final = (undoable === false);
 		this._actions.push (action);
 		
 		// Create an animation, enqueue.
@@ -2643,8 +2648,8 @@ fiftytwo.Table.prototype._doAction = function (action)
 // ----------------------------------------------------------------------------------------- undo ()
 
 // Takes back the player's last move: every action since the move began, most recent first. This 
-// is done even if the move revealed cards (canUndo () would say no); deciding whether to allow 
-// that is up to the game. Nothing is done while cards are moving, or if there is no player move.
+// is done even if the move is final (canUndo () would say no); deciding whether to allow that is 
+// up to the game. Nothing is done while cards are moving, or if there is no player move.
 
 fiftytwo.Table.prototype.undo = function ()
 {
@@ -2663,18 +2668,14 @@ fiftytwo.Table.prototype.undo = function ()
 		this._doAction (this._actions.pop ()._reverseAction ());
 	}
 	this._moveStarts.pop ();
-	
-	// Undo doesn't animate, so the table is at rest again.
-	this._noteCardsSeen ();
 };
 
 // -------------------------------------------------------------------------------------- canUndo ()
-// True if there is a player move to take back, it showed the player no card they had not seen 
-// before, and no cards are in motion. Pass true for 'allowReveals' to ignore whether the move 
-// showed new cards (is there any move that undo () could take back?). Only reads the table: by 
-// the time it is at rest, the last move has already been flagged if it revealed anything.
+// True if there is a player move to take back, the game did not make it final, and no cards are 
+// in motion. Pass true for 'allowFinal' to ignore whether the move is final (is there any move 
+// that undo () could take back?).
 
-fiftytwo.Table.prototype.canUndo = function (allowReveals)
+fiftytwo.Table.prototype.canUndo = function (allowFinal)
 {
 	"use strict";
 	var moveStart;
@@ -2691,14 +2692,14 @@ fiftytwo.Table.prototype.canUndo = function (allowReveals)
 		return false;
 	}
 	
-	if (allowReveals)
+	if (allowFinal)
 	{
 		return true;
 	}
 	
 	for (i = moveStart; i < this._actions.length; i += 1)
 	{
-		if (this._actions[i]._revealed)
+		if (this._actions[i]._final)
 		{
 			return false;
 		}
@@ -2727,10 +2728,6 @@ fiftytwo.Table.prototype._beginMove = function ()
 	var count = this._actions.length;
 	var lastStart = this._moveStarts.length - 1;
 	
-	// Normally the cards were noted when the table last came to rest. This is a backstop for a 
-	// game that changes the cards some other way (on a timer, say, without animating them).
-	this._noteCardsSeen ();
-	
 	// A move that ended up doing nothing (no actions) is simply replaced by this one.
 	if ((lastStart >= 0) && (this._moveStarts[lastStart] >= count))
 	{
@@ -2739,20 +2736,6 @@ fiftytwo.Table.prototype._beginMove = function ()
 	else
 	{
 		this._moveStarts.push (count);
-	}
-};
-
-// ---------------------------------------------------------------------- _noteCardsSeenIfAtRest ()
-// Called once the game has handled a player's input. If the game started any animation, the cards 
-// are noted instead when the animation queue empties.
-
-fiftytwo.Table.prototype._noteCardsSeenIfAtRest = function ()
-{
-	"use strict";
-	
-	if (!this._animating)
-	{
-		this._noteCardsSeen ();
 	}
 };
 
@@ -2777,46 +2760,6 @@ fiftytwo.Table.prototype._lastMoveStart = function ()
 	}
 	
 	return this._moveStarts[this._moveStarts.length - 1];
-};
-
-// ------------------------------------------------------------------------------- _noteCardsSeen ()
-// Marks every card the player can see now as seen. If any of them had not been seen before, the 
-// most recent action is flagged as having revealed a card. Called only when the table comes to 
-// rest (a move is finished and nothing is animating), never in the middle of a move: dealing 
-// three cards one on top of the other leaves the player seeing only the last of them. (Cards 
-// shown face up while animating are not counted — call it a bonus for the attentive player.)
-
-fiftytwo.Table.prototype._noteCardsSeen = function ()
-{
-	"use strict";
-	var revealed = false;
-	var stack;
-	var card;
-	var spread;
-	var i;
-	var j;
-	
-	for (i = 0; i < this.stacks.length; i += 1)
-	{
-		stack = this.stacks[i];
-		spread = ((stack.hSpread !== 0) || (stack.vSpread !== 0));
-		for (j = 0; j < stack.numberOfCards; j += 1)
-		{
-			card = stack._cards[j];
-			
-			// A face-up card is visible if it is on top, or if face-up cards in this stack are spread.
-			if ((card.faceUp) && (!card._seen) && ((spread) || (j === stack.numberOfCards - 1)))
-			{
-				card._seen = true;
-				revealed = true;
-			}
-		}
-	}
-	
-	if ((revealed) && (this._actions.length > 0))
-	{
-		this._actions[this._actions.length - 1]._revealed = true;
-	}
 };
 
 // ---------------------------------------------------------------------------------------- reset ()
@@ -2857,6 +2800,18 @@ fiftytwo.Table.prototype.canDragCardFromStack = function (card, stack)
 // ----------------------------------------------------------------- canDragStackFromStackToStack ()
 
 fiftytwo.Table.prototype.canDragStackFromStackToStack = function (stack, srcStack, destStack)
+{
+	"use strict";
+	
+	// Default implementation always returns true.
+	return true;
+};
+
+// ------------------------------------------------------------------------------- isDragUndoable ()
+// Asked when the player drags cards ('stack') from srcStack to destStack. Return false to make the 
+// move final (see "Undo" above).
+
+fiftytwo.Table.prototype.isDragUndoable = function (stack, srcStack, destStack)
 {
 	"use strict";
 	
@@ -3147,6 +3102,9 @@ fiftytwo.Table.prototype._mouseUp = function (event)
 		action._sourceStack = this._sourceStack;
 		action._destStack = stackHit;
 		
+		// Ask the game whether this drag may be undone.
+		action._final = !this.isDragUndoable (dragStack, this._sourceStack, stackHit);
+		
 		// Push action onto stack.
 		this._actions.push (action);
 		
@@ -3178,7 +3136,6 @@ fiftytwo.Table.prototype._mouseUp = function (event)
 	
 	// Method to be over-ridden.
 	this.cardDragCompleted (this, cardsMoved);
-	this._noteCardsSeenIfAtRest ();
 	
 	this._draggingStack = null;
 	this._sourceStack = null;
@@ -3198,7 +3155,6 @@ fiftytwo.Table.prototype._cardDoubleClicked = function (card)
 		
 		// Call into method intended to be over-ridden.
 		this.cardDoubleClicked (card, card._stackContaining);
-		this._noteCardsSeenIfAtRest ();
 	}
 };
 
@@ -3215,6 +3171,5 @@ fiftytwo.Table.prototype._cardClicked = function (card, emptyStack)
 		
 		// Call into method intended to be over-ridden. (No card if an empty stack was clicked.)
 		this.cardClicked (card, card ? card._stackContaining : emptyStack);
-		this._noteCardsSeenIfAtRest ();
 	}
 };

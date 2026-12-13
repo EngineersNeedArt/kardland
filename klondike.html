@@ -20,7 +20,6 @@
 	fieldWidth = 0;
 	gameOver = false;
 	playerHasNotYetMoved = true;
-	gameCheated = false;	// Set once "Cheat Undo" is used this game.
 	cardsToDeal = 3;
 	
 	// ------------------------------------------------------------------------------ layoutTable ()
@@ -398,10 +397,10 @@
 					indicateCardWasAutoPutAway (topCard);
 					didPutAwayCard = true;
 					
-					// Flip card beneath.
+					// Flip card beneath. (Final: no taking back a move once you've seen what it uncovered.)
 					card = stack.topCard();
 					if ((card) && (!card.faceUp)) {
-						table.flipTopCard (stack, true);
+						table.flipTopCard (stack, true, false);
 					}
 				}
 			}
@@ -435,29 +434,24 @@
 		for (i = 0; i < count; i += 1) {
 			card = columnStacks[i].topCard();
 			if ((card) && (!card.faceUp)) {
-				table.flipTopCard (columnStacks[i], true);
+				// Final: no taking back a move once you've seen what it uncovered.
+				table.flipTopCard (columnStacks[i], true, false);
 			}
 		}
 	}
 	
 	// ------------------------------------------------------------------------ evaulateUndoState ()
 	
-	// Three states: an honest "Undo"; "Cheat Undo" when the last move showed cards you hadn't seen 
-	// (undoing it would let you peek); or disabled when there is nothing to undo.
+	// Undo is honest: it is disabled after a move that dealt from the stock or turned over a card 
+	// (undoing it would let you peek), as well as when there is nothing to undo.
 	
 	function evaulateUndoState () {
 		var undoButton = document.getElementById ('undo_button');
 		
 		if (table.canUndo ()) {
-			undoButton.innerHTML = 'Undo';
 			undoButton.style.color = '#000000';
 			undoButton.className = "pillbutton unselectable";
-		} else if (table.canUndo (true)) {
-			undoButton.innerHTML = 'Cheat Undo';
-			undoButton.style.color = '';
-			undoButton.className = "pillbutton unselectable cheat";
 		} else {
-			undoButton.innerHTML = 'Undo';
 			undoButton.style.color = '#999999';
 			undoButton.className = "pillbutton unselectable nohover";
 		}
@@ -590,13 +584,12 @@
 
 	// ------------------------------------------------------------------------ indicate_won_klondike ()
 
-	// Games won using "Cheat Undo" are counted on their own, apart from honest wins.
-	
 	function indicate_won_klondike () {
-		var key = gameCheated ? "KARDLAND0_KLONDIKE_WON_CHEATING" : "KARDLAND0_KLONDIKE_WON";
-		var gamesWon = +(localStorage.getItem (key));
+		var gamesWon = +(localStorage.getItem ("KARDLAND0_KLONDIKE_WON"));
 		gamesWon += 1;
-		localStorage.setItem (key, gamesWon);
+		localStorage.setItem ("KARDLAND0_KLONDIKE_WON", gamesWon);
+		
+		return gamesWon;
 	}
 
 	// -------------------------------------------------------------------------- displayGameOver ()
@@ -608,13 +601,10 @@
 			gamesPlayed = 0;
 		}
 		
-		indicate_won_klondike ();
+		var gamesWon = indicate_won_klondike ();
 		
-		document.getElementById ('gameover_header').innerHTML = gameCheated ? 
-				'You completed Klondike&hellip; with a little help from Cheat Undo!' : 'Congratulations, you completed Klondike!';
 		document.getElementById ('gameover_played').innerHTML = gamesPlayed;
-		document.getElementById ('gameover_won').innerHTML = +(localStorage.getItem ("KARDLAND0_KLONDIKE_WON"));
-		document.getElementById ('gameover_won_cheating').innerHTML = +(localStorage.getItem ("KARDLAND0_KLONDIKE_WON_CHEATING"));
+		document.getElementById ('gameover_won').innerHTML = gamesWon;
 		document.getElementById ('gameover_modal').style.display = "block";
 	}
 	
@@ -667,11 +657,8 @@
 	// ------------------------------------------------------------------------ undo_button_click ()
 	
 	function undo_button_click () {
+		// The table will undo any move; only allow honest ones.
 		if (table.canUndo ()) {
-			table.undo ();
-		} else if (table.canUndo (true)) {
-			// "Cheat Undo": the move showed cards you hadn't seen. Allowed, but noted.
-			gameCheated = true;
 			table.undo ();
 		}
 		evaulateUndoState ();
@@ -699,7 +686,8 @@
 			}
 			
 			do {
-				table.moveTopCardFromStackToStackAndFlip (dealStack, wasteStack, true);
+				// Final: no taking back a deal once you've seen the cards.
+				table.moveTopCardFromStackToStackAndFlip (dealStack, wasteStack, true, false);
 				count = count - 1;
 			} while (count > 0);
 		}
@@ -749,7 +737,6 @@
 	
 	function begin_game (dealNumber) {
 		playerHasNotYetMoved = true;
-		gameCheated = false;
 		
 		// Create deck of cards, shuffle them.
 		var deck = table.newDeck (false);
@@ -850,7 +837,7 @@
 				<p class="text_heading">Esoterica:</p>
 				<p>&bull; You may <span class="red_text">bring a card back down from the foundation</span> and return it to the tableau. This is called "worrying back" a card. I am not aware as to whether this is considered legal in Klondike. This version of Klondike allows it though and allowing it slightly increases your chance of winning Klondike.</p>
 				<p>&bull; Note: <span class="red_text">cards you worry-back are not automatically put away again</span> &mdash; you'll have to put them away yourself. This is true also for cards moved back down when you click the "Undo" button.</p>
-				<p>&bull; <span class="red_text">Undo is honest.</span> You can take back a move, but not one that showed you a card you hadn't seen yet &mdash; turning over a card in the tableau, dealing from the stock, or uncovering a card in the waste. Otherwise Undo would let you peek. When a move like that is the last one you made, the button becomes <span class="red_text">"Cheat Undo"</span>. Go ahead and use it if you want to know what would have happened had you played differently &mdash; we won't tell. But a game you win after using it is counted separately from your honest wins.</p>
+				<p>&bull; <span class="red_text">Undo is honest.</span> You can take back a move, but not one that dealt from the stock or turned over a card in the tableau &mdash; otherwise Undo would let you peek. After a move like that, the "Undo" button is grayed out.</p>
 			</div>
 		</div>
 	</div>
@@ -860,11 +847,10 @@
 		<div class="modal-content" style="width:480px;">
 			<span class="close_modal" id="gameover_close">&times;</span>
 			<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
-			<p class="modal_header" style="text-align:center;" id="gameover_header">Congratulations, you completed Klondike!</p>
+			<p class="modal_header" style="text-align:center;">Congratulations, you completed Klondike!</p>
 			<br>
 			<p class="modal_text" style="text-align:center;">Klondike (3 card deal) games played: <span class="modal_text" id="gameover_played">0</span></p>
 			<p class="modal_text" style="text-align:center;">Klondike (3 card deal) games won: <span class="modal_text" id="gameover_won">0</span></p>
-			<p class="modal_text" style="text-align:center;">Games won with Cheat Undo: <span class="modal_text" id="gameover_won_cheating">0</span></p>
 			<br>
 			<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
 		</div>
