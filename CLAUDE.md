@@ -38,7 +38,7 @@ members. In brief:
   Positions and spreads are in **card-width units** (`hPos 1.2` ≈ one card plus a gap), not pixels.
   `role` is a string the game chooses (`'FOUNDATION'`, `'TABLEAU'`, …) to find stacks by later.
   A negative `vPos` anchors from the bottom.
-- Stack setters, chainable: `.setPlaceholderImage (src)`, `.setVSpreadFaceDown (s)` /
+- Stack setters, chainable (every engine setter returns its object): `.setPlaceholderImage (src)`, `.setVSpreadFaceDown (s)` /
   `.setHSpreadFaceDown (s)` (tighter spread for face-down cards), `.setClickableWhenEmpty (true)`.
 - `table.setCardWidth (px)` (height follows at 2.5:3.5). Games pick a width from the field width on
   load and on resize (see `size_the_card_table` in `freecell.js`).

@@ -518,6 +518,9 @@ fiftytwo.Card.prototype._getDOMElement = function ()
 // topCard ()                     <- top card on stack (last card in _cards[] array).
 // setPlaceholderImage (imageSrc) <- image to display as a placeholder when no cards, null clears.
 // setClickableWhenEmpty (flag)   <- when empty, clicks on the stack call table's cardClicked (null, stack).
+// setHSpreadFaceDown (spread)    <- hSpread used after face-down cards (default: hSpread).
+// setVSpreadFaceDown (spread)    <- vSpread used after face-down cards (default: vSpread).
+// Setters return the stack, so calls chain: addNewStack (...).setPlaceholderImage (...).
 // 
 // ------------------- Private --------------------
 // ------------------ Properties ------------------
@@ -585,15 +588,19 @@ fiftytwo.Stack.prototype.setHSpreadFaceDown = function (spread)
 {
 	"use strict";
 	this.hSpreadFaceDown = spread;
-}
+	
+	return this;
+};
 
-// --------------------------------------------------------------------------- setHSpreadFaceDown ()
+// --------------------------------------------------------------------------- setVSpreadFaceDown ()
 
 fiftytwo.Stack.prototype.setVSpreadFaceDown = function (spread)
 {
 	"use strict";
 	this.vSpreadFaceDown = spread;
-}
+	
+	return this;
+};
 
 // ---------------------------------------------------------------------------------- cardAtIndex ()
 
@@ -1927,7 +1934,8 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // cardHeight      <- .
 // cardWidth       <- .
 // ------------- Methods --------------
-// addNewStack (identifier, role, hPos, vPos, hSpread, vSpread) <- .
+// setCardWidth (width)            <- card height follows (2.5:3.5); returns the table.
+// addNewStack (identifier, role, hPos, vPos, hSpread, vSpread) <- returns the new stack.
 // stackWithIdentifier (identifier)
 // stacksWithRole (role)
 // dealCardToStack (card, stack)
@@ -2051,6 +2059,8 @@ fiftytwo.Table.prototype.setCardWidth = function (width)
 			this.stacks[i]._relayout ();
 		}
 	}
+	
+	return this;
 };
 
 // ---------------------------------------------------------------------------------- addNewStack ()
