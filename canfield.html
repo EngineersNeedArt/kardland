@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kardland - Canfield</title>
+<link rel="icon" type="image/png" href="http://www.kardland.com/favicon.png">
+<link rel="icon" type="image/vnd.microsoft.icon" href="http://www.kardland.com/favicon.ico">
+<link rel="stylesheet" type="text/css" href="kardland.css">
+<link rel="stylesheet" type="text/css" href="canfield.css">
+</head>
+
+<body>
+
+<div id="content">
+
+	<div id="leftsidebar" class="unselectable">
+		<a href="index.html">
+		<img src="images/KardLandLogo.svg" width="128" id="logo" draggable="false">
+		</a>
+		<p id="base_rank" class="base_rank unselectable" style="position:absolute; bottom:114px; left:0; width:160px;"></p>
+		<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
+		<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
+		<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+	</div>
+
+	<div id="header">
+		<p class="buy_me_a_coffee">
+			Enjoy this ad-free game? <a href="https://ko-fi.com/engineersneedart">Buy me a <s>sake</s> coffee&hellip;</a>
+		</p>
+	</div>
+
+	<div id="field" class="unselectable" style="background:url(images/CanfieldLabel.svg) bottom right no-repeat">
+	</div>
+<!-- 416, 448, 480, 512, 544, 576, 608 -->
+	<div id="basement" class="unselectable">
+		<div class="text_box" style="width:416px;">
+			<img src="images/canfield_regions.svg" width="200" draggable="false" class="illustration">
+			<p class="text_heading">What is Canfield?</p>
+			<p>A solitaire with a gambling past. The story goes that Richard Canfield, who ran a casino in Saratoga Springs at the turn of the twentieth century, sold players a deck for fifty dollars and paid them five dollars for every card they got to the foundations. Few games are won outright, so the house usually came out ahead.</p>
+			<p class="text_heading">How to play Canfield:</p>
+			<p>Thirteen cards are dealt to the reserve (only its top card is face up), one card to each of the four tableau columns, and one card to a foundation. That card's rank is the <span class="red_text">base rank</span> for this game (shown above the buttons): every foundation starts with a card of that rank and is built up by suit, wrapping from King to Ace as needed. Tableau columns build down in alternating colors, also wrapping from Ace to King. A column that becomes empty is filled from the reserve; once the reserve is empty any card may go there. Deal three cards at a time from the stock to the waste, going through the stock as often as you like.</p>
+		</div>
+
+		<div class="text_box" style="width:576px;">
+			<p class="text_heading">Short cuts:</p>
+			<p>&bull; Coming soon.</p>
+		</div>
+
+		<div class="text_box" style="width:416px;">
+			<p class="text_heading">Esoterica:</p>
+			<p>&bull; Coming soon.</p>
+		</div>
+	</div>
+</div>
+
+<!-- Game Over Modal Window -->
+<div id="gameover_modal" class="modal">
+	<div class="modal-content" style="width:480px;">
+		<span class="close_modal" id="gameover_close">&times;</span>
+		<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
+		<p class="modal_header" style="text-align:center;">Congratulations, you completed Canfield!</p>
+		<br>
+		<p class="modal_text" style="text-align:center;">Canfield games played: <span class="modal_text" id="gameover_played">0</span></p>
+		<p class="modal_text" style="text-align:center;">Canfield games won: <span class="modal_text" id="gameover_won">0</span></p>
+		<br>
+		<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
+	</div>
+</div>
+
+<script type="text/javascript" src="scripts/fiftytwo.js"></script>
+<script type="text/javascript" src="scripts/modal.js"></script>
+<script type="text/javascript" src="scripts/canfield.js"></script>
+
+</body>
+</html>
