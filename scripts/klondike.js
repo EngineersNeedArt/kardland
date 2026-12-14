@@ -261,7 +261,6 @@ function foundationShouldTakeCardSmart (card, table) {
 	var i;
 	var stack;
 	var topCard;
-	var oppositeFoundationCard;
 
 	// Walk foundations finding the lowest black ranking card and lowest red ranking cards.
 	for (i = 0; i < count; i += 1) {
@@ -313,45 +312,17 @@ function foundationShouldTakeCardSmart (card, table) {
 				stackToPutAwayTo = stack;
 			}
 
-			// Third pass: put up if both opposite color foundations are built 
-			// up to within two of the card's rank (also Microsoft way).
+			// Third pass: put up if both opposite color foundations are built up to
+			// within one of the card's rank: every card of the other color it could hold
+			// is already up (also Microsoft way). A looser fourth pass (NETCell way) once
+			// put cards up that might still be needed; double-click and auto put-away now
+			// make only moves that can't cost the player the game.
 			if (((card.suit === cardSuit.DIAMONDS) || (card.suit === cardSuit.HEARTS)) && 
 					(card.rank <= (lowestBlackFoundationRank + 1))) {
 				stackToPutAwayTo = stack;
 			} else if (((card.suit === cardSuit.CLUBS) || (card.suit === cardSuit.SPADES)) && 
 					(card.rank <= (lowestRedFoundationRank + 1))) {
 				stackToPutAwayTo = stack;
-			}
-
-			// Fourth pass: there is one case we will also allow, if card ranks 
-			// is within 2 greater than both the opposite color's foundation ranks 
-			// AND within 3 of its same-color-opposite-suit foundation card (NETCell way).
-			if (!stackToPutAwayTo) {
-				if ((card.suit === cardSuit.DIAMONDS) && (card.rank <= (lowestBlackFoundationRank + 2))) {
-					// Top card of 'opposite' (Hearts) foundation (same color, other suit).
-					oppositeFoundationCard = foundationStacks[2].topCard ();
-					if ((oppositeFoundationCard) && (card.rank <= (oppositeFoundationCard.rank + 3))) {
-						stackToPutAwayTo = stack;
-					}
-				} else if ((card.suit === cardSuit.CLUBS) && (card.rank <= (lowestRedFoundationRank + 2))) {
-					// Top card of 'opposite' (Spades) foundation (same color, other suit).
-					oppositeFoundationCard = foundationStacks[3].topCard ();
-					if ((oppositeFoundationCard) && (card.rank <= (oppositeFoundationCard.rank + 3))) {
-						stackToPutAwayTo = stack;
-					}
-				} else if ((card.suit === cardSuit.HEARTS) && (card.rank <= (lowestBlackFoundationRank + 2))) {
-					// Top card of 'opposite' (Diamonds) foundation (same color, other suit).
-					oppositeFoundationCard = foundationStacks[0].topCard ();
-					if ((oppositeFoundationCard) && (card.rank <= (oppositeFoundationCard.rank + 3))) {
-						stackToPutAwayTo = stack;
-					}
-				} else if ((card.suit === cardSuit.SPADES) && (card.rank <= (lowestRedFoundationRank + 2))) {
-					// Top card of 'opposite' (Clubs) foundation (same color, other suit).
-					oppositeFoundationCard = foundationStacks[1].topCard ();
-					if ((oppositeFoundationCard) && (card.rank <= (oppositeFoundationCard.rank + 3))) {
-						stackToPutAwayTo = stack;
-					}
-				}
 			}
 		}
 	}

@@ -105,6 +105,11 @@ members. In brief:
 - **Auto put-away** uses the same "prudent" rule in every game (don't put a card up while a card
   of the other color might still need it in the tableau), and Klondike and Canfield leave the waste
   alone while there's stock to deal. Canfield counts ranks from its base rank.
+- **Only safe moves are made for the player.** Auto put-away and double-click put a card up only
+  when both foundations of the other color are within one rank of it, so every card it could hold
+  is already up (`foundationShouldTakeCardSmart` in each game). A looser rule (within two, the
+  "NETCell way") was dropped because it could cost a game. When the safe rule says no, double-click
+  tries the tableau first: a card there can still go up on the player's next move.
 
 ## Placeholders and table markings
 

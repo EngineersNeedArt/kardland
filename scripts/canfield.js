@@ -232,7 +232,6 @@ function foundationShouldTakeCardSmart (card) {
 	var hearts = table.stackWithIdentifier ('HEARTS').numberOfCards;
 	var spades = table.stackWithIdentifier ('SPADES').numberOfCards;
 	var lowestOtherColor = red ? Math.min (clubs, spades) : Math.min (diamonds, hearts);
-	var sameColorOtherSuit;
 	
 	if (!stack) {
 		return null;
@@ -243,22 +242,11 @@ function foundationShouldTakeCardSmart (card) {
 		return stack;
 	}
 	
-	// Both foundations of the other color are built to within one of this card.
+	// Both foundations of the other color are built to within one of this card: every card of the
+	// other color it could hold is already up. (A looser rule, within two of the other color and
+	// three of the partner suit, could put up a card still needed; double-click and auto put-away
+	// make only moves that can't cost the player the game.)
 	if (rank <= lowestOtherColor + 1) {
-		return stack;
-	}
-	
-	// Within two of the other color, and within three of its same-color partner suit.
-	if (card.suit === cardSuit.DIAMONDS) {
-		sameColorOtherSuit = hearts;
-	} else if (card.suit === cardSuit.HEARTS) {
-		sameColorOtherSuit = diamonds;
-	} else if (card.suit === cardSuit.CLUBS) {
-		sameColorOtherSuit = spades;
-	} else {
-		sameColorOtherSuit = clubs;
-	}
-	if ((rank <= lowestOtherColor + 2) && (rank <= sameColorOtherSuit + 3)) {
 		return stack;
 	}
 	
