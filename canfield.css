@@ -79,8 +79,8 @@ html, body
 #field_label
 {
 	position: absolute;
-	right: 0;
-	bottom: 0;
+	right: 10px;
+	bottom: 10px;
 	width: 200px;
 	height: 54px;
 	pointer-events: none;
@@ -104,6 +104,27 @@ html, body
    is the outline, then the base rank and the suit, centered. The artwork files are used as masks,
    so the colors come from here. They are light (a warm, ivory white and a light red) because dark
    markings barely show on the dark walnut. */
+/* The purse: what the game has paid or cost so far, Canfield's casino terms (see update_purse ()).
+   Drawn between the waste and the tableau; its position and font size follow the card size. */
+#purse
+{
+	position: absolute;
+	z-index: 0;
+	pointer-events: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: "Arial", Helvetica, sans-serif;
+	font-weight: bold;
+	white-space: nowrap;
+	color: rgba(255, 240, 220, 0.6);
+}
+
+#purse.in_debt
+{
+	color: rgba(255, 120, 110, 0.7);
+}
+
 .stack_marking
 {
 	position: absolute;

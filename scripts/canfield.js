@@ -37,6 +37,12 @@ var suitGlyphForSuit = ['', 'diamondGlyph', 'clubGlyph', 'heartGlyph', 'spadeGly
 // add_stack_markings ().
 var stackMarkings = [];
 
+// The purse: Richard Canfield sold the deck for $50 and paid $5 for each card put up. Each game
+// starts over at -$50 (no running tally). See update_purse ().
+var purseCostOfDeck = 50;
+var pursePaidPerCard = 5;
+var purseElement = null;
+
 // ---------------------------------------------------------------------------------- layoutTable ()
 // Top row: stock and waste on the left, the four foundations on the right. Second row: the reserve
 // below the stock, the four tableau columns below the foundations (so each column sits under a
@@ -519,6 +525,7 @@ function animationComplete (table) {
 	// Undo is not available while cards are moving; now that they've stopped, it may be.
 	evaulateUndoState ();
 	update_stack_markings ();
+	update_purse ();
 	
 	if (gameOver) {
 		// Only once: later animations (an Undo, say) must not count the win again.
@@ -547,6 +554,7 @@ function evaluate_if_game_over () {
 function evaluate_table () {
 	determineIfCardsCanBePutAway ();
 	update_stack_markings ();
+	update_purse ();
 	evaulateUndoState ();
 	gameOver = evaluate_if_game_over ();
 }
@@ -649,6 +657,61 @@ function update_stack_markings () {
 	}
 }
 
+// ------------------------------------------------------------------------------------ add_purse ()
+// Puts the purse element first in the field, like the stack markings, so cards draw over it. Called
+// for each new game (the field is emptied).
+
+function add_purse () {
+	"use strict";
+	var fieldNode = document.getElementById ('field');
+	
+	purseElement = document.createElement ('div');
+	purseElement.id = 'purse';
+	purseElement.title = 'Canfield sold the deck for $50 and paid $5 for every card put up.';
+	fieldNode.insertBefore (purseElement, fieldNode.firstChild);
+	update_purse ();
+}
+
+// --------------------------------------------------------------------------------- update_purse ()
+// Shows the game's winnings so far: -$50 for the deck plus $5 for every card on the foundations.
+// The base card the deal puts up doesn't count (the player didn't put it there), so a new game
+// shows -$50 and a won game $205. Computed from the foundations, so Undo takes winnings back too.
+// Centered in the gap between the waste and the foundations, at the top row's height.
+
+function update_purse () {
+	"use strict";
+	var cardsPutUp = -1;
+	var foundations;
+	var amount;
+	var gapLeft;
+	var gapRight;
+	var style;
+	var i;
+	
+	if (!purseElement) {
+		return;
+	}
+	
+	foundations = table.stacksWithRole ('FOUNDATION');
+	for (i = 0; i < foundations.length; i += 1) {
+		cardsPutUp += foundations[i].numberOfCards;
+	}
+	amount = (cardsPutUp * pursePaidPerCard) - purseCostOfDeck;
+	
+	// A true minus sign, not a hyphen.
+	purseElement.textContent = ((amount < 0) ? '\u2212$' : '$') + Math.abs (amount);
+	purseElement.className = (amount < 0) ? 'in_debt' : '';
+	
+	gapLeft = (table.stackWithIdentifier ('WASTE').hPosition + 1.0) * table.cardWidth;
+	gapRight = table.stackWithIdentifier ('DIAMONDS').hPosition * table.cardWidth;
+	style = purseElement.style;
+	style.left = Math.round (gapLeft) + 'px';
+	style.top = '0px';
+	style.width = Math.round (gapRight - gapLeft) + 'px';
+	style.height = table.cardHeight + 'px';
+	style.fontSize = Math.round (table.cardWidth * 0.24) + 'px';
+}
+
 // ------------------------------------------------------------------------------- start_new_game ()
 
 function start_new_game () {
@@ -678,6 +741,7 @@ function undo_button_click () {
 		table.undo ();
 	}
 	update_stack_markings ();
+	update_purse ();
 	evaulateUndoState ();
 }
 
@@ -694,6 +758,7 @@ function size_the_card_table () {
 		table.setCardWidth (100);
 	}
 	update_stack_markings ();
+	update_purse ();
 }
 
 // ---------------------------------------------------------------------------- size_the_basement ()
@@ -727,6 +792,7 @@ function begin_game () {
 		// Load up div elements in html (display the card table).
 		table.appendCardElementsToElement (document.getElementById ('field'));
 		add_stack_markings ();
+		add_purse ();
 		setTimeout (evaluate_table, 1000);
 	});
 }
