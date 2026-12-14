@@ -11,7 +11,7 @@ work is **adding new solitaire games** to the lineup.
 | `scripts/fiftytwo.js` | The card engine. Knows nothing about any game's rules. |
 | `scripts/modal.js` | `prepare_modal_window (modalID, closeID)` → `{open, close}`. Used for win screens and dialogs. |
 | `scripts/freecell.js` + `freecell.html` + `freecell.css` | FreeCell: page markup, page CSS, game logic in its own file. **Model new games on this.** |
-| `klondike.html` + `klondike.css` | Klondike: its game logic is inline in the HTML (older style; don't copy that). |
+| `scripts/klondike.js` + `klondike.html` + `klondike.css` | Klondike: same pattern as FreeCell. |
 | `scripts/canfield.js` + `canfield.html` + `canfield.css` | Canfield: built on FreeCell's pattern. Draws its own markings for empty stacks (see "Placeholders and table markings"). |
 | `index.html` | Home page: one thumbnail per game. |
 | `kardland.css` | Shared styles (pill buttons, text boxes, modals) for every page. |
