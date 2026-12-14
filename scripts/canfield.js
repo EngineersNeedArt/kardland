@@ -6,13 +6,14 @@
 // --------------------------------------------------- canfield_card_image_path_for_rank_and_suit ()
 // The engine has no card art: it asks the game for the path of every card image (see "Card art" in
 // the Table header of fiftytwo.js). The faces are the shared ones in cards/, named rank + suit
-// letter (1d.svg ... 13s.svg). The back is asked for as rank 0 of no suit (cardSuit.UNKNOWN).
+// letter (1d.svg ... 13s.svg). The back is asked for as rank 0 of no suit (cardSuit.UNKNOWN):
+// Canfield has its own.
 
 function canfield_card_image_path_for_rank_and_suit (rank, suit) {
 	"use strict";
 	
 	if (suit === cardSuit.UNKNOWN) {
-		return 'cards/back.png';
+		return 'images/CanfieldCardBack.svg';
 	}
 	
 	return 'cards/' + rank + 'dchs'.charAt (suit - 1) + '.svg';
