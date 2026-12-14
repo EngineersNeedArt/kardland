@@ -35,8 +35,9 @@ var fiftytwo = fiftytwo || {};
 // _suitForIndex (index)
 // _rankForIndex (index)
 // _updateDOMElement ()
-// _mouseDown (event)
+// _pointerDown (event)
 // _doubleClick (event)
+// _click (event)
 // _getDOMElement ()
 
 // ----------------------------------------------------------------------------------------- Card ()
@@ -310,56 +311,35 @@ fiftytwo.Card.prototype._updateDOMElement = function ()
 	}
 };
 
-// ----------------------------------------------------------------------------------- _mouseDown ()
+// --------------------------------------------------------------------------------- _pointerDown ()
+// Pointer events cover the mouse, a finger and a pen alike, so the same code drags with any of them.
 
-fiftytwo.Card.prototype._mouseDown = function (event)
+fiftytwo.Card.prototype._pointerDown = function (event)
 {
 	"use strict";
-	var thisCard;
-	var thisStack;
 	var thisTable;
 	
-	if (!event)
-	{
-		event = window.event;
-	}
-	
-	if (!event.which)
-	{
-		event.which = event.button;
-	}
-	
-	// Only left-button mouse-downs.
-	if (event.which > 1)
+	// Only the first finger on the screen, and only the left mouse button.
+	if ((!event.isPrimary) || (event.button !== 0))
 	{
 		return;
 	}
 	
-	// Get card object.
-	thisCard = this.cardModel;
-	
-	// Stack the card came from.
-	thisStack = thisCard._stackContaining;
-	
-	// Table the stack is associated with.
-	thisTable = thisStack._tableContaining;
+	thisTable = this._stackContaining._tableContaining;
+	thisTable._lastPointerType = event.pointerType;
 	
 	// Call table to prepare to drag the stack (returns false if not allowed).
-	if (!thisTable._beginDragCardFromStack(event, thisCard, thisStack))
+	if (!thisTable._beginDragCardFromStack (event, this, this._stackContaining))
 	{
-		thisCard._domImage.draggable = false;
 		return;
 	}
-	thisCard._domImage.draggable = true;
 	
-	if (event.preventDefault)
-	{
-		event.preventDefault ();
-	}
+	// Keep getting this pointer's events even if it leaves the window mid-drag, so the drop is
+	// never lost and the cards don't stay stuck to the pointer.
+	this._domElement.setPointerCapture (event.pointerId);
 	
-	event.returnValue = false;
-	
-	return false;
+	// No text selection, no native image drag.
+	event.preventDefault ();
 };
 
 // --------------------------------------------------------------------------------- _doubleClick ()
@@ -367,37 +347,17 @@ fiftytwo.Card.prototype._mouseDown = function (event)
 fiftytwo.Card.prototype._doubleClick = function (event)
 {
 	"use strict";
-	var thisCard;
-	var thisStack;
-	var thisTable;
+	var thisTable = this._stackContaining._tableContaining;
 	
-	if (!event)
-	{
-		event = window.event;
-	}
-	
-	if (!event.which)
-	{
-		event.which = event.button;
-	}
-	
-	// Only left-button double clicks.
-	if (event.which > 1)
+	// Only left-button double clicks. Touch double taps are recognized in _click () instead, because
+	// not every mobile browser sends dblclick for them.
+	if ((event.button !== 0) || (thisTable._lastPointerType === 'touch'))
 	{
 		return;
 	}
 	
-	// Get card object.
-	thisCard = this.cardModel;
-	
-	// Stack the card came from.
-	thisStack = thisCard._stackContaining;
-	
-	// Table the stack is associated with.
-	thisTable = thisStack._tableContaining;
-	
 	// Call through to table.	
-	thisTable._cardDoubleClicked (thisCard);
+	thisTable._cardDoubleClicked (this);
 };
 
 // --------------------------------------------------------------------------------------- _click ()
@@ -405,37 +365,33 @@ fiftytwo.Card.prototype._doubleClick = function (event)
 fiftytwo.Card.prototype._click = function (event)
 {
 	"use strict";
-	var thisCard;
-	var thisStack;
-	var thisTable;
+	var thisTable = this._stackContaining._tableContaining;
+	var now;
 	
-	if (!event)
-	{
-		event = window.event;
-	}
-	
-	if (!event.which)
-	{
-		event.which = event.button;
-	}
-	
-	// Only left-button double clicks.
-	if (event.which > 1)
+	// Only left-button clicks.
+	if (event.button !== 0)
 	{
 		return;
 	}
 	
-	// Get card object.
-	thisCard = this.cardModel;
-	
-	// Stack the card came from.
-	thisStack = thisCard._stackContaining;
-	
-	// Table the stack is associated with.
-	thisTable = thisStack._tableContaining;
-	
 	// Call through to table.	
-	thisTable._cardClicked (thisCard);
+	thisTable._cardClicked (this);
+	
+	// A second tap on the same card soon after the first is a double click.
+	if (thisTable._lastPointerType === 'touch')
+	{
+		now = Date.now ();
+		if ((thisTable._lastTapCard === this) && ((now - thisTable._lastTapTime) < 400))
+		{
+			thisTable._lastTapCard = null;
+			thisTable._cardDoubleClicked (this);
+		}
+		else
+		{
+			thisTable._lastTapCard = this;
+			thisTable._lastTapTime = now;
+		}
+	}
 };
 
 // ------------------------------------------------------------------------------- _getDOMElement ()
@@ -455,43 +411,19 @@ fiftytwo.Card.prototype._getDOMElement = function ()
 		// Create image element, append to node element.
 		this._domImage = document.createElement ('img');
 		this._domImage.style.display = 'block';
-		/*
-		if (navigator.userAgent.match ("Chrome"))
-		{
-			this._domImage.style.WebkitTransformStyle = 'flat';
-		}
-		else if (navigator.userAgent.match("Firefox"))
-		{
-			this._domImage.style.MozTransformStyle = 'flat';
-		}
-		else if (navigator.userAgent.match("MSIE"))
-		{
-			this._domImage.style.msTransformStyle = 'flat';
-		}
-		else if (navigator.userAgent.match("Opera"))
-		{
-			this._domImage.style.OTransformStyle = 'flat';
-		}
-		else
-		{
-			this._domImage.style.transformStyle = 'flat';
-		}
-		*/
-		
-		// this._domImage.setAttribute ('alt', this.faceUp ? this.name () : "Card Back");
-		
+		this._domImage.draggable = false;
 		this._domImage.src = this._imagePath + '/' + this._imageName;
 		this._domElement.appendChild (this._domImage);
 		
+		// A touch on a card drags it rather than scrolling or zooming the page, and a long press
+		// doesn't bring up the browser's image menu.
+		this._domElement.style.touchAction = 'none';
+		this._domElement.style.webkitTouchCallout = 'none';
+		
 		// Assign event handlers.
-		this._domElement.onmousedown = this._mouseDown;
-		// this._domElement.touchstart = this._mouseDown;
-		this._domElement.ondblclick = this._doubleClick;
-		this._domElement.onclick = this._click;
-		// this._domElement.ondragstart = function (event)
-		// {
-		// 	console.log ("ondragstart");
-		// };
+		this._domElement.addEventListener ('pointerdown', this._pointerDown.bind (this), false);
+		this._domElement.addEventListener ('dblclick', this._doubleClick.bind (this), false);
+		this._domElement.addEventListener ('click', this._click.bind (this), false);
 	}
 	
 	return this._domElement;
@@ -857,18 +789,8 @@ fiftytwo.Stack.prototype._click = function (event)
 		return;
 	}
 	
-	if (!event)
-	{
-		event = window.event;
-	}
-	
-	if (!event.which)
-	{
-		event.which = event.button;
-	}
-	
 	// Only left-button clicks.
-	if (event.which > 1)
+	if (event.button !== 0)
 	{
 		return;
 	}
@@ -898,7 +820,7 @@ fiftytwo.Stack.prototype._getDOMElement = function ()
 		// element.style.backgroundBlendMode = 'multiply';
 		element.style.pointerEvents = 'none';	// MUST (see _updateDOMElement () for the exception)
 		element.className = 'fiftytwo_stack';
-		element.onclick = this._click.bind (this);
+		element.addEventListener ('click', this._click.bind (this), false);
 		
 		// Assign.
 		this._domElement = element;
@@ -1992,8 +1914,12 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // _highlightStack (stack)
 // _stackHitAtPoint (x, y)
 // _cardElements ()
-// _mouseUp (event)
-// _mouseMoved (event)
+// _dragPointerID      <- the pointer (mouse, finger) doing the current drag.
+// _lastPointerType    <- 'mouse', 'touch' or 'pen': the pointer last pressed on a card.
+// _lastTapCard        <- for recognizing a double tap.
+// _lastTapTime
+// _pointerUp (event)  <- also handles pointercancel.
+// _pointerMoved (event)
 // _cardDoubleClicked (card)
 // _cardClicked (card, emptyStack)
 // _beginMove ()
@@ -2021,8 +1947,12 @@ fiftytwo.Table = function (cardImagesPath)
 	this._intervalID = 0;
 	
 	// Bind the document-level drag handlers once so the same function objects can later be removed.
-	this._boundMouseUp = this._mouseUp.bind (this);
-	this._boundMouseMoved = this._mouseMoved.bind (this);
+	this._boundPointerUp = this._pointerUp.bind (this);
+	this._boundPointerMoved = this._pointerMoved.bind (this);
+	this._dragPointerID = null;
+	this._lastPointerType = 'mouse';
+	this._lastTapCard = null;
+	this._lastTapTime = 0;
 	
 	// Load the images needed for the cards.
 	this._imageCache = new fiftytwo.ImageCache (cardImagesPath);
@@ -2912,40 +2842,27 @@ fiftytwo.Table.prototype._beginDragCardFromStack = function (event, card, stack)
 		this._dragShadowElement.style.zIndex = 53; 	// BOGUS - WHAT IF TWO DECKS?
 		
 		// Store away the initial mouse down location and the initial position of the card.
-		// BOGUS - There was a lot of code to handle other browsers here. Look into restoring that.
 		dragStack._mouseStartX = event.clientX;
 		dragStack._mouseStartY = event.clientY;
 		domElement = card._domElement;
 		dragStack._wasStyleLeft = parseInt (domElement.style.left);
 		dragStack._wasStyleTop = parseInt (domElement.style.top);
 		
-		if (document.addEventListener)
-		{
-			document.addEventListener ('mouseup', this._boundMouseUp, false);
-			document.addEventListener ('mousemove', this._boundMouseMoved, false);
-			// document.addEventListener ('touchend', this._boundMouseUp, false);
-			// document.addEventListener ('touchmove', this._boundMouseMoved, false);
-		}
-		else if (document.attachEvent)
-		{
-			document.attachEvent ('onmouseup', this._boundMouseUp);
-			document.attachEvent ('onmousemove', this._boundMouseMoved);
-			// document.attachEvent ('ontouchend', this._boundMouseUp);
-			// document.attachEvent ('ontouchmove', this._boundMouseMoved);
-		}
-		else
-		{
-			console.log ('Missing: no addEventListener or attachEvent methods.');
-		}
+		// Follow this pointer until it lets go. (A pointercancel is the browser taking the touch
+		// away, say for a system gesture; it ends the drag with the cards going back.)
+		this._dragPointerID = event.pointerId;
+		document.addEventListener ('pointermove', this._boundPointerMoved, false);
+		document.addEventListener ('pointerup', this._boundPointerUp, false);
+		document.addEventListener ('pointercancel', this._boundPointerUp, false);
 	}
 	
 	return allowed;
 }
 
-// ---------------------------------------------------------------------------------- _mouseMoved ()
+// -------------------------------------------------------------------------------- _pointerMoved ()
 // 'this' is a table object.
 
-fiftytwo.Table.prototype._mouseMoved = function (event)
+fiftytwo.Table.prototype._pointerMoved = function (event)
 {
 	"use strict";
 	var dragStack = this._draggingStack;
@@ -2970,7 +2887,7 @@ fiftytwo.Table.prototype._mouseMoved = function (event)
 	var cardElement;
 	var shadowElement = null;
 		
-	if (!dragStack)
+	if ((!dragStack) || (event.pointerId !== this._dragPointerID))
 	{
 		return;
 	}
@@ -3000,13 +2917,12 @@ fiftytwo.Table.prototype._mouseMoved = function (event)
 	}
 	
 	// Move all dragged cards.
-	// BOGUS - There was a lot of code to handle other browsers here. Look into restoring that.
 //	mouseDeltaX = dragStack._wasStyleLeft + (event.clientX - dragStack._mouseStartX);
 //	mouseDeltaY = dragStack._wasStyleTop + (event.clientY - dragStack._mouseStartY);
 	mouseDeltaX = event.clientX - dragStack._mouseStartX;
 	mouseDeltaY = event.clientY - dragStack._mouseStartY;
 	
-//	console.log ('_mouseMoved: mouseDeltaX=' + mouseDeltaX + ', mouseDeltaY' + mouseDeltaY);
+//	console.log ('_pointerMoved: mouseDeltaX=' + mouseDeltaX + ', mouseDeltaY' + mouseDeltaY);
 	
 	cardWidth = this.cardWidth;
 	cardHeight = this.cardHeight;
@@ -3053,7 +2969,7 @@ fiftytwo.Table.prototype._mouseMoved = function (event)
 		cardElement.style.left = (mouseDeltaX + Math.round (cardRect.left)) + 'px';
 		cardElement.style.top = (mouseDeltaY + Math.round (cardRect.top)) + 'px';
 		
-//		console.log ('_mouseMoved: cardRect; left=' + cardRect.left + ', top=' + cardRect.top);
+//		console.log ('_pointerMoved: cardRect; left=' + cardRect.left + ', top=' + cardRect.top);
 	}
 	
 	shadowElement = this._dragShadowElement;
@@ -3064,9 +2980,9 @@ fiftytwo.Table.prototype._mouseMoved = function (event)
 	shadowElement.style.visibility = 'visible';
 };
 
-// ------------------------------------------------------------------------------------- _mouseUp ()
+// ----------------------------------------------------------------------------------- _pointerUp ()
 
-fiftytwo.Table.prototype._mouseUp = function (event)
+fiftytwo.Table.prototype._pointerUp = function (event)
 {
 	"use strict";
 	var dragStack = this._draggingStack;
@@ -3075,13 +2991,18 @@ fiftytwo.Table.prototype._mouseUp = function (event)
 	var cardsMoved = false;
 	var shadowElement;
 	
-	if (!dragStack)
+	if ((!dragStack) || (event.pointerId !== this._dragPointerID))
 	{
 		return;
 	}
 	
-	// Get the stack (if any) mouse is over (coordinates are passed in page space).
-	stackHit = this._stackHitAtPoint (event.clientX, event.clientY);
+	// Get the stack (if any) the pointer is over (coordinates are passed in page space). A cancelled
+	// drag drops nowhere.
+	stackHit = null;
+	if (event.type === 'pointerup')
+	{
+		stackHit = this._stackHitAtPoint (event.clientX, event.clientY);
+	}
 	
 	// See if the stack hit is a valid target.
 	if (stackHit)
@@ -3122,24 +3043,10 @@ fiftytwo.Table.prototype._mouseUp = function (event)
 	}
 	
 	// Remove all event handlers
-	if (document.removeEventListener)
-	{
-		document.removeEventListener ('mouseup', this._boundMouseUp, false);
-		document.removeEventListener ('mousemove', this._boundMouseMoved, false);
-		// document.removeEventListener ('touchend', this._boundMouseUp, false);
-		// document.removeEventListener ('touchmove', this._boundMouseMoved, false);
-	}
-	else if (document.detachEvent)
-	{
-		document.detachEvent ('onmouseup', this._boundMouseUp);
-		document.detachEvent ('onmousemove', this._boundMouseMoved);
-		// document.detachEvent ('ontouchend', this._boundMouseUp);
-		// document.detachEvent ('ontouchmove', this._boundMouseMoved);
-	}
-	else
-	{
-		console.log ('Missing: no removeEventListener or detachEvent methods.');
-	}
+	document.removeEventListener ('pointermove', this._boundPointerMoved, false);
+	document.removeEventListener ('pointerup', this._boundPointerUp, false);
+	document.removeEventListener ('pointercancel', this._boundPointerUp, false);
+	this._dragPointerID = null;
 	
 	shadowElement = this._dragShadowElement;
 	shadowElement.style.visibility = 'hidden';

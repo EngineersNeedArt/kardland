@@ -73,8 +73,8 @@ members. In brief:
 - `canDragStackFromStackToStack (stack, srcStack, destStack)` → may they drop there?
 - `isDragUndoable (stack, srcStack, destStack)` → see Undo.
 - `cardDragCompleted (table, dragged)`: follow-ups after a drop (auto put-away, flips, scoring).
-- `cardDoubleClicked (card, stack)`, `cardClicked (card, stack)`. `card` is null when a
-  clickable empty stack was clicked.
+- `cardDoubleClicked (card, stack)` (a double tap on touch screens too), `cardClicked (card, stack)`.
+  `card` is null when a clickable empty stack was clicked.
 - `animationComplete (table)`
 
 **Undo** (see the "Undo" section of the `Table` header comment)
@@ -172,8 +172,16 @@ restore them after. The browser may keep serving a cached CSS or JS file after a
 with `{cache: 'reload'}` and reload the page.
 
 Known, harmless: the image cache requests joker images `cards/jr.svg` / `cards/jb.svg`, which
-don't exist (two 404s per page). Not supported: touch/mobile (handlers sketched, commented out in
-`fiftytwo.js`). The drag shadow covers only one card when dragging several.
+don't exist (two 404s per page). The drag shadow covers only one card when dragging several.
+
+Input is **Pointer Events**, so mouse, touch and pen share one code path: a card has
+`touch-action: none` (a touch drags it rather than scrolling the page), the drag follows one
+pointer (a second finger is ignored), and `pointercancel` sends the cards back. Mobile browsers
+don't reliably send `dblclick` for a double tap, so the engine recognizes a touch double tap itself
+in `Card._click ()` and calls `cardDoubleClicked` as usual. The game pages have no viewport
+`<meta>` tag, so a phone shows the desktop layout zoomed out; a phone-sized layout is still to be
+designed. To test touch in the built-in browser, dispatch `PointerEvent`s with
+`pointerType: 'touch'` (its own clicks arrive as mouse events even in mobile emulation).
 
 ## Deploying
 
