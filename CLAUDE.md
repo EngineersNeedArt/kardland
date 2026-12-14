@@ -1,8 +1,8 @@
 # Kardland
 
 Solitaire games for the browser, written in plain JavaScript (ES5, no frameworks, no build step),
-served as static files at kardland.com. Currently: FreeCell and Klondike. The ongoing work is
-**adding new solitaire games** to the lineup.
+served as static files at kardland.com. Currently: FreeCell, Klondike and Canfield. The ongoing
+work is **adding new solitaire games** to the lineup.
 
 ## Layout
 
@@ -12,6 +12,7 @@ served as static files at kardland.com. Currently: FreeCell and Klondike. The on
 | `scripts/modal.js` | `prepare_modal_window (modalID, closeID)` → `{open, close}`. Used for win screens and dialogs. |
 | `scripts/freecell.js` + `freecell.html` + `freecell.css` | FreeCell: page markup, page CSS, game logic in its own file. **Model new games on this.** |
 | `klondike.html` + `klondike.css` | Klondike: its game logic is inline in the HTML (older style; don't copy that). |
+| `scripts/canfield.js` + `canfield.html` + `canfield.css` | Canfield: built on FreeCell's pattern. Draws its own markings for empty stacks (see "Placeholders and table markings"). |
 | `index.html` | Home page: one thumbnail per game. |
 | `kardland.css` | Shared styles (pill buttons, text boxes, modals) for every page. |
 | `cards/` | Card faces `1c.svg`…`13s.svg` (rank + suit letter) and `back.png`. Shared by all games. |
@@ -38,8 +39,9 @@ members. In brief:
   Positions and spreads are in **card-width units** (`hPos 1.2` ≈ one card plus a gap), not pixels.
   `role` is a string the game chooses (`'FOUNDATION'`, `'TABLEAU'`, …) to find stacks by later.
   A negative `vPos` anchors from the bottom.
-- Stack setters, chainable (every engine setter returns its object): `.setPlaceholderImage (src)`, `.setVSpreadFaceDown (s)` /
-  `.setHSpreadFaceDown (s)` (tighter spread for face-down cards), `.setClickableWhenEmpty (true)`.
+- Stack setters, chainable (every engine setter returns its object): `.setPlaceholderImage (src)`,
+  `.setVSpreadFaceDown (s)` / `.setHSpreadFaceDown (s)` (tighter spread for face-down cards),
+  `.setClickableWhenEmpty (true)`.
 - `table.setCardWidth (px)` (height follows at 2.5:3.5). Games pick a width from the field width on
   load and on resize (see `size_the_card_table` in `freecell.js`).
 
@@ -88,7 +90,38 @@ members. In brief:
   button still receives clicks). Refresh the button state after each move **and** in
   `animationComplete` (`canUndo ()` is false while cards animate).
 - Klondike's Undo is honest only (disabled after a final move). A "Cheat Undo" variant existed in
-  commit e6315d8 if it's ever wanted back.
+  commit e6315d8 if it's ever wanted back. Canfield's is honest too: dealing from the stock and
+  turning up a reserve card are final.
+
+## Per-game rule decisions
+
+- **Worrying back** (dragging a card off a foundation): FreeCell and Klondike allow it; Canfield
+  doesn't (a gambling game paid by the card put up). Each game's help text says which.
+- **Auto put-away** uses the same "prudent" rule in every game (don't put a card up while a card
+  of the other color might still need it in the tableau), and Klondike and Canfield leave the waste
+  alone while there's stock to deal. Canfield counts ranks from its base rank.
+
+## Placeholders and table markings
+
+The engine's placeholder (`setPlaceholderImage`) is one image per stack, shown while it's empty.
+That covers the common case. Canfield needs more (each empty foundation shows the base rank, which
+changes every game, plus its suit), and its table is dark walnut, so it draws its own markings
+instead and passes no placeholder images:
+
+- `add_stack_markings ()` in `canfield.js` puts a card-sized element for each marked stack first in
+  `#field` (so the cards draw over it; `pointer-events: none`), and `update_stack_markings ()`
+  positions them from `stack.hPosition`/`vPosition` and the card size, shown only while the stack
+  is empty. Call it after resizing, after moves, in `animationComplete`, and after Undo. Re-add them
+  on each new game (the field is emptied).
+- The artwork is used as **CSS masks**, so a file supplies only a shape and the color comes from
+  CSS: `images/rankGlyph1.svg`…`rankGlyph13.svg` (the corner indices copied from `cards/*s.svg`),
+  `diamondGlyph.svg`…`spadeGlyph.svg`, `placeholderOutline.svg`, `wasteMarking.svg`,
+  `reserveMarking.svg`, `redealMarking.svg`. These files carry no fill or opacity of their own.
+  Older `*Placeholder.svg` files bake their color in (black at ~20%, red at ~33%), which suits the
+  light tables but barely shows on walnut; Canfield's markings, label and Info Scroll use a warm
+  ivory (`rgba(255, 240, 220, …)`) and a light red instead.
+- An empty stack that takes clicks (`setClickableWhenEmpty`) still does without a placeholder
+  image: the engine sizes the stack's element either way.
 
 ## Adding a new game: checklist
 
@@ -105,7 +138,8 @@ members. In brief:
 5. Stats in `localStorage`: `KARDLAND0_<GAME>_PLAYED` (counted on the player's first move, not on
    the deal) and `KARDLAND0_<GAME>_WON`, shown on the win modal.
 6. Artwork: the author supplies placeholder art to replace later. Reuse existing placeholders
-   (`images/*Placeholder.svg`) and table textures where they fit.
+   (`images/*Placeholder.svg`) and table textures where they fit. On a dark table, draw markings
+   light (see "Placeholders and table markings").
 
 ## Style
 
@@ -126,7 +160,9 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000/`. After any engine change, check that **every** game still deals,
 drags, auto-plays, undoes and wins. Clicks are ignored while cards animate; wait between test
-clicks. Restore `localStorage` stats after testing win screens.
+clicks. Any test move counts a game played, so note the `KARDLAND0_*` stats before testing and
+restore them after. The browser may keep serving a cached CSS or JS file after an edit: fetch it
+with `{cache: 'reload'}` and reload the page.
 
 Known, harmless: the image cache requests joker images `cards/jr.svg` / `cards/jb.svg`, which
 don't exist (two 404s per page). Not supported: touch/mobile (handlers sketched, commented out in
