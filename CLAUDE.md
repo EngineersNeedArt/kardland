@@ -110,9 +110,10 @@ instead and passes no placeholder images:
 
 - `add_stack_markings ()` in `canfield.js` puts a card-sized element for each marked stack first in
   `#field` (so the cards draw over it; `pointer-events: none`), and `update_stack_markings ()`
-  positions them from `stack.hPosition`/`vPosition` and the card size, shown only while the stack
-  is empty. Call it after resizing, after moves, in `animationComplete`, and after Undo. Re-add them
-  on each new game (the field is emptied).
+  positions them from `stack.hPosition`/`vPosition` and the card size. They're always drawn, like
+  printing on the table, and the cards cover them (hiding them while a stack held cards made them
+  blink back only after a move finished). Call it after resizing; re-add them on each new game (the
+  field is emptied).
 - The artwork is used as **CSS masks**, so a file supplies only a shape and the color comes from
   CSS: `images/rankGlyph1.svg`…`rankGlyph13.svg` (the corner indices copied from `cards/*s.svg`),
   `diamondGlyph.svg`…`spadeGlyph.svg`, `placeholderOutline.svg`, `canfieldWasteMarking.svg`,

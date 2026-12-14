@@ -613,8 +613,10 @@ function set_mask_image (element, src) {
 }
 
 // ------------------------------------------------------------------------ update_stack_markings ()
-// Places each marking over its stack at the current card size, and shows it only while the stack
-// is empty (as the engine does with placeholder images).
+// Places each marking at its stack at the current card size. Markings are always drawn, like
+// printing on the table: the cards cover them, so they show wherever a stack is empty. (Hiding them
+// while a stack held cards, as the engine does with placeholder images, made them blink: a marking
+// only came back after the move that emptied its stack had finished.)
 
 function update_stack_markings () {
 	"use strict";
@@ -629,7 +631,6 @@ function update_stack_markings () {
 		style.top = Math.round (marking.stack.vPosition * table.cardHeight) + 'px';
 		style.width = table.cardWidth + 'px';
 		style.height = table.cardHeight + 'px';
-		style.visibility = (marking.stack.numberOfCards === 0) ? 'visible' : 'hidden';
 	}
 }
 
