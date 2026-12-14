@@ -138,7 +138,8 @@ instead and passes no placeholder images:
 
 ## Adding a new game: checklist
 
-1. `index.html`: add a `thumbnail_block` (225×150 image `images/<game>_thumbnail.jpg`, label).
+1. `index.html`: add a `thumbnail_block` (225×150 image `images/<game>_thumbnail.jpg`, label),
+   keeping the games in alphabetical order.
 2. `<game>.html`: copy `freecell.html`'s structure: `#leftsidebar` (logo linking home,
    absolutely-positioned `pillbutton`s 48px apart: New Game, Undo, …), `#header` (the ko-fi line),
    `#field` (background: `images/<Game>Label.svg` bottom right), `#basement` (`text_box` help:
