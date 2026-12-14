@@ -115,13 +115,20 @@ instead and passes no placeholder images:
   on each new game (the field is emptied).
 - The artwork is used as **CSS masks**, so a file supplies only a shape and the color comes from
   CSS: `images/rankGlyph1.svg`…`rankGlyph13.svg` (the corner indices copied from `cards/*s.svg`),
-  `diamondGlyph.svg`…`spadeGlyph.svg`, `placeholderOutline.svg`, `wasteMarking.svg`,
-  `reserveMarking.svg`, `redealMarking.svg`. These files carry no fill or opacity of their own.
+  `diamondGlyph.svg`…`spadeGlyph.svg`, `placeholderOutline.svg`, `canfieldWasteMarking.svg`,
+  `canfieldReserveMarking.svg`, `canfieldRedealMarking.svg`, `CanfieldLabel.svg`. These files are
+  drawn in plain black with no opacity of their own.
   Older `*Placeholder.svg` files bake their color in (black at ~20%, red at ~33%), which suits the
   light tables but barely shows on walnut; Canfield's markings, label and Info Scroll use a warm
   ivory (`rgba(255, 240, 220, …)`) and a light red instead.
 - An empty stack that takes clicks (`setClickableWhenEmpty`) still does without a placeholder
   image: the engine sizes the stack's element either way.
+- Canfield's "Canfield" label is a masked `#field_label` element placed before `#field`, rather than
+  the field's background image as in the other games, so its color comes from CSS too.
+- **Give artwork its size in CSS.** Affinity Designer exports SVGs with `width="100%"
+  height="100%"` (just a `viewBox`), and such a file used as a CSS background or mask with no size
+  set fills its whole element: the first Canfield label drew across the entire field. Set the
+  element's `width`/`height` and the `mask-size` (or an `<img>`'s `width`), as `canfield.css` does.
 
 ## Adding a new game: checklist
 

@@ -575,9 +575,9 @@ function add_stack_markings () {
 		element.appendChild (glyphs);
 	}
 	
-	add_stack_marking (table.stackWithIdentifier ('STOCK'), 'marking_outline', 'images/redealMarking.svg');
-	add_stack_marking (table.stackWithIdentifier ('WASTE'), 'marking_outline', 'images/wasteMarking.svg');
-	add_stack_marking (table.stackWithIdentifier ('RESERVE'), 'marking_outline', 'images/reserveMarking.svg');
+	add_stack_marking (table.stackWithIdentifier ('STOCK'), 'marking_outline', 'images/canfieldRedealMarking.svg');
+	add_stack_marking (table.stackWithIdentifier ('WASTE'), 'marking_outline', 'images/canfieldWasteMarking.svg');
+	add_stack_marking (table.stackWithIdentifier ('RESERVE'), 'marking_outline', 'images/canfieldReserveMarking.svg');
 	
 	update_stack_markings ();
 }

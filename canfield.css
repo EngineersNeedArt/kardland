@@ -72,6 +72,23 @@ html, body
 /*	border: 1px solid rgba(0, 255, 0, 1);*/
 }
 
+/* The "Canfield" label in the field's bottom-right corner, drawn light like the stack markings.
+   It is a masked element rather than the field's background image (as in the other games) so that
+   its color comes from here; the size is set here too, whatever size the artwork file claims. It
+   sits before #field, so the cards draw over it. */
+#field_label
+{
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: 200px;
+	height: 54px;
+	pointer-events: none;
+	background-color: rgba(255, 240, 220, 0.3);
+	-webkit-mask: url("images/CanfieldLabel.svg") center / contain no-repeat;
+	mask: url("images/CanfieldLabel.svg") center / contain no-repeat;
+}
+
 /* Region in the center where card game is played */
 #basement
 {
