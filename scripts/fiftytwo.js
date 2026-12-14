@@ -9,7 +9,10 @@ var fiftytwo = fiftytwo || {};
 
 // ============================================================================================ Card
 // 
-// Card (index, faceUp)
+// Card (index, imagePathForRankAndSuit, faceUp)
+//
+// imagePathForRankAndSuit is the game's function, passed on by the table (see "Card art" in the
+// Table header). A card asks it once for its face and once for the back.
 // 
 // -------------- Public --------------
 // ------------ Properties ------------
@@ -20,13 +23,15 @@ var fiftytwo = fiftytwo || {};
 // setIndex (index)             <- 1 to 52 range for a normal deck of cards; 53, 54 for jokers.
 // setFaceUp (faceUp)           <- sets faceUp (card is redrawn).
 // compareColorWithCard (card)	<- compares self with card returns: UNDEFINED, SAME or OPPOSITE.
-// imageNameForIndex (index)
 //
 // ------------- Private --------------
 // ------------ Properties ------------
 // _index
 // _stackContaining
-// _imageName
+// _imagePathForRankAndSuit
+// _faceImagePath
+// _backImagePath
+// _imagePath      <- the one showing: face or back.
 // _domElement
 // _domImage
 // _hRandom
@@ -42,13 +47,15 @@ var fiftytwo = fiftytwo || {};
 
 // ----------------------------------------------------------------------------------------- Card ()
 
-fiftytwo.Card = function (index, imagePath, faceUp)
+fiftytwo.Card = function (index, imagePathForRankAndSuit, faceUp)
 {
 	"use strict";
 	this.faceUp = faceUp;
 	this._stackContaining = null;
-	this._imageName = null;
-	this._imagePath = imagePath;
+	this._imagePathForRankAndSuit = imagePathForRankAndSuit;
+	this._faceImagePath = null;
+	this._backImagePath = null;
+	this._imagePath = null;
 	this._domElement = null;
 	this._domImage = null;
 	this._hRandom = Math.floor (Math.random () * 3) - 1;	// Value from -1 to 1.
@@ -64,7 +71,7 @@ fiftytwo.Card.prototype._updateCardImage = function ()
 {
 	"use strict";
 	
-	this._imageName = this.imageNameForIndex (this.faceUp ? this._index : -1);
+	this._imagePath = this.faceUp ? this._faceImagePath : this._backImagePath;
 	this._updateDOMElement ();
 	
 	return this;
@@ -90,6 +97,8 @@ fiftytwo.Card.prototype.setIndex = function (index)
 	// Set properties.
 	this.suit = this._suitForIndex (index);
 	this.rank = this._rankForIndex (index);
+	this._faceImagePath = this._imagePathForRankAndSuit (this.rank, this.suit);
+	this._backImagePath = this._imagePathForRankAndSuit (0, cardSuit.UNKNOWN);
 	this._updateCardImage ();
 	this.color = this._colorForSuit (this.suit);
 	
@@ -252,52 +261,6 @@ fiftytwo.Card.prototype._rankForIndex = function (index)
 	return rank;
 };
 
-// ---------------------------------------------------------------------------- imageNameForIndex ()
-
-fiftytwo.Card.prototype.imageNameForIndex = function (index)
-{
-	"use strict";
-	var name;
-	var rank;
-	
-	if ((index >= 1) && (index <= 52))
-	{
-		rank = ((index - 1) % 13) + 1;
-		switch (Math.floor ((index - 1) / 13))
-		{
-			case 0:
-			name = rank + 'd.svg';
-			break;
-		
-			case 1:
-			name = rank + 'c.svg';
-			break;
-		
-			case 2:
-			name = rank + 'h.svg';
-			break;
-		
-			default:
-			name = rank + 's.svg';
-			break;
-		}
-	}
-	else if (index === 53)
-	{
-		name = "jr.svg";
-	}
-	else if (index === 54)
-	{
-		name = "jb.svg";
-	}
-	else
-	{
-		name = "back.png";
-	}
-	
-	return name;		
-};
-
 // ---------------------------------------------------------------------------- _updateDOMElement ()
 
 fiftytwo.Card.prototype._updateDOMElement = function ()
@@ -307,7 +270,7 @@ fiftytwo.Card.prototype._updateDOMElement = function ()
 	if (this._domImage)
 	{
 		// this.elementImage.setAttribute ('alt', this.faceUp ? this.name () : "Card Back");
-		this._domImage.src = this._imagePath + '/' + this._imageName;
+		this._domImage.src = this._imagePath;
 	}
 };
 
@@ -412,7 +375,7 @@ fiftytwo.Card.prototype._getDOMElement = function ()
 		this._domImage = document.createElement ('img');
 		this._domImage.style.display = 'block';
 		this._domImage.draggable = false;
-		this._domImage.src = this._imagePath + '/' + this._imageName;
+		this._domImage.src = this._imagePath;
 		this._domElement.appendChild (this._domImage);
 		
 		// A touch on a card drags it rather than scrolling or zooming the page, and a long press
@@ -1341,25 +1304,35 @@ fiftytwo.Stack.prototype._relayout = function ()
 
 // ====================================================================================== ImageCache
 // 
-// ImageCache ()
+// ImageCache (imagePathForRankAndSuit)
+// 
+// Preloads the 52 card faces and the back, asking the game's function for their paths, so that no
+// card draws blank while its image is still loading. Jokers are not preloaded (no game uses them);
+// a deck with jokers asks for their images when it is made.
 // 
 // -------------- Public --------------
 // ------------ Properties ------------
-// ...
+// completed
 // ------------- Methods --------------
-// ...
+// fetch (completionFunction)
 // ------------- Private --------------
 // ------------ Properties ------------
-// ...
+// _imagePathForRankAndSuit
+// _images
+// _imagesToLoad
+// _failedImages
+// _completionFunction
 // ------------- Methods --------------
-// ...
+// _cardLoaded (imageSrc)
+// _cardFailed (imageSrc)
+// _completed ()
 //
 // ----------------------------------------------------------------------------------- ImageCache ()
 
-fiftytwo.ImageCache = function (path)
+fiftytwo.ImageCache = function (imagePathForRankAndSuit)
 {
 	"use strict";
-	this.path = path;
+	this._imagePathForRankAndSuit = imagePathForRankAndSuit;
 	this.completed = false;
 	this._images = [];
 	this._imagesToLoad = 0;
@@ -1372,6 +1345,9 @@ fiftytwo.ImageCache = function (path)
 fiftytwo.ImageCache.prototype.fetch = function (completionFunction)
 {
 	"use strict";
+	var paths = [];
+	var suit;
+	var rank;
 	var i;
 	var image;
 	var fullPath;
@@ -1380,17 +1356,26 @@ fiftytwo.ImageCache.prototype.fetch = function (completionFunction)
 	this._completionFunction = completionFunction;
 	this.completed = false;
 	
-	// We are pre-loading 55 images.
-	this._imagesToLoad = 55;
+	// The back, then the 52 faces.
+	paths.push (this._imagePathForRankAndSuit (0, cardSuit.UNKNOWN));
+	for (suit = cardSuit.DIAMONDS; suit <= cardSuit.SPADES; suit += 1)
+	{
+		for (rank = 1; rank <= 13; rank += 1)
+		{
+			paths.push (this._imagePathForRankAndSuit (rank, suit));
+		}
+	}
 	
-	for (i = 0; i <= 54; i += 1)
+	this._imagesToLoad = paths.length;
+	
+	for (i = 0; i < paths.length; i += 1)
 	{
 		// Create image element.
 		image = document.createElement ('img');
 		image.style.display = 'block';
 		
 		// Path to image.
-		fullPath = this.path + '/' + fiftytwo.Card.prototype.imageNameForIndex (i);
+		fullPath = paths[i];
 		
 		// We want to be notified as the images load (or fail to load).
 		image.onload = this._cardLoaded.bind (this, fullPath);
@@ -1848,7 +1833,18 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 
 // =========================================================================================== Table
 // 
-// Table ()
+// Table (cardImagePathForRankAndSuit)
+// 
+// ------------- Card art -------------
+// The engine has no artwork of its own: the game supplies every card image. Its function
+// cardImagePathForRankAndSuit (rank, suit) returns the path of an image, relative to the page:
+//   rank 1 (Ace) to 13 (King), suit cardSuit.DIAMONDS to SPADES  <- a card's face.
+//   rank 0, suit cardSuit.UNKNOWN                                <- the card back.
+//   rank 0, suit cardSuit.RED or BLACK                           <- the jokers (only if a game
+//                                                                   deals them: newDeck (true)).
+// The table preloads the faces and the back as soon as it is created (see
+// performFunctionWhenLoadingComplete ()), which is why the function is a required argument rather
+// than a delegate set later: the constructor throws if it is missing.
 // 
 // -------------- Public --------------
 // ------------ Properties ------------
@@ -1908,7 +1904,8 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // _actions
 // _moveStarts     <- index in _actions[] where each player move begins.
 // _dragShadowElement
-// _cardsToLoad
+// _cardImagePathForRankAndSuit
+// _imageCache
 // _loadCompletionFunction
 // ------------- Methods --------------
 // _highlightStack (stack)
@@ -1928,9 +1925,14 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 //
 // ---------------------------------------------------------------------------------------- Table ()
 
-fiftytwo.Table = function (cardImagesPath)
+fiftytwo.Table = function (cardImagePathForRankAndSuit)
 {
 	"use strict";
+	
+	if (typeof cardImagePathForRankAndSuit !== 'function')
+	{
+		throw new TypeError ('fiftytwo.Table needs the game\'s cardImagePathForRankAndSuit function.');
+	}
 	
 	this.stacks = [];	// BOGUS - MAKE PRIVATE
 	// this.cardHeight = 125;
@@ -1954,11 +1956,12 @@ fiftytwo.Table = function (cardImagesPath)
 	this._lastTapCard = null;
 	this._lastTapTime = 0;
 	
-	// Load the images needed for the cards.
-	this._imageCache = new fiftytwo.ImageCache (cardImagesPath);
-	this._imageCache.fetch (this._imageCacheComplete);
-	
+	// Load the images needed for the cards. (Bound, so that it runs as the table's method: called
+	// unbound, as it was, it could never reach the table's _loadCompletionFunction.)
+	this._cardImagePathForRankAndSuit = cardImagePathForRankAndSuit;
 	this._loadCompletionFunction = null;
+	this._imageCache = new fiftytwo.ImageCache (cardImagePathForRankAndSuit);
+	this._imageCache.fetch (this._imageCacheComplete.bind (this));
 	
 	// Create drag shadow element.
 	this._dragShadowElement = document.createElement ('div');
@@ -2424,7 +2427,7 @@ fiftytwo.Table.prototype.newDeck = function (includeJokers)
 	
 	for (i = 1; i <= count; i += 1)
 	{
-		card = new fiftytwo.Card (i, this._imageCache.path, false);
+		card = new fiftytwo.Card (i, this._cardImagePathForRankAndSuit, false);
 		deck.push (card);
 	}
 	

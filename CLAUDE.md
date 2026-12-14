@@ -15,7 +15,7 @@ work is **adding new solitaire games** to the lineup.
 | `scripts/canfield.js` + `canfield.html` + `canfield.css` | Canfield: built on FreeCell's pattern. Draws its own markings for empty stacks (see "Placeholders and table markings"). |
 | `index.html` | Home page: one thumbnail per game. |
 | `kardland.css` | Shared styles (pill buttons, text boxes, modals) for every page. |
-| `cards/` | Card faces `1c.svg`…`13s.svg` (rank + suit letter) and `back.png`. Shared by all games. |
+| `cards/` | Card faces `1c.svg`…`13s.svg` (rank + suit letter) and `back.png`. Shared by all games; each game names the files it uses (see Setup). |
 | `images/` | Logos, table textures, per-game labels/thumbnails/region illustrations, stack placeholders. |
 
 ## The one rule: fiftytwo stays rule-agnostic
@@ -34,7 +34,12 @@ Read the header comment at the top of each class in `fiftytwo.js`; it lists publ
 members. In brief:
 
 **Setup**
-- `table = new fiftytwo.Table ('cards')` (path to the card images).
+- `table = new fiftytwo.Table (<game>_card_image_path_for_rank_and_suit)`. **The engine has no
+  artwork**: the game's function returns the path of every card image, relative to the page (rank
+  1–13 and suit 1–4 for a face; rank 0 with `cardSuit.UNKNOWN` for the back). It's required (the
+  constructor throws without it) because the table preloads the faces and back at once. Every game
+  defines one at the top of its script; copy `freecell_card_image_path_for_rank_and_suit` and
+  change the back to give a game its own (say `cards/<game>Back.png`).
 - `table.addNewStack (identifier, role, hPos, vPos, hSpread, vSpread)` returns the `Stack`.
   Positions and spreads are in **card-width units** (`hPos 1.2` ≈ one card plus a gap), not pixels.
   `role` is a string the game chooses (`'FOUNDATION'`, `'TABLEAU'`, …) to find stacks by later.
@@ -172,8 +177,7 @@ clicks. Any test move counts a game played, so note the `KARDLAND0_*` stats befo
 restore them after. The browser may keep serving a cached CSS or JS file after an edit: fetch it
 with `{cache: 'reload'}` and reload the page.
 
-Known, harmless: the image cache requests joker images `cards/jr.svg` / `cards/jb.svg`, which
-don't exist (two 404s per page). The drag shadow covers only one card when dragging several.
+Known, harmless: the drag shadow covers only one card when dragging several.
 
 Input is **Pointer Events**, so mouse, touch and pen share one code path: a card has
 `touch-action: none` (a touch drags it rather than scrolling the page), the drag follows one
