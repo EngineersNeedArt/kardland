@@ -1599,6 +1599,13 @@ fiftytwo.Animation = function (actions, card, destStack)
 		{
 			this._stepsTotal = 33;
 		}
+		
+		// A card that flips as it flies (dealing from a stock to a waste) goes twice as fast as one
+		// flipping in place: the slower pace dragged when several cards are dealt one after another.
+		if (actions.indexOf ('move') >= 0)
+		{
+			this._stepsTotal = Math.max (1, Math.round (this._stepsTotal / 2));
+		}
 	}
 };
 
