@@ -5,18 +5,22 @@
 
 // Create global table.
 table = new fiftytwo.Table ('cards');
+autoPutAwayCards = [];
 fieldWidth = 0;
 gameOver = false;
 playerHasNotYetMoved = true;
 cardsToDeal = 3;
 baseRank = 0;
 
-// Names for the base rank label in the sidebar (index is card rank).
-var rankNames = ['', 'Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
-		'Jack', 'Queen', 'King'];
-
 // Foundation stack identifiers indexed by card suit (cardSuit.DIAMONDS 1 ... SPADES 4).
 var foundationForSuit = ['', 'DIAMONDS', 'CLUBS', 'HEARTS', 'SPADES'];
+
+// Suit glyph artwork indexed by card suit, for the foundation markings.
+var suitGlyphForSuit = ['', 'diamondGlyph', 'clubGlyph', 'heartGlyph', 'spadeGlyph'];
+
+// The markings drawn under the stock, waste, reserve and foundations: {stack, element}. See
+// add_stack_markings ().
+var stackMarkings = [];
 
 // ---------------------------------------------------------------------------------- layoutTable ()
 // Top row: stock and waste on the left, the four foundations on the right. Second row: the reserve
@@ -26,16 +30,18 @@ var foundationForSuit = ['', 'DIAMONDS', 'CLUBS', 'HEARTS', 'SPADES'];
 function layoutTable () {
 	"use strict";
 
-	// Create stacks.
-	table.addNewStack ('STOCK', 'STOCK', 0.0, 0.0, 0.0, 0.0).setPlaceholderImage ('images/klondikeRedealPlaceholder.svg').setClickableWhenEmpty (true);
-	table.addNewStack ('WASTE', 'WASTE', 1.2, 0.0, 0.0, 0.0).setPlaceholderImage ('images/klondikeWastePlaceholder.svg');
-	table.addNewStack ('DIAMONDS', 'FOUNDATION', 3.6, 0.0, 0.0, 0.0).setPlaceholderImage ('images/diamondFoundationPlaceholder.svg');
-	table.addNewStack ('CLUBS', 'FOUNDATION', 4.8, 0.0, 0.0, 0.0).setPlaceholderImage ('images/clubFoundationPlaceholder.svg');
-	table.addNewStack ('HEARTS', 'FOUNDATION', 6.0, 0.0, 0.0, 0.0).setPlaceholderImage ('images/heartFoundationPlaceholder.svg');
-	table.addNewStack ('SPADES', 'FOUNDATION', 7.2, 0.0, 0.0, 0.0).setPlaceholderImage ('images/spadeFoundationPlaceholder.svg');
+	// Create stacks. None has a placeholder image: Canfield draws its own markings for empty
+	// stacks (the foundations show the base rank and suit), see add_stack_markings ().
+	table.addNewStack ('STOCK', 'STOCK', 0.0, 0.0, 0.0, 0.0).setClickableWhenEmpty (true);
+	table.addNewStack ('WASTE', 'WASTE', 1.2, 0.0, 0.0, 0.0);
+	
+	table.addNewStack ('DIAMONDS', 'FOUNDATION', 3.6, 0.0, 0.0, 0.0);
+	table.addNewStack ('CLUBS', 'FOUNDATION', 4.8, 0.0, 0.0, 0.0);
+	table.addNewStack ('HEARTS', 'FOUNDATION', 6.0, 0.0, 0.0, 0.0);
+	table.addNewStack ('SPADES', 'FOUNDATION', 7.2, 0.0, 0.0, 0.0);
 	
 	// The reserve is fanned a little so the player can see how many cards are left in it.
-	table.addNewStack ('RESERVE', 'RESERVE', 0.0, 1.12, 0.0, 0.05).setVSpreadFaceDown (0.05).setPlaceholderImage ('images/klondikeWastePlaceholder.svg');
+	table.addNewStack ('RESERVE', 'RESERVE', 0.0, 1.12, 0.0, 0.05).setVSpreadFaceDown (0.05);
 	
 	table.addNewStack ('COL1', 'TABLEAU', 3.6, 1.12, 0.0, 0.25);
 	table.addNewStack ('COL2', 'TABLEAU', 4.8, 1.12, 0.0, 0.25);
@@ -63,6 +69,7 @@ function dealInitialHand (cards) {
 	baseRank = card.rank;
 	table.dealCardToStack (card, table.stackWithIdentifier (foundationForSuit[card.suit]));
 
+
 	// One card face up to each tableau column.
 	for (i = 1; i <= 4; i++) {
 		card = cards.shift ();
@@ -78,20 +85,336 @@ function dealInitialHand (cards) {
 	}
 }
 
+// --------------------------------------------------------------------------------- relativeRank ()
+// A card's rank counted from the base rank: the base card is 1, the card after it 2, ... and the
+// card just below the base rank 13. Foundations build up in this order, wrapping King to Ace.
+
+function relativeRank (card) {
+	"use strict";
+	return ((card.rank - baseRank + 13) % 13) + 1;
+}
+
+// ------------------------------------------------------------------------------- canBuildOnCard ()
+// Tableau columns build down in alternating colors, turning the corner from Ace to King.
+
+function canBuildOnCard (card, onCard) {
+	"use strict";
+	return ((card.compareColorWithCard (onCard) === cardColorComparison.OPPOSITE) && 
+			(onCard.rank === (card.rank % 13) + 1));
+}
+
+// ------------------------------------------------------------------------------ cardsAreOrdered ()
+
+function cardsAreOrdered (stack, startingAtIndex) {
+	"use strict";
+	var i;
+	
+	for (i = startingAtIndex + 1; i < stack.numberOfCards; i += 1) {
+		if (!canBuildOnCard (stack.cardAtIndex (i), stack.cardAtIndex (i - 1))) {
+			return false;
+		}
+	}
+	
+	return true;
+}
+
+// --------------------------------------------------------------------------- wasCardAutoPutAway ()
+
+function wasCardAutoPutAway (card) {
+	"use strict";
+	return (autoPutAwayCards.indexOf (card) >= 0);
+}
+
+// ------------------------------------------------------------------- indicateCardWasAutoPutAway ()
+
+function indicateCardWasAutoPutAway (card) {
+	"use strict";
+	if (!wasCardAutoPutAway (card)) {
+		autoPutAwayCards.push (card);
+	}
+}
+
 // ------------------------------------------------------------------------- canDragCardFromStack ()
+// The top card of the waste, the reserve or a tableau column may be picked up. From a column the
+// player may also pick up the whole column, but never part of one (the classic Canfield rule).
+// Cards on the foundations stay there: Canfield was a gambling game, paid by the card put up, and
+// it's hard to imagine the house letting a player take one back ("worrying back").
 
 function canDragCardFromStack (card, stack) {
 	"use strict";
-	// TODO: Canfield rules. Until then nothing can be picked up, so the layout can be judged
-	// without the engine's allow-everything default scrambling the deal.
+	
+	if ((!card.faceUp) || (stack.role === 'STOCK') || (stack.role === 'FOUNDATION')) {
+		return false;
+	}
+	
+	if (stack.topCard () === card) {
+		return true;
+	}
+	
+	return ((stack.role === 'TABLEAU') && (stack.indexOfCard (card) === 0) && 
+			(cardsAreOrdered (stack, 0)));
+}
+
+// ------------------------------------------------------------------------ foundationCanTakeCard ()
+// The foundation for the card's suit, if the card is the next one up on it, otherwise null. An
+// empty foundation takes only the card of the base rank.
+
+function foundationCanTakeCard (card) {
+	"use strict";
+	var stack = table.stackWithIdentifier (foundationForSuit[card.suit]);
+	
+	if (relativeRank (card) === stack.numberOfCards + 1) {
+		return stack;
+	}
+	
+	return null;
+}
+
+// ----------------------------------------------------------------- canDragStackFromStackToStack ()
+
+function canDragStackFromStackToStack (stack, srcStack, destStack) {
+	"use strict";
+	var bottomSrcCard = stack.cardAtIndex (0);
+	var topDestCard = destStack.topCard ();
+	
+	if (destStack.role === 'FOUNDATION') {
+		return ((stack.numberOfCards === 1) && (foundationCanTakeCard (bottomSrcCard) === destStack));
+	}
+	
+	if (destStack.role === 'TABLEAU') {
+		if (topDestCard) {
+			return canBuildOnCard (bottomSrcCard, topDestCard);
+		}
+		
+		// An empty column is refilled from the reserve; only once the reserve is used up may the
+		// player fill one, and then with a card from the waste.
+		return ((srcStack.role === 'WASTE') && 
+				(table.stackWithIdentifier ('RESERVE').numberOfCards === 0));
+	}
+	
 	return false;
+}
+
+// ---------------------------------------------------------------- foundationShouldTakeCardSmart ()
+// Like FreeCell's and Klondike's: put a card up only when the cards of the other color it might
+// still be needed to hold are already well along. Ranks are counted from the base rank, which is
+// simply how many cards each foundation holds.
+
+function foundationShouldTakeCardSmart (card) {
+	"use strict";
+	var stack = foundationCanTakeCard (card);
+	var rank = relativeRank (card);
+	var red = (card.suit === cardSuit.DIAMONDS) || (card.suit === cardSuit.HEARTS);
+	var diamonds = table.stackWithIdentifier ('DIAMONDS').numberOfCards;
+	var clubs = table.stackWithIdentifier ('CLUBS').numberOfCards;
+	var hearts = table.stackWithIdentifier ('HEARTS').numberOfCards;
+	var spades = table.stackWithIdentifier ('SPADES').numberOfCards;
+	var lowestOtherColor = red ? Math.min (clubs, spades) : Math.min (diamonds, hearts);
+	var sameColorOtherSuit;
+	
+	if (!stack) {
+		return null;
+	}
+	
+	// The first two cards up are always safe to put away.
+	if (rank <= 2) {
+		return stack;
+	}
+	
+	// Both foundations of the other color are built to within one of this card.
+	if (rank <= lowestOtherColor + 1) {
+		return stack;
+	}
+	
+	// Within two of the other color, and within three of its same-color partner suit.
+	if (card.suit === cardSuit.DIAMONDS) {
+		sameColorOtherSuit = hearts;
+	} else if (card.suit === cardSuit.HEARTS) {
+		sameColorOtherSuit = diamonds;
+	} else if (card.suit === cardSuit.CLUBS) {
+		sameColorOtherSuit = spades;
+	} else {
+		sameColorOtherSuit = clubs;
+	}
+	if ((rank <= lowestOtherColor + 2) && (rank <= sameColorOtherSuit + 3)) {
+		return stack;
+	}
+	
+	return null;
+}
+
+// -------------------------------------------------------------------------- flipReserveIfNeeded ()
+// Final: turning up the next reserve card shows the player something new.
+
+function flipReserveIfNeeded () {
+	"use strict";
+	var reserveStack = table.stackWithIdentifier ('RESERVE');
+	var card = reserveStack.topCard ();
+	
+	if ((card) && (!card.faceUp)) {
+		table.flipTopCard (reserveStack, true, false);
+	}
+}
+
+// -------------------------------------------------------------------------- fillGapsFromReserve ()
+// An empty tableau column must be filled at once with the top card of the reserve.
+
+function fillGapsFromReserve () {
+	"use strict";
+	var reserveStack = table.stackWithIdentifier ('RESERVE');
+	var columnStacks = table.stacksWithRole ('TABLEAU');
+	var filled = false;
+	var i;
+	
+	for (i = 0; i < columnStacks.length; i += 1) {
+		if ((columnStacks[i].numberOfCards === 0) && (reserveStack.numberOfCards > 0)) {
+			flipReserveIfNeeded ();
+			table.moveTopCardFromStackToStack (reserveStack, columnStacks[i], true);
+			flipReserveIfNeeded ();
+			filled = true;
+		}
+	}
+	
+	return filled;
+}
+
+// ----------------------------------------------------------------------------- putAwayFromStack ()
+
+function putAwayFromStack (stack) {
+	"use strict";
+	var card = stack.topCard ();
+	var destinationStack;
+	
+	// A card the player brought back down with Undo is left where they put it.
+	if ((!card) || (!card.faceUp) || (wasCardAutoPutAway (card))) {
+		return false;
+	}
+	
+	destinationStack = foundationShouldTakeCardSmart (card);
+	if (!destinationStack) {
+		return false;
+	}
+	
+	table.moveTopCardFromStackToStack (stack, destinationStack, true);
+	indicateCardWasAutoPutAway (card);
+	flipReserveIfNeeded ();
+	
+	return true;
+}
+
+// ----------------------------------------------------------------- determineIfCardsCanBePutAway ()
+// Turns up the reserve's top card, then puts cards up from the tableau and reserve, refilling any
+// column that empties. The waste is left alone while there is stock to deal (holding a card back
+// may let the player reach another one later in the stock), as in Klondike.
+
+function determineIfCardsCanBePutAway () {
+	"use strict";
+	var columnStacks = table.stacksWithRole ('TABLEAU');
+	var changed;
+	var i;
+	
+	// The player may have just taken the reserve's top card.
+	flipReserveIfNeeded ();
+	
+	do {
+		changed = fillGapsFromReserve ();
+		
+		for (i = 0; i < columnStacks.length; i += 1) {
+			if (putAwayFromStack (columnStacks[i])) {
+				changed = true;
+			}
+		}
+		
+		if (putAwayFromStack (table.stackWithIdentifier ('RESERVE'))) {
+			changed = true;
+		}
+		
+		if ((table.stackWithIdentifier ('STOCK').numberOfCards === 0) && 
+				(putAwayFromStack (table.stackWithIdentifier ('WASTE')))) {
+			changed = true;
+		}
+	} while (changed);
+}
+
+// ------------------------------------------------------------------------------ playerMadeAMove ()
+// Counts the game as played on the player's first move (not on the deal).
+
+function playerMadeAMove () {
+	"use strict";
+	if (playerHasNotYetMoved) {
+		playerHasNotYetMoved = false;
+		indicate_played_canfield ();
+	}
+}
+
+// ---------------------------------------------------------------------------- cardDragCompleted ()
+
+function cardDragCompleted (table, dragged) {
+	"use strict";
+	if (dragged) {
+		playerMadeAMove ();
+		evaluate_table ();
+	}
+}
+
+// ---------------------------------------------------------------------------- cardDoubleClicked ()
+// Sends the card somewhere good: up to its foundation when that is prudent, else onto a tableau
+// column, else (reserve used up) from the waste to an empty column, else up to its foundation
+// anyway.
+
+function cardDoubleClicked (card, stackContaining) {
+	"use strict";
+	var columnStacks = table.stacksWithRole ('TABLEAU');
+	var destinationStack = null;
+	var emptyColumn = null;
+	var topCard;
+	var i;
+	
+	if ((stackContaining.topCard () !== card) || (!card.faceUp) || 
+			(stackContaining.role === 'FOUNDATION') || (stackContaining.role === 'STOCK')) {
+		return;
+	}
+	
+	destinationStack = foundationShouldTakeCardSmart (card);
+	
+	if (!destinationStack) {
+		for (i = 0; i < columnStacks.length; i += 1) {
+			if (columnStacks[i] === stackContaining) {
+				continue;
+			}
+			topCard = columnStacks[i].topCard ();
+			if (!topCard) {
+				if (!emptyColumn) {
+					emptyColumn = columnStacks[i];
+				}
+			} else if (canBuildOnCard (card, topCard)) {
+				destinationStack = columnStacks[i];
+				break;
+			}
+		}
+	}
+	
+	if ((!destinationStack) && (emptyColumn) && (stackContaining.role === 'WASTE') && 
+			(table.stackWithIdentifier ('RESERVE').numberOfCards === 0)) {
+		destinationStack = emptyColumn;
+	}
+	
+	if (!destinationStack) {
+		destinationStack = foundationCanTakeCard (card);
+	}
+	
+	if (destinationStack) {
+		table.moveTopCardFromStackToStack (stackContaining, destinationStack, true);
+		playerMadeAMove ();
+		evaluate_table ();
+	}
 }
 
 // ---------------------------------------------------------------------------------- cardClicked ()
 
 function cardClicked (card, stackContaining) {
 	"use strict";
-
+	
 	// Clicking the stock deals to the waste (or, when the stock is empty, turns the waste over).
 	if (stackContaining.identifier === 'STOCK') {
 		deal_from_stock ();
@@ -99,13 +422,18 @@ function cardClicked (card, stackContaining) {
 }
 
 // ------------------------------------------------------------------------------ deal_from_stock ()
+// Three at a time, as often through the stock as the player likes.
 
 function deal_from_stock () {
 	"use strict";
 	var stockStack = table.stackWithIdentifier ('STOCK');
 	var wasteStack = table.stackWithIdentifier ('WASTE');
 	var count;
-
+	
+	if ((stockStack.numberOfCards === 0) && (wasteStack.numberOfCards === 0)) {
+		return;
+	}
+	
 	if (stockStack.numberOfCards === 0) {
 		// Turn the waste back over to form the stock. Nothing new is revealed, so this can be
 		// undone.
@@ -122,8 +450,9 @@ function deal_from_stock () {
 			count = count - 1;
 		}
 	}
-
-	evaulateUndoState ();
+	
+	playerMadeAMove ();
+	evaluate_table ();
 }
 
 // ---------------------------------------------------------------------------- evaulateUndoState ()
@@ -140,17 +469,168 @@ function evaulateUndoState () {
 	}
 }
 
+// --------------------------------------------------------------------- indicate_played_canfield ()
+
+function indicate_played_canfield () {
+	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_CANFIELD_PLAYED"));
+	gamesPlayed += 1;
+	localStorage.setItem ("KARDLAND0_CANFIELD_PLAYED", gamesPlayed);
+}
+
+// ------------------------------------------------------------------------ indicate_won_canfield ()
+
+function indicate_won_canfield () {
+	var gamesWon = +(localStorage.getItem ("KARDLAND0_CANFIELD_WON"));
+	gamesWon += 1;
+	localStorage.setItem ("KARDLAND0_CANFIELD_WON", gamesWon);
+	
+	return gamesWon;
+}
+
+// ------------------------------------------------------------------------------ displayGameOver ()
+
+function displayGameOver () {
+	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_CANFIELD_PLAYED"));
+	var gamesWon = indicate_won_canfield ();
+	
+	document.getElementById ('gameover_played').innerHTML = gamesPlayed;
+	document.getElementById ('gameover_won').innerHTML = gamesWon;
+	gameover_modal.open ();
+}
+
 // ---------------------------------------------------------------------------- animationComplete ()
 
 function animationComplete (table) {
 	// Undo is not available while cards are moving; now that they've stopped, it may be.
 	evaulateUndoState ();
+	update_stack_markings ();
+	
+	if (gameOver) {
+		// Only once: later animations (an Undo, say) must not count the win again.
+		gameOver = false;
+		setTimeout (displayGameOver, 750);
+	}
 }
 
-// ---------------------------------------------------------------------------- display_base_rank ()
+// ------------------------------------------------------------------------ evaluate_if_game_over ()
 
-function display_base_rank () {
-	document.getElementById ('base_rank').innerHTML = 'Base rank: ' + rankNames[baseRank];
+function evaluate_if_game_over () {
+	var foundationStacks = table.stacksWithRole ('FOUNDATION');
+	var i;
+	
+	for (i = 0; i < foundationStacks.length; i += 1) {
+		if (foundationStacks[i].numberOfCards < 13) {
+			return false;
+		}
+	}
+	
+	return true;
+}
+
+// ------------------------------------------------------------------------------- evaluate_table ()
+
+function evaluate_table () {
+	determineIfCardsCanBePutAway ();
+	update_stack_markings ();
+	evaulateUndoState ();
+	gameOver = evaluate_if_game_over ();
+}
+
+// --------------------------------------------------------------------------- add_stack_markings ()
+// Canfield draws the markings for its empty stock, waste, reserve and foundations on the field
+// itself, beneath the cards, rather than using the engine's placeholder images: each foundation
+// shows the card that must start it (the base rank and its suit, which change from game to game),
+// and all of them are drawn light so they show on the dark walnut. The artwork files are CSS masks
+// (see canfield.css), so the colors come from the CSS.
+
+function add_stack_markings () {
+	"use strict";
+	var suit;
+	var element;
+	var rank;
+	var suitGlyph;
+	var glyphs;
+	
+	stackMarkings = [];
+	
+	for (suit = 1; suit <= 4; suit += 1) {
+		element = add_stack_marking (table.stackWithIdentifier (foundationForSuit[suit]), 
+				'marking_outline', 'images/placeholderOutline.svg');
+		if ((suit === cardSuit.DIAMONDS) || (suit === cardSuit.HEARTS)) {
+			element.className += ' red_suit';
+		} else {
+			element.className += ' black_suit';
+		}
+		
+		glyphs = document.createElement ('div');
+		glyphs.className = 'marking_glyphs';
+		rank = document.createElement ('div');
+		rank.className = 'marking_rank';
+		set_mask_image (rank, 'images/rankGlyph' + baseRank + '.svg');
+		suitGlyph = document.createElement ('div');
+		suitGlyph.className = 'marking_suit';
+		set_mask_image (suitGlyph, 'images/' + suitGlyphForSuit[suit] + '.svg');
+		glyphs.appendChild (rank);
+		glyphs.appendChild (suitGlyph);
+		element.appendChild (glyphs);
+	}
+	
+	add_stack_marking (table.stackWithIdentifier ('STOCK'), 'marking_outline', 'images/redealMarking.svg');
+	add_stack_marking (table.stackWithIdentifier ('WASTE'), 'marking_outline', 'images/wasteMarking.svg');
+	add_stack_marking (table.stackWithIdentifier ('RESERVE'), 'marking_outline', 'images/reserveMarking.svg');
+	
+	update_stack_markings ();
+}
+
+// ---------------------------------------------------------------------------- add_stack_marking ()
+// Adds a marking for 'stack' to the field: a card-sized element holding one layer of artwork
+// (more may be appended to it). Returns the marking's element.
+
+function add_stack_marking (stack, layerClass, layerSrc) {
+	"use strict";
+	var fieldNode = document.getElementById ('field');
+	var element = document.createElement ('div');
+	var layer = document.createElement ('div');
+	
+	element.className = 'stack_marking';
+	layer.className = layerClass;
+	set_mask_image (layer, layerSrc);
+	element.appendChild (layer);
+	
+	// First in the field, so the cards (later siblings) draw over it.
+	fieldNode.insertBefore (element, fieldNode.firstChild);
+	stackMarkings.push ({stack: stack, element: element});
+	
+	return element;
+}
+
+// ------------------------------------------------------------------------------- set_mask_image ()
+
+function set_mask_image (element, src) {
+	"use strict";
+	element.style.webkitMaskImage = 'url(' + src + ')';
+	element.style.maskImage = 'url(' + src + ')';
+}
+
+// ------------------------------------------------------------------------ update_stack_markings ()
+// Places each marking over its stack at the current card size, and shows it only while the stack
+// is empty (as the engine does with placeholder images).
+
+function update_stack_markings () {
+	"use strict";
+	var i;
+	var marking;
+	var style;
+	
+	for (i = 0; i < stackMarkings.length; i += 1) {
+		marking = stackMarkings[i];
+		style = marking.element.style;
+		style.left = Math.round (marking.stack.hPosition * table.cardWidth) + 'px';
+		style.top = Math.round (marking.stack.vPosition * table.cardHeight) + 'px';
+		style.width = table.cardWidth + 'px';
+		style.height = table.cardHeight + 'px';
+		style.visibility = (marking.stack.numberOfCards === 0) ? 'visible' : 'hidden';
+	}
 }
 
 // ------------------------------------------------------------------------------- start_new_game ()
@@ -181,6 +661,7 @@ function undo_button_click () {
 	if (table.canUndo ()) {
 		table.undo ();
 	}
+	update_stack_markings ();
 	evaulateUndoState ();
 }
 
@@ -196,6 +677,7 @@ function size_the_card_table () {
 	} else {
 		table.setCardWidth (100);
 	}
+	update_stack_markings ();
 }
 
 // ---------------------------------------------------------------------------- size_the_basement ()
@@ -216,6 +698,7 @@ function window_resized () {
 
 function begin_game () {
 	playerHasNotYetMoved = true;
+	autoPutAwayCards = [];
 
 	// Create deck of cards, shuffle them.
 	var deck = table.newDeck (false);
@@ -223,12 +706,12 @@ function begin_game () {
 
 	// Deal the reserve, foundation base card, tableau and stock.
 	dealInitialHand (deck);
-	display_base_rank ();
 
 	table.performFunctionWhenLoadingComplete (function () {
 		// Load up div elements in html (display the card table).
 		table.appendCardElementsToElement (document.getElementById ('field'));
-		evaulateUndoState ();
+		add_stack_markings ();
+		setTimeout (evaluate_table, 1000);
 	});
 }
 
@@ -256,6 +739,9 @@ window.onload = function () {
 
 	// Assign callback functions to enforce Canfield logic.
 	table.canDragCardFromStack = canDragCardFromStack;
+	table.canDragStackFromStackToStack = canDragStackFromStackToStack;
+	table.cardDragCompleted = cardDragCompleted;
+	table.cardDoubleClicked = cardDoubleClicked;
 	table.cardClicked = cardClicked;
 	table.animationComplete = animationComplete;
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 2 index glyph, extracted from the corner of cards/2s.svg. Used as a CSS mask, so its color is ignored. -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="15.87" height="27.3" viewBox="6.14 10.99 15.87 27.3">
+  <path transform="matrix(0.9955 0 0 0.9968 -654.281 470.399)" d="M663.9-434.1l0.1-1.6c0.4-5,1.5-6.7,7.6-12c3-2.5,4-3.8,4.1-5.3c0.4-3.4-2.7-4.5-4.6-4.5 c-2.6,0-5.5,1.5-4.1,5.2l-2.9,0.9c-0.6-3.4,0-6.6,2.7-8c3.6-1.8,8.2-1.1,10.5,1.8c1.6,1.9,1.9,4.6,1.1,6.7 c-2.5,5.4-10.8,7.7-11.5,14h9.2v-3.5h2.7v6.4L663.9-434.1L663.9-434.1z"/>
+</svg>

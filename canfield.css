@@ -36,10 +36,18 @@ html, body
 	float: right;
 }
 
+/* The "Info, Scroll" artwork, drawn light like the stack markings. Its file is black at about 50%
+   opacity, and as a mask that opacity scales this color's, so 0.7 here shows as about 0.35. */
 #info_scroll
 {
 	position: absolute;
+	left: 160px;	/* Where the <img> the other games use lands, just past the sidebar. */
 	bottom: 0;
+	width: 100px;
+	aspect-ratio: 237.249 / 236.213;
+	background-color: rgba(255, 240, 220, 0.7);
+	-webkit-mask: url("images/info_scroll.svg") center / contain no-repeat;
+	mask: url("images/info_scroll.svg") center / contain no-repeat;
 }
 
 /* Narrow strip along top of screen that includes login information */
@@ -75,10 +83,75 @@ html, body
 /*	border: 1px solid rgba(0, 255, 0, 1);*/
 }
 
-/* "Base" rank label above the buttons in the left sidebar */
-.base_rank
+/* Markings under the empty foundations, waste and reserve (drawn by canfield.js). A foundation's
+   is the outline, then the base rank and the suit, centered. The artwork files are used as masks,
+   so the colors come from here. They are light (a warm, ivory white and a light red) because dark
+   markings barely show on the dark walnut. */
+.stack_marking
 {
-	margin: 0;
-	text-align: center;
-	color: rgba(255, 255, 255, 0.67);
+	position: absolute;
+	z-index: 0;
+	pointer-events: none;
+}
+
+.marking_outline
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(255, 240, 220, 0.16);
+	-webkit-mask-size: 100% 100%;
+	mask-size: 100% 100%;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+}
+
+.marking_glyphs
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4%;
+}
+
+/* Both glyphs as tall as FreeCell's foundation suits (about a quarter of the card's height). */
+.marking_rank,
+.marking_suit
+{
+	height: 26%;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-size: contain;
+	mask-size: contain;
+}
+
+.marking_rank
+{
+	aspect-ratio: 17 / 27;
+}
+
+.marking_suit
+{
+	aspect-ratio: 1;
+}
+
+.red_suit .marking_rank,
+.red_suit .marking_suit
+{
+	background-color: rgba(255, 120, 110, 0.38);
+}
+
+.black_suit .marking_rank,
+.black_suit .marking_suit
+{
+	background-color: rgba(255, 240, 220, 0.28);
 }

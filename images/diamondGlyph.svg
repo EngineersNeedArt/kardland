@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Diamond suit glyph, from images/diamondFoundationPlaceholder.svg. Used as a CSS mask, so its color is ignored. -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="54.06" height="67.61" viewBox="61.44 90.89 54.06 67.61">
+  <path d="M88.141,91.391 L115,124.719 L88.141,158 L61.938,124.719 z"/>
+</svg>

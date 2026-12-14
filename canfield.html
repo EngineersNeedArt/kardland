@@ -16,10 +16,9 @@
 		<a href="index.html">
 		<img src="images/KardLandLogo.svg" width="128" id="logo" draggable="false">
 		</a>
-		<p id="base_rank" class="base_rank unselectable" style="position:absolute; bottom:114px; left:0; width:160px;"></p>
 		<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
 		<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
-		<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+		<div id="info_scroll"></div>
 	</div>
 
 	<div id="header">
@@ -37,17 +36,22 @@
 			<p class="text_heading">What is Canfield?</p>
 			<p>A solitaire with a gambling past. The story goes that Richard Canfield, who ran a casino in Saratoga Springs at the turn of the twentieth century, sold players a deck for fifty dollars and paid them five dollars for every card they got to the foundations. Few games are won outright, so the house usually came out ahead.</p>
 			<p class="text_heading">How to play Canfield:</p>
-			<p>Thirteen cards are dealt to the reserve (only its top card is face up), one card to each of the four tableau columns, and one card to a foundation. That card's rank is the <span class="red_text">base rank</span> for this game (shown above the buttons): every foundation starts with a card of that rank and is built up by suit, wrapping from King to Ace as needed. Tableau columns build down in alternating colors, also wrapping from Ace to King. A column that becomes empty is filled from the reserve; once the reserve is empty any card may go there. Deal three cards at a time from the stock to the waste, going through the stock as often as you like.</p>
+			<p>Thirteen cards are dealt to the reserve (only its top card is face up), one card to each of the four tableau columns, and one card to a foundation. That card's rank is the <span class="red_text">base rank</span> for this game (each empty foundation is marked with the card that must start it): every foundation starts with a card of that rank and is built up by suit, wrapping from King to Ace as needed. Tableau columns build down in alternating colors, also wrapping (a King may go on an Ace). You may move the top card of a column, or the whole column at once, but not part of one. A column that becomes empty is filled at once from the reserve; once the reserve is used up you may fill it with a card from the waste. Deal three cards at a time from the stock to the waste, going through the stock as often as you like.</p>
 		</div>
 
 		<div class="text_box" style="width:576px;">
 			<p class="text_heading">Short cuts:</p>
-			<p>&bull; Coming soon.</p>
+			<p>&bull; Click the stock to deal three cards to the waste. When the stock is empty, click it to turn the waste back over.</p>
+			<p>&bull; Try <span class="red_text">double-clicking</span> on a card. If a good location can be found for the card you clicked on, this implementation of Canfield will move it for you.</p>
+			<p>&bull; <span class="red_text">Cards are put up in the foundation automatically</span> for you when it is prudent to do so: not when you might still need the card in the tableau to hold a card of the other color. You may of course put away to the foundation any (allowable) card yourself. As in Klondike, a card is not put away from the waste for you while there is still stock to deal.</p>
+			<p>&bull; <span class="red_text">Empty columns are refilled from the reserve for you</span>, as the rules require, and the next reserve card is turned up.</p>
 		</div>
 
 		<div class="text_box" style="width:416px;">
 			<p class="text_heading">Esoterica:</p>
-			<p>&bull; Coming soon.</p>
+			<p>&bull; Canfield is hard: by one old reckoning only about one game in thirty is won. Getting the reserve out is the key to the game.</p>
+			<p>&bull; <span class="red_text">Cards on the foundations stay there.</span> In some solitaires you may bring a card back down from a foundation ("worrying back"); Kardland's FreeCell and Klondike allow it. Canfield was a gambling game, paid by the card put up, and it's hard to imagine the house letting you take one back &mdash; so this Canfield doesn't. Undo can still take back a move that put a card up (unless the move was final), and a card brought back down that way is not put away again for you.</p>
+			<p>&bull; <span class="red_text">Undo is honest.</span> You can take back a move, but not one that dealt from the stock or turned up a reserve card &mdash; otherwise Undo would let you peek. After a move like that, the "Undo" button is grayed out.</p>
 		</div>
 	</div>
 </div>
