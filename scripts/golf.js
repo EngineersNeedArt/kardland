@@ -46,6 +46,13 @@ var holeBannerElement = null;
 // card is already in place.
 var cardIsFlying = false;
 
+// The end-of-hole banner waits a few seconds after the hole is over, so its end doesn't come as a
+// surprise: the player sees the last card land and the table as it finished. The timer runs during
+// that wait; once it has fired, holeBannerWaitIsOver lets the banner show. See update_hole_banner ().
+var holeBannerDelay = 3000;
+var holeBannerTimerID = 0;
+var holeBannerWaitIsOver = false;
+
 // ---------------------------------------------------------------------------------- layoutTable ()
 // Top: the seven tableau columns, fanned down so every card shows. Below them, on the left: the
 // stock and, to its right, the foundation (Golf's one foundation, where every card ends up). The
@@ -536,9 +543,9 @@ function add_hole_banner () {
 }
 
 // --------------------------------------------------------------------------- update_hole_banner ()
-// Shown once the hole is over and the last card has landed (and hidden again if Undo takes back the
-// move that ended it: with the stock used up, the player may still take back plays and try them in
-// another order).
+// Shown once the hole is over, the last card has landed and a few seconds have passed (and hidden
+// again if Undo takes back the move that ended it: with the stock used up, the player may still
+// take back plays and try them in another order). After the round, shown at once.
 
 function update_hole_banner () {
 	"use strict";
@@ -553,10 +560,25 @@ function update_hole_banner () {
 	}
 
 	finished = (roundOver) || ((!cardIsFlying) && (is_hole_finished ()));
-	holeBannerElement.style.display = finished ? 'block' : 'none';
 	if (!finished) {
+		cancel_hole_banner_wait ();
+		holeBannerElement.style.display = 'none';
 		return;
 	}
+
+	if ((!roundOver) && (!holeBannerWaitIsOver)) {
+		if (!holeBannerTimerID) {
+			holeBannerTimerID = setTimeout (function () {
+				holeBannerTimerID = 0;
+				holeBannerWaitIsOver = true;
+				update_hole_banner ();
+			}, holeBannerDelay);
+		}
+		holeBannerElement.style.display = 'none';
+		return;
+	}
+
+	holeBannerElement.style.display = 'block';
 
 	if (roundOver) {
 		message = 'Round over: ' + text_for_score (total_of_hole_scores (holeScores)) + ' for nine holes.';
@@ -580,6 +602,18 @@ function update_hole_banner () {
 	style.top = Math.round (table.cardHeight * 0.55) + 'px';
 }
 
+// ---------------------------------------------------------------------- cancel_hole_banner_wait ()
+
+function cancel_hole_banner_wait () {
+	"use strict";
+
+	if (holeBannerTimerID) {
+		clearTimeout (holeBannerTimerID);
+		holeBannerTimerID = 0;
+	}
+	holeBannerWaitIsOver = false;
+}
+
 // --------------------------------------------------------------------- hole_banner_button_click ()
 
 function hole_banner_button_click () {
@@ -596,6 +630,7 @@ function hole_banner_button_click () {
 
 function deal_new_hole () {
 	cardIsFlying = false;
+	cancel_hole_banner_wait ();
 	table.reset ();
 
 	// Clear the cards from the DOM.
