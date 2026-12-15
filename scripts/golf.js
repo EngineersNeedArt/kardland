@@ -385,12 +385,15 @@ function display_round_over () {
 	}
 
 	document.getElementById ('roundover_total').textContent = text_for_score (total);
+	// Finishes "Par is 45, so you're ..." (golf.html has the rest of the sentence).
 	if (comparedWithPar === 0) {
-		document.getElementById ('roundover_par').textContent = 'even with par';
+		document.getElementById ('roundover_par').textContent = 'even';
 	} else {
 		document.getElementById ('roundover_par').textContent = Math.abs (comparedWithPar) +
-				((comparedWithPar < 0) ? ' under par' : ' over par');
+				((comparedWithPar < 0) ? ' under' : ' over');
 	}
+	document.getElementById ('roundover_best_hole').textContent =
+			text_for_score (Math.min.apply (null, holeScores));
 	document.getElementById ('roundover_best').textContent = text_for_score (+best);
 	document.getElementById ('roundover_played').textContent = +(localStorage.getItem ("KARDLAND0_GOLF_PLAYED"));
 	document.getElementById ('roundover_won').textContent = +(localStorage.getItem ("KARDLAND0_GOLF_WON"));
