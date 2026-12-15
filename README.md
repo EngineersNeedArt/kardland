@@ -27,9 +27,15 @@ As **Soft Dorothy Software** I released a couple of solitaire games for the iPad
 
 Some years later I wanted to learn Javascript and so took the ideas from the card engine and tried to implement them in Javascript. The "engine", such as it is, resides in `fiftytwo.js`.
 
+### Claude Arrives (2026)
+
+As I began to get comfortable vibe-coding, I thought about **kardland** and all the *other* solitaire games that I meant to add to that site. As seems to always be the case, I soon asked myself, “I wonder what Claude could do? I already have the card engine and even two sample solitaire games. It should be trivial for “him” to knock out, say, Canfield.” And sure enough.
+
+Canfield in one evening, Golf (the solitaire game) the next evening.
+
 ### Issues
 
-Doesn't work on Mobile. I think I know enough about touch events now that I could add that functionailty. Too little time, too many projects....
+It doesn't work on Mobile. With Claude having looked over the card engine I wrote, he modernized it to work with touch events. The sticky wicket still (and this work is taking a back-seat, sorry) is the layout of the card spreads for small screens. Changes have to be made or the playing cards are simply too small.
 
 Some weirdness when resizing the window as cards are animating (being put away). What can you do?
 
