@@ -1,7 +1,7 @@
 # Kardland
 
 Solitaire games for the browser, written in plain JavaScript (ES5, no frameworks, no build step),
-served as static files at kardland.com. Currently: FreeCell, Klondike and Canfield. The ongoing
+served as static files at kardland.com. Currently: FreeCell, Klondike, Canfield and Golf. The ongoing
 work is **adding new solitaire games** to the lineup.
 
 ## Layout
@@ -13,6 +13,7 @@ work is **adding new solitaire games** to the lineup.
 | `scripts/freecell.js` + `freecell.html` + `freecell.css` | FreeCell: page markup, page CSS, game logic in its own file. **Model new games on this.** |
 | `scripts/klondike.js` + `klondike.html` + `klondike.css` | Klondike: same pattern as FreeCell. |
 | `scripts/canfield.js` + `canfield.html` + `canfield.css` | Canfield: built on FreeCell's pattern. Draws its own markings for empty stacks (see "Placeholders and table markings"). |
+| `scripts/golf.js` + `golf.html` + `golf.css` | Golf: one foundation, a single click plays a card, nine-hole rounds on a scorecard (finished holes kept in `KARDLAND0_GOLF_ROUND`). Its art files (`images/golf*`, `Golf*`) are copies of other games' art, placeholders for the author to replace. |
 | `index.html` | Home page: one thumbnail per game. |
 | `kardland.css` | Shared styles (pill buttons, text boxes, modals) for every page. |
 | `cards/` | Card faces `1c.svg`…`13s.svg` (rank + suit letter) and `back.png`. Shared by all games; each game names the files it uses (see Setup). |

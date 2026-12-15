@@ -1,0 +1,183 @@
+html, body
+{
+	margin: 0;
+	padding: 0;
+	height: 100%;
+	background: rgb(208	157	97);
+}
+
+a:link
+{
+	text-decoration: none;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+a:visited
+{
+	text-decoration: none;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+#content
+{
+	min-height: 100%;
+	position: relative;
+	background-image: url("images/golfTable.jpg");
+	background-size: 425px 425px;
+}
+
+#leftsidebar
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 160px;
+	bottom: 0;
+/*	border: 1px solid white;*/
+}
+
+/* Logo in the top left corner */
+#logo
+{
+	margin: 12px 16px;
+}
+
+/* Golf label in the lower-right corner */
+#label
+{
+	float: right;
+}
+
+#info_scroll
+{
+	position: absolute;
+	bottom: 0;
+}
+
+/* Narrow strip along top of screen that includes login information */
+#header
+{
+	position: absolute;
+	left: 160px;
+	top: 0;
+	right: 0;
+	height: 32px;
+/*	border: 1px solid white;*/
+}
+
+/* Region in the center where card game is played */
+#field
+{
+	position: absolute;
+	left: 160px;
+	top: 32px;
+	right: 0;
+	bottom: 0;
+/*	pointer-events: none;*/
+/*	border: 1px solid rgba(0, 255, 0, 1);*/
+}
+
+/* Region in the center where card game is played */
+#basement
+{
+	background-image: url("images/paperTexture.png");
+	overflow: auto;
+	position: absolute;
+	top: 800px;
+	width: 100%;
+/*	border: 1px solid rgba(0, 255, 0, 1);*/
+}
+
+/* The scorecard, to the right of the foundation (built and placed by add_scorecard () and
+   update_scorecard () in golf.js, which sets its width and --box, the side of a hole's box). One
+   grid of two rows, labels over scores; the lines between the boxes are the dark background
+   showing through 1px gaps. The Total column takes whatever width is left. */
+#scorecard
+{
+	--box: 40px;
+	position: absolute;
+	z-index: 0;
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: repeat(9, var(--box)) 1fr;
+	grid-template-rows: calc(var(--box) * 0.55) var(--box);
+	gap: 1px;
+	padding: 1px;
+	background: rgba(60, 35, 15, 0.7);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+	pointer-events: none;
+	font-family: "Arial", Helvetica, sans-serif;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+.scorecard_label,
+.scorecard_box
+{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgb(252, 249, 240);
+	color: rgb(40, 40, 40);
+}
+
+.scorecard_label
+{
+	font-size: calc(var(--box) * 0.28);
+	text-transform: uppercase;
+	color: rgba(0, 0, 0, 0.55);
+}
+
+.scorecard_box
+{
+	font-size: calc(var(--box) * 0.42);
+}
+
+/* The hole being played. */
+.scorecard_box.live
+{
+	background: rgb(255, 236, 150);
+}
+
+/* Under par for a hole (a cleared tableau). */
+.scorecard_box.under
+{
+	color: rgb(180, 10, 10);
+}
+
+.scorecard_box.total
+{
+	background: rgb(235, 228, 210);
+}
+
+.scorecard_box.total.final
+{
+	background: rgb(255, 236, 150);
+}
+
+/* The banner over the tableau when a hole is over (see add_hole_banner () in golf.js). */
+#hole_banner
+{
+	position: absolute;
+	z-index: 100;
+	padding: 16px 12px 20px 12px;
+	text-align: center;
+	background: rgba(252, 249, 240, 0.96);
+	border: solid rgba(60, 35, 15, 0.7) 2px;
+	border-radius: 12px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.hole_banner_message
+{
+	margin: 0 0 14px 0;
+	font-family: "Arial", Helvetica, sans-serif;
+	font-size: 18px;
+	font-weight: bold;
+	color: rgb(40, 40, 40);
+}
+
+#hole_banner .pillbutton
+{
+	width: 120px;
+}

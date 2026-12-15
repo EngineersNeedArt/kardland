@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Kardland - Golf</title>
+<link rel="icon" type="image/png" href="http://www.kardland.com/favicon.png">
+<link rel="icon" type="image/vnd.microsoft.icon" href="http://www.kardland.com/favicon.ico">
+<link rel="stylesheet" type="text/css" href="kardland.css">
+<link rel="stylesheet" type="text/css" href="golf.css">
+</head>
+
+<body>
+
+<div id="content">
+
+	<div id="leftsidebar" class="unselectable">
+		<a href="index.html">
+		<img src="images/KardLandLogo.svg" width="128" id="logo" draggable="false">
+		</a>
+		<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Round</span>
+		<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
+		<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+	</div>
+
+	<div id="header">
+		<p class="buy_me_a_coffee">
+			Enjoy this ad-free game? <a href="https://ko-fi.com/engineersneedart">Buy me a <s>sake</s> coffee&hellip;</a>
+		</p>
+	</div>
+
+	<div id="field" class="unselectable" style="background:url(images/GolfLabel.svg) bottom right no-repeat">
+	</div>
+<!-- 416, 448, 480, 512, 544, 576, 608 -->
+	<div id="basement" class="unselectable">
+		<div class="text_box" style="width:416px;">
+			<img src="images/golf_regions.svg" width="200" draggable="false" class="illustration">
+			<p class="text_heading">What is Golf?</p>
+			<p>A quick solitaire with simple rules and more skill to it than you might think. Like the game it's named for, it is scored by strokes: the fewer cards left at the end, the better. A round is nine deals, or "holes".</p>
+			<p class="text_heading">How to play Golf:</p>
+			<p>Thirty-five cards are dealt face up in seven columns of five (the tableau, blue in the illustration). One card is turned up to start the foundation (green), and the remaining sixteen are the stock (red). Clear the tableau by moving its cards, one at a time, to the foundation. The top card of any column may go on the foundation if it is <span class="red_text">one rank higher or one rank lower</span> than the foundation's top card, <span class="red_text">in any suit</span>: a 7 of any suit may go on any 6 or any 8. Suits and colors don't matter at all in Golf. There is no turning the corner: an Ace goes only on a 2, and <span class="red_text">nothing goes on a King</span>. When you can't (or would rather not) play from the tableau, deal the next card from the stock to the foundation. There is no redeal: the hole is over when the tableau is cleared, or when the stock is used up and no card in the tableau can be played. Then deal the next hole.</p>
+		</div>
+
+		<div class="text_box" style="width:576px;">
+			<p class="text_heading">Short cuts:</p>
+			<p>&bull; <span class="red_text">Click a card</span> at the bottom of a column to play it to the foundation, if it can go there. You may also drag it.</p>
+			<p>&bull; Click the stock to deal its next card to the foundation.</p>
+			<p class="text_heading">Scoring:</p>
+			<p>&bull; <span class="red_text">The scorecard</span> beside the foundation keeps the round. The hole you are playing shows its score as you go: each card left in the tableau counts a stroke against you, so a hole starts at 35. Clear the tableau and each card still in the stock counts one stroke <i>under</i>, so the score goes below zero.</p>
+			<p>&bull; When a hole is over, click <span class="red_text">Next Hole</span> to put its score on the card and deal the next. After nine holes the card is totaled: par for a round is 45. The round so far is kept if you leave the page and come back.</p>
+			<p>&bull; <span class="red_text">New Round</span> starts a fresh scorecard (it asks first, since the round so far is lost).</p>
+		</div>
+
+		<div class="text_box" style="width:416px;">
+			<p class="text_heading">Esoterica:</p>
+			<p>&bull; Golf rewards looking ahead: when two cards could go up, pick the one that keeps a run going. With every card face up from the start, you can plan most of the game before you make a move.</p>
+			<p>&bull; Some play Golf more leniently: a Queen may go on a King, or the ranks turn the corner so a King and an Ace follow each other (a variant called Putt Putt). This Golf plays it strictly.</p>
+			<p>&bull; <span class="red_text">Undo is honest.</span> You can take back a card played from the tableau, but not a deal from the stock &mdash; otherwise Undo would let you peek at the next card. After a deal, the "Undo" button is grayed out.</p>
+		</div>
+	</div>
+</div>
+
+<!-- Round Over Modal Window -->
+<div id="roundover_modal" class="modal">
+	<div class="modal-content" style="width:480px;">
+		<span class="close_modal" id="roundover_close">&times;</span>
+		<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
+		<p class="modal_header" style="text-align:center;">You finished a round of Golf!</p>
+		<br>
+		<p class="modal_text" style="text-align:center;">Your total for nine holes: <span class="modal_text" id="roundover_total">0</span> (<span class="modal_text" id="roundover_par"></span>)</p>
+		<p class="modal_text" style="text-align:center;">Your best round: <span class="modal_text" id="roundover_best">0</span></p>
+		<br>
+		<p class="modal_text" style="text-align:center;">Golf holes played: <span class="modal_text" id="roundover_played">0</span></p>
+		<p class="modal_text" style="text-align:center;">Golf holes cleared: <span class="modal_text" id="roundover_won">0</span></p>
+		<br>
+		<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
+	</div>
+</div>
+
+<!-- New Round Modal Window -->
+<div id="newround_modal" class="modal">
+	<div class="modal-content" style="width:420px;">
+		<span class="close_modal" id="newround_close">&times;</span>
+		<p class="modal_header">Start a new round?</p>
+		<br>
+		<p class="modal_text">The scores of this round so far will be cleared.</p>
+		<br>
+		<span class="pillbutton unselectable" onclick="newround_confirm_click()" style="width:110px;">New Round</span>
+		<br>
+	</div>
+</div>
+
+<script type="text/javascript" src="scripts/fiftytwo.js"></script>
+<script type="text/javascript" src="scripts/modal.js"></script>
+<script type="text/javascript" src="scripts/golf.js"></script>
+
+</body>
+</html>
