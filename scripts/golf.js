@@ -573,10 +573,10 @@ function update_hole_banner () {
 	}
 	holeBannerElement.firstChild.textContent = message;
 
-	// Centered over the tableau, about halfway down it.
+	// Centered over the tableau (8.2 card widths across), about halfway down it.
 	style = holeBannerElement.style;
-	style.left = Math.round (table.cardWidth * 1.6) + 'px';
-	style.width = Math.round (table.cardWidth * 5.0) + 'px';
+	style.left = Math.round (table.cardWidth * ((8.2 - 3.75) / 2)) + 'px';
+	style.width = Math.round (table.cardWidth * 3.75) + 'px';
 	style.top = Math.round (table.cardHeight * 0.55) + 'px';
 }
 

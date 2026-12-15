@@ -55,10 +55,19 @@ a:visited
 	float: right;
 }
 
+/* The "Info, Scroll" artwork, drawn light on the dark table, as in Canfield. Its file is black at
+   about 50% opacity, and as a mask that opacity scales this color's, so 0.7 here shows as about
+   0.35. */
 #info_scroll
 {
 	position: absolute;
+	left: 160px;	/* Where the <img> the other games use lands, just past the sidebar. */
 	bottom: 0;
+	width: 100px;
+	aspect-ratio: 237.249 / 236.213;
+	background-color: rgba(255, 255, 255, 0.7);
+	-webkit-mask: url("images/info_scroll.svg") center / contain no-repeat;
+	mask: url("images/info_scroll.svg") center / contain no-repeat;
 }
 
 /* Narrow strip along top of screen that includes login information */
