@@ -9,13 +9,20 @@ html, body
 a:link
 {
 	text-decoration: none;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.9);
 }
 
 a:visited
 {
 	text-decoration: none;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* The ko-fi line in the header, light on the dark table (kardland.css draws it dark); its link is
+   brighter still, above. */
+.buy_me_a_coffee
+{
+	color: rgba(255, 255, 255, 0.6);
 }
 
 #content
@@ -86,6 +93,23 @@ a:visited
 	top: 800px;
 	width: 100%;
 /*	border: 1px solid rgba(0, 255, 0, 1);*/
+}
+
+/* The "Golf" label in the field's bottom-right corner, drawn in translucent white so it shows on
+   the dark table. As in Canfield, it is a masked element rather than the field's background image,
+   so its color comes from here; the artwork supplies only the shape, at its own size (120 x 54).
+   It sits before #field, so the cards draw over it. */
+#field_label
+{
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	width: 120px;
+	height: 54px;
+	pointer-events: none;
+	background-color: rgba(255, 255, 255, 0.5);
+	-webkit-mask: url("images/GolfLabel.svg") center / 120px 54px no-repeat;
+	mask: url("images/GolfLabel.svg") center / 120px 54px no-repeat;
 }
 
 /* The scorecard, to the right of the foundation (built and placed by add_scorecard () and
