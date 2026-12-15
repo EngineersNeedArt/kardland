@@ -557,6 +557,7 @@ function update_hole_banner () {
 	var score;
 	var message;
 	var style;
+	var fieldNode;
 
 	if (!holeBannerElement) {
 		return;
@@ -598,10 +599,15 @@ function update_hole_banner () {
 	}
 	holeBannerElement.firstChild.textContent = message;
 
-	// Centered over the tableau (8.2 card widths across), about halfway down it.
+	// Centered across the window (like the page's dialogs), not over the cards: the field starts
+	// right of the sidebar, so the banner's left is the window's center less the field's offset.
+	// About halfway down the tableau. Its width (padding and border included) is measured after it
+	// is set, so the centering is exact.
 	style = holeBannerElement.style;
-	style.left = Math.round (table.cardWidth * ((8.2 - 3.75) / 2)) + 'px';
 	style.width = Math.round (table.cardWidth * 3.75) + 'px';
+	fieldNode = document.getElementById ('field');
+	style.left = Math.round (((document.getElementById ('content').offsetWidth - 
+			holeBannerElement.offsetWidth) / 2) - fieldNode.offsetLeft) + 'px';
 	style.top = Math.round (table.cardHeight * 0.55) + 'px';
 }
 
