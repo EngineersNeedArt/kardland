@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg width="504px" height="342px" viewBox="0 0 504 342" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;">
+<svg width="100%" height="100%" viewBox="0 0 504 342" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;">
     <g id="Layer_1_Copy" opacity="0.5">
         <g transform="matrix(1,0,0,1,2.808,227.601)">
             <path d="M19.571,17.149L68.621,17.149C70.831,17.149 72.621,18.94 72.621,21.149L72.621,93.361C72.621,95.57 70.831,97.361 68.621,97.361L19.571,97.361C17.362,97.361 15.571,95.57 15.571,93.361L15.571,21.149C15.571,18.94 17.362,17.149 19.571,17.149Z" style="fill:rgb(255,0,0);fill-rule:nonzero;"/>
@@ -10,7 +10,7 @@
             <path d="M91.379,17.149L140.429,17.149C142.638,17.149 144.429,18.94 144.429,21.149L144.429,93.361C144.429,95.57 142.638,97.361 140.429,97.361L91.379,97.361C89.169,97.361 87.379,95.57 87.379,93.361L87.379,21.149C87.379,18.94 89.169,17.149 91.379,17.149Z" style="fill:rgb(0,255,68);fill-rule:nonzero;"/>
             <path d="M91.379,17.149L140.429,17.149C142.638,17.149 144.429,18.94 144.429,21.149L144.429,93.361C144.429,95.57 142.638,97.361 140.429,97.361L91.379,97.361C89.169,97.361 87.379,95.57 87.379,93.361L87.379,21.149C87.379,18.94 89.169,17.149 91.379,17.149Z" style="fill-opacity:0;fill-rule:nonzero;stroke:black;stroke-width:4px;"/>
         </g>
-        <g transform="matrix(1,0,0,1,-26.2701,230.719)">
+        <g transform="matrix(1,0,0,1,-26.2701,244.272)">
             <path d="M229.379,17.149L513.163,17.149C515.372,17.149 517.163,18.94 517.163,21.149L517.163,60.019C517.163,62.228 515.372,64.019 513.163,64.019L229.379,64.019C227.169,64.019 225.379,62.228 225.379,60.019L225.379,21.149C225.379,18.94 227.169,17.149 229.379,17.149Z" style="fill:rgb(255,255,0);fill-rule:nonzero;"/>
             <path d="M229.379,17.149L513.197,17.149C515.406,17.149 517.197,18.94 517.197,21.149L517.197,59.983C517.197,62.192 515.406,63.983 513.197,63.983L229.379,63.983C227.169,63.983 225.379,62.192 225.379,59.983L225.379,21.149C225.379,18.94 227.169,17.149 229.379,17.149Z" style="fill-opacity:0;fill-rule:nonzero;stroke:black;stroke-width:4px;"/>
             <g transform="matrix(1,0,0,1,51.4966,-233.544)">
