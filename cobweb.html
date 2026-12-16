@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kardland - Cobweb (Easy Spider)</title>
+<link rel="icon" type="image/png" href="http://www.kardland.com/favicon.png">
+<link rel="icon" type="image/vnd.microsoft.icon" href="http://www.kardland.com/favicon.ico">
+<link rel="stylesheet" type="text/css" href="kardland.css">
+<link rel="stylesheet" type="text/css" href="cobweb.css">
+</head>
+
+<body>
+	<div id="content">
+
+		<div id="leftsidebar" class="unselectable">
+			<a href="index.html">
+			<img src="images/KardLandLogo.svg" width="128" height="96" id="logo" draggable="false">
+			</a>
+			<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
+			<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
+			<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+		</div>
+
+		<div id="header">
+			<p class="buy_me_a_coffee">
+				Enjoy this ad-free game? <a href="https://ko-fi.com/engineersneedart">Buy me a <s>sake</s> coffee&hellip;</a>
+			</p>
+		</div>
+
+		<div id="field" class="unselectable" style="background:url(images/CobwebLabel.svg) right 8px bottom / 252px 54px no-repeat">
+		</div>
+
+		<div id="basement" class="unselectable">
+			<div class="text_box" style="width:416px;">
+				<img src="images/cobweb_regions.svg" width="200" draggable="false" class="illustration">
+				<p class="text_heading">What is Cobweb?</p>
+				<p>Cobweb is Spider solitaire played with a single suit: two decks' worth of cards, 104 in all, every one of them a spade. Spider is a classic, and with all four suits it is famously hard to win. With one suit, every build is a good build, and the game becomes one of planning: which column to empty, and when to deal. It's the Spider most people have played, and the gentle one, so here it has a gentler name.</p>
+				<p class="text_heading">How to play Cobweb:</p>
+				<p>Clear all 104 cards from the table. In the ten columns of the tableau (shown in blue in the illustration) build down in rank (for example, 9-8-7); <span class="red_text">any card may go on a card one rank higher</span>, and any card or run may go to an empty column. When a column holds a full run from King down to Ace, it is cleared away to the foundations along the top (shown in green). Clear all eight runs to win. Turned-down cards are turned up as they are uncovered. Click the stock (shown in red) to deal one more card face up to every column; <span class="red_text">every column must hold at least one card before you deal</span>. There are five deals in the stock.</p>
+			</div>
+
+			<div class="text_box" style="width:576px;">
+				<p class="text_heading">Short cuts:</p>
+				<p>&bull; <span class="red_text">You may drag a whole run</span> (cards down in rank, in order) as one, as many cards as it holds.</p>
+				<p>&bull; Try <span class="red_text">double-clicking</span> on the top card of a column. If there's a card one rank higher on another column, this implementation of Cobweb will move it there for you. It never moves a card to an empty column: that's your call.</p>
+				<p>&bull; <span class="red_text">Runs are cleared automatically</span> as soon as a column holds a King-to-Ace run.</p>
+			</div>
+
+			<div class="text_box" style="width:416px;">
+				<p class="text_heading">Esoterica:</p>
+				<p>&bull; In Spider with more than one suit, a card may still go on any card one rank higher, but only runs of a single suit move together or clear away. In Cobweb every card is a spade, so every run qualifies.</p>
+				<p>&bull; <span class="red_text">Undo is honest.</span> You can take back a move, but not one that dealt from the stock or turned up a card &mdash; otherwise Undo would let you peek. After such a move, the "Undo" button is grayed out.</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Game Over Modal Window -->
+	<div id="gameover_modal" class="modal">
+		<div class="modal-content" style="width:480px;">
+			<span class="close_modal" id="gameover_close">&times;</span>
+			<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
+			<p class="modal_header" style="text-align:center;">Congratulations, you completed Cobweb!</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">Cobweb games played: <span class="modal_text" id="gameover_played">0</span></p>
+			<p class="modal_text" style="text-align:center;">Cobweb games won: <span class="modal_text" id="gameover_won">0</span></p>
+			<br>
+			<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
+		</div>
+	</div>
+
+<script type="text/javascript" src="scripts/fiftytwo.js"></script>
+<script type="text/javascript" src="scripts/modal.js"></script>
+<script type="text/javascript" src="scripts/cobweb.js"></script>
+
+</body>
+</html>

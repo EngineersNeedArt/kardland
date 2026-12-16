@@ -1,8 +1,8 @@
 # Kardland
 
 Solitaire games for the browser, written in plain JavaScript (ES5, no frameworks, no build step),
-served as static files at kardland.com. Currently: FreeCell, Klondike, Canfield, Golf and Forty
-Thieves. The ongoing work is **adding new solitaire games** to the lineup.
+served as static files at kardland.com. Currently: FreeCell, Klondike, Canfield, Golf, Forty
+Thieves and Cobweb (Easy Spider). The ongoing work is **adding new solitaire games** to the lineup.
 
 ## Layout
 
@@ -15,6 +15,7 @@ Thieves. The ongoing work is **adding new solitaire games** to the lineup.
 | `scripts/canfield.js` + `canfield.html` + `canfield.css` | Canfield: built on FreeCell's pattern. Draws its own markings for empty stacks (see "Placeholders and table markings"). |
 | `scripts/golf.js` + `golf.html` + `golf.css` | Golf: one foundation, a single click plays a card, nine-hole rounds on a scorecard (finished holes kept in `KARDLAND0_GOLF_ROUND`). Its art files (`images/golf*`, `Golf*`) are copies of other games' art, placeholders for the author to replace. |
 | `scripts/fortythieves.js` + `fortythieves.html` + `fortythieves.css` | Forty Thieves: two decks (104 cards), eight foundations (`DIAMONDS1`…`SPADES2`), ten columns built down by suit. Its art files (`images/fortyThieves*`, `FortyThieves*`, `fortythieves_*`) are copies of other games' art, placeholders for the author to replace. |
+| `scripts/cobweb.js` + `cobweb.html` + `cobweb.css` | Cobweb (Easy Spider): one-suit Spider, 104 cards all spades (`setIndex (39 + rank)`), ten columns, King-to-Ace runs cleared to eight foundations. Its rules are written for Spider in general, so a four-suit Spider can share them. Its columns squeeze to fit the window (`setMaximumVExtent`). Its art files (`images/cobweb*`, `Cobweb*`) are copies of other games' art, placeholders for the author to replace. |
 | `index.html` | Home page: one thumbnail per game. |
 | `kardland.css` | Shared styles (pill buttons, text boxes, modals) for every page. |
 | `cards/` | Card faces `1c.svg`…`13s.svg` (rank + suit letter) and `back.png`. Shared by all games; each game names the files it uses (see Setup). |
@@ -49,6 +50,13 @@ members. In brief:
 - Stack setters, chainable (every engine setter returns its object): `.setPlaceholderImage (src)`,
   `.setVSpreadFaceDown (s)` / `.setHSpreadFaceDown (s)` (tighter spread for face-down cards),
   `.setClickableWhenEmpty (true)`.
+- `.setMaximumVExtent (h)`: for a tall column, how far down it may reach (card heights, top of the
+  first card to the bottom of the last). Past it the engine squeezes the column, face-down gaps
+  first, then face-up ones, never below a third / a half of their spreads
+  (`fiftytwo.SQUEEZED_SPREAD_FACE_DOWN_MINIMUM` / `..._FACE_UP_MINIMUM`), and spreads it out again as
+  it shrinks. Drops, drags and flying cards follow the squeezed positions. Default 0: no maximum.
+  Cobweb sets it from the window height on load and on every resize (`set_column_maximum_extents`),
+  so a taller window gives a long column more room. Useful for a phone layout too.
 - `table.setCardWidth (px)` (height follows at 2.5:3.5). Games pick a width from the field width on
   load and on resize (see `size_the_card_table` in `freecell.js`).
 
@@ -104,7 +112,8 @@ members. In brief:
   `animationComplete` (`canUndo ()` is false while cards animate).
 - Klondike's Undo is honest only (disabled after a final move). A "Cheat Undo" variant existed in
   commit e6315d8 if it's ever wanted back. Canfield's is honest too: dealing from the stock and
-  turning up a reserve card are final. So is Forty Thieves's: dealing from the stock is final.
+  turning up a reserve card are final. So is Forty Thieves's: dealing from the stock is final. And Cobweb's: dealing
+  from the stock and turning up a column card are final.
 
 ## Per-game rule decisions
 
