@@ -6,6 +6,13 @@
 // Namespace.
 var fiftytwo = fiftytwo || {};
 
+// A stack gives its cards z-index 1 to n, so a card flying or being dragged must sit above the
+// tallest stack a game could build (two decks are 104 cards; these leave plenty of room). Dragged
+// cards take FLYING_CARD_Z_INDEX + i, so they stay in order. Keep both below the page's own overlays
+// (modal windows are 9999 in kardland.css).
+fiftytwo.SHADOW_Z_INDEX = 1000;
+fiftytwo.FLYING_CARD_Z_INDEX = 1001;
+
 
 // ============================================================================================ Card
 // 
@@ -1680,7 +1687,7 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 		if (this._progress <= 1)
 		{
 			// Bring above all other cards.
-			cardElement.style.zIndex = 54;	// BOGUS - what if >1 deck?
+			cardElement.style.zIndex = fiftytwo.FLYING_CARD_Z_INDEX;
 			
 			// Make sure the shadowElement is the correct size and visible.
 			if (shadowElement)
@@ -1688,7 +1695,7 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 				shadowElement.style.width = cardElement.offsetWidth + 'px';
 				shadowElement.style.height = cardElement.offsetHeight + 'px';
 				shadowElement.style.visibility = 'visible';
-				shadowElement.style.zIndex = 53;
+				shadowElement.style.zIndex = fiftytwo.SHADOW_Z_INDEX;
 			}
 		}
 		
@@ -2847,9 +2854,9 @@ fiftytwo.Table.prototype._beginDragCardFromStack = function (event, card, stack)
 		for (i = 0; i < count; i += 1)
 		{
 			domElement = dragCards[i]._domElement;
-			domElement.style.zIndex = 54 + i;		// BOGUS - WHAT IF TWO DECKS?
+			domElement.style.zIndex = fiftytwo.FLYING_CARD_Z_INDEX + i;
 		}
-		this._dragShadowElement.style.zIndex = 53; 	// BOGUS - WHAT IF TWO DECKS?
+		this._dragShadowElement.style.zIndex = fiftytwo.SHADOW_Z_INDEX;
 		
 		// Store away the initial mouse down location and the initial position of the card.
 		dragStack._mouseStartX = event.clientX;

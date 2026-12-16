@@ -73,6 +73,10 @@ members. In brief:
 - `table.flipTopCard (stack, animate, undoable)`
 - `table.moveTopCardFromStackToStackAndFlip (src, dest, animate, undoable)`
 - These move **one card**. Multi-card moves happen through player drags, which the engine performs.
+- Stacking: a stack's cards take z-index 1…n. A card flying or being dragged rises to
+  `fiftytwo.FLYING_CARD_Z_INDEX` (1001, + i for the cards of a drag), its shadow to
+  `fiftytwo.SHADOW_Z_INDEX` (1000), so any number of decks works. A page element meant to cover moving
+  cards needs a higher z-index (the modals use 9999).
 
 **Delegates** (assign on the table in `window.onload`; defaults allow everything / do nothing)
 - `canDragCardFromStack (card, stack)` → may the player pick this card (and those on it) up?
