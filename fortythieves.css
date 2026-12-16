@@ -1,0 +1,99 @@
+html, body
+{
+	margin: 0;
+	padding: 0;
+	height: 100%;
+	background: rgb(208	157	97);
+}
+
+a:link
+{
+	text-decoration: none;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+a:visited
+{
+	text-decoration: none;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+#content
+{
+	min-height: 100%;
+	position: relative;
+	background-image: url("images/fortyThievesTable.jpg");
+	background-size: 640px 640px;
+}
+
+#leftsidebar
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 160px;
+	bottom: 0;
+/*	border: 1px solid white;*/
+}
+
+/* Logo in the top left corner */
+#logo
+{
+	margin: 12px 16px;
+}
+
+/* FeeCell label in the lower-right corner */
+#label
+{
+	float: right;
+}
+
+#info_scroll
+{
+	position: absolute;
+	bottom: 0;
+}
+
+/* Narrow strip along top of screen that includes login information */
+#header
+{
+	position: absolute;
+	left: 160px;
+	top: 0;
+	right: 0;
+	height: 32px;
+/*	border: 1px solid white;*/
+}
+
+/* Region in the center where card game is played */
+#field
+{
+	position: absolute;
+	left: 160px;
+	top: 32px;
+	right: 0;
+	bottom: 0;
+/*	pointer-events: none;*/
+/*	border: 1px solid rgba(0, 255, 0, 1);*/
+}
+
+/* Region in the center where card game is played */
+#basement
+{
+	background-image: url("images/paper_texture_dark.png");
+	overflow: auto;
+	position: absolute;
+	top: 800px;
+	width: 100%;
+/*	border: 1px solid rgba(0, 255, 0, 1);*/
+}
+
+/* The pen around the stock and waste (see add_stock_and_waste_pen () in fortythieves.js): a darker
+   patch of the table. The stock and waste placeholders are drawn light (white at 50%) to show on it,
+   unlike the dark placeholders elsewhere. Size, place and corner radius are set from the card size. */
+#stock_and_waste_pen
+{
+	position: absolute;
+	background-color: rgba(0, 0, 0, 0.15);
+	pointer-events: none;
+}

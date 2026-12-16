@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kardland - Forty Thieves</title>
+<link rel="icon" type="image/png" href="http://www.kardland.com/favicon.png">
+<link rel="icon" type="image/vnd.microsoft.icon" href="http://www.kardland.com/favicon.ico">
+<link rel="stylesheet" type="text/css" href="kardland.css">
+<link rel="stylesheet" type="text/css" href="fortythieves.css">
+</head>
+
+<body>
+	<div id="content">
+
+		<div id="leftsidebar" class="unselectable">
+			<a href="index.html">
+			<img src="images/KardLandLogo.svg" width="128" height="96" id="logo" draggable="false">
+			</a>
+			<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
+			<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
+			<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+		</div>
+
+		<div id="header">
+			<p class="buy_me_a_coffee">
+				Enjoy this ad-free game? <a href="https://ko-fi.com/engineersneedart">Buy me a <s>sake</s> coffee&hellip;</a>
+			</p>
+		</div>
+
+		<div id="field" class="unselectable" style="background:url(images/FortyThievesLabel.svg) bottom right no-repeat">
+		</div>
+
+		<div id="basement" class="unselectable">
+			<div class="text_box" style="width:416px;">
+				<img src="images/fortythieves_regions.svg" width="200" draggable="false" class="illustration">
+				<p class="text_heading">What is Forty Thieves?</p>
+				<p>Forty Thieves is played with two full decks of cards, 104 in all. The forty cards dealt face up across the tableau at the start are the thieves of its name. It is also known as <i>Napoleon at St. Helena</i>, since the exiled emperor is said to have passed the time playing it. Every card is in view from the start, but don't let that fool you: Forty Thieves is one of the harder solitaires to win, and a win takes careful planning.</p>
+				<p class="text_heading">How to play Forty Thieves:</p>
+				<p>Move all 104 cards to the eight foundations (along the top on the right &mdash; shown in green in the illustration), two for each suit. They must be built up by suit in order: Ace first, King last. In the ten columns of the tableau (shown in blue) cards are built down in rank <span class="red_text">by suit</span> (for example, 9-8-7 of hearts). Only one card may be moved at a time, and <span class="red_text">any card</span> may be moved to an empty column. Click the stock (shown in red) to deal one card to the waste (shown in yellow); the top card of the waste may be played to the tableau or the foundations. You go through the stock only once.</p>
+			</div>
+
+			<div class="text_box" style="width:576px;">
+				<p class="text_heading">Short cuts:</p>
+				<p>&bull; Try <span class="red_text">double-clicking</span> on a card. If a good location can be found for the card you clicked on, this implementation of Forty Thieves will move it for you.</p>
+				<p>&bull; <span class="red_text">Cards are put up in the foundation automatically</span> for you when it is safe to do so. In the tableau a card can only ever hold the card one rank lower of its own suit. So a card is put up for you only once no card of its suit could still need it: when the other foundation of its suit is built to within two ranks of it. You may of course put away to the foundation any (allowable) card yourself.</p>
+				<p>&bull; <span class="red_text">You may drag several cards at once</span> when they are in order (same suit, down in rank). This is only a short cut for moving them one at a time, so how many you may drag depends on how many empty columns there are to shuffle them through: two cards with one empty column, four with two, eight with three, and so on. Dragging to an empty column, that column doesn't count.</p>
+			</div>
+
+			<div class="text_box" style="width:416px;">
+				<p class="text_heading">Esoterica:</p>
+				<p>&bull; You may <span class="red_text">bring a card back down from the foundation</span> and return it to the tableau. This is called "worrying back" a card. Many rule books don't allow it in Forty Thieves; this version does, and it slightly increases your chance of winning.</p>
+				<p>&bull; Note: <span class="red_text">cards you worry-back are not automatically put away again</span> &mdash; you'll have to put them away yourself. This is true also for cards moved back down when you click the "Undo" button.</p>
+				<p>&bull; <span class="red_text">Undo is honest.</span> You can take back a move, but not one that dealt from the stock &mdash; otherwise Undo would let you peek at the next card. After a deal, the "Undo" button is grayed out.</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Game Over Modal Window -->
+	<div id="gameover_modal" class="modal">
+		<div class="modal-content" style="width:480px;">
+			<span class="close_modal" id="gameover_close">&times;</span>
+			<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
+			<p class="modal_header" style="text-align:center;">Congratulations, you completed Forty Thieves!</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">Forty Thieves games played: <span class="modal_text" id="gameover_played">0</span></p>
+			<p class="modal_text" style="text-align:center;">Forty Thieves games won: <span class="modal_text" id="gameover_won">0</span></p>
+			<br>
+			<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
+		</div>
+	</div>
+
+<script type="text/javascript" src="scripts/fiftytwo.js"></script>
+<script type="text/javascript" src="scripts/modal.js"></script>
+<script type="text/javascript" src="scripts/fortythieves.js"></script>
+
+</body>
+</html>

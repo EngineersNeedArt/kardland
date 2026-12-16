@@ -1,8 +1,8 @@
 # Kardland
 
 Solitaire games for the browser, written in plain JavaScript (ES5, no frameworks, no build step),
-served as static files at kardland.com. Currently: FreeCell, Klondike, Canfield and Golf. The ongoing
-work is **adding new solitaire games** to the lineup.
+served as static files at kardland.com. Currently: FreeCell, Klondike, Canfield, Golf and Forty
+Thieves. The ongoing work is **adding new solitaire games** to the lineup.
 
 ## Layout
 
@@ -14,6 +14,7 @@ work is **adding new solitaire games** to the lineup.
 | `scripts/klondike.js` + `klondike.html` + `klondike.css` | Klondike: same pattern as FreeCell. |
 | `scripts/canfield.js` + `canfield.html` + `canfield.css` | Canfield: built on FreeCell's pattern. Draws its own markings for empty stacks (see "Placeholders and table markings"). |
 | `scripts/golf.js` + `golf.html` + `golf.css` | Golf: one foundation, a single click plays a card, nine-hole rounds on a scorecard (finished holes kept in `KARDLAND0_GOLF_ROUND`). Its art files (`images/golf*`, `Golf*`) are copies of other games' art, placeholders for the author to replace. |
+| `scripts/fortythieves.js` + `fortythieves.html` + `fortythieves.css` | Forty Thieves: two decks (104 cards), eight foundations (`DIAMONDS1`…`SPADES2`), ten columns built down by suit. Its art files (`images/fortyThieves*`, `FortyThieves*`, `fortythieves_*`) are copies of other games' art, placeholders for the author to replace. |
 | `index.html` | Home page: one thumbnail per game. |
 | `kardland.css` | Shared styles (pill buttons, text boxes, modals) for every page. |
 | `cards/` | Card faces `1c.svg`…`13s.svg` (rank + suit letter) and `back.png`. Shared by all games; each game names the files it uses (see Setup). |
@@ -54,6 +55,8 @@ members. In brief:
 **Dealing a game**
 - `deck = table.newDeck (false)`, then `table.shuffle (deck)` (random), or
   `table.shuffle (deck, n)` (Microsoft FreeCell deal #n; only meaningful for a full 52-card deck).
+- Two decks: `table.newDeck (false).concat (table.newDeck (false))`. Cards are told apart by object
+  (the engine compares with `===`, undo records stacks), so two 7♥s never get confused.
 - `table.flipCards (deck, true)` for face-up deals. `table.dealCardToStack (card, stack)`. Neither
   records undo.
 - `table.performFunctionWhenLoadingComplete (fn)`; inside it,
@@ -101,15 +104,25 @@ members. In brief:
   `animationComplete` (`canUndo ()` is false while cards animate).
 - Klondike's Undo is honest only (disabled after a final move). A "Cheat Undo" variant existed in
   commit e6315d8 if it's ever wanted back. Canfield's is honest too: dealing from the stock and
-  turning up a reserve card are final.
+  turning up a reserve card are final. So is Forty Thieves's: dealing from the stock is final.
 
 ## Per-game rule decisions
 
-- **Worrying back** (dragging a card off a foundation): FreeCell and Klondike allow it; Canfield
-  doesn't (a gambling game paid by the card put up). Each game's help text says which.
+- **Worrying back** (dragging a card off a foundation): FreeCell, Klondike and Forty Thieves allow
+  it; Canfield doesn't (a gambling game paid by the card put up). Each game's help text says which.
+  Forty Thieves also keeps a worried-back card from being put straight back up (it notes the card
+  picked up from a foundation in `canDragCardFromStack` and marks it in `cardDragCompleted`).
 - **Auto put-away** uses the same "prudent" rule in every game (don't put a card up while a card
   of the other color might still need it in the tableau), and Klondike and Canfield leave the waste
-  alone while there's stock to deal. Canfield counts ranks from its base rank.
+  alone while there's stock to deal. Canfield counts ranks from its base rank. Forty Thieves builds
+  by suit, so its rule is about the suit, not the color: a card goes up once the *other* foundation
+  of its suit is within two ranks of it (the lower card it could hold can then go straight up). It
+  puts the waste away at any time (one card dealt at a time, no redeal: holding back gains nothing),
+  and the waste first: after each card put up, the search starts over at the waste, so when a waste
+  card and a column card could both go up, the waste's does (the waste can only be dug from the top).
+- **Dragging runs** (Forty Thieves): the rules move one card at a time; a same-suit run may be
+  dragged as a short cut when the empty columns could carry it, 2^(empty columns) cards, not counting
+  the source column or an empty destination. Double-click never fills an empty column.
 - **Only safe moves are made for the player.** Auto put-away and double-click put a card up only
   when both foundations of the other color are within one rank of it, so every card it could hold
   is already up (`foundationShouldTakeCardSmart` in each game). A looser rule (within two, the
@@ -137,6 +150,11 @@ instead and passes no placeholder images:
   Older `*Placeholder.svg` files bake their color in (black at ~20%, red at ~33%), which suits the
   light tables but barely shows on walnut; Canfield's markings, label and Info Scroll use a warm
   ivory (`rgba(255, 240, 220, …)`) and a light red instead.
+- Forty Thieves draws a pen (a darker rounded rectangle, `#stock_and_waste_pen`, plain CSS) under
+  its stock and waste the same way, first in `#field`, so the waste doesn't read as one more
+  foundation in its evenly spaced top row. `update_stock_and_waste_pen ()` sizes it from the card
+  size, the same margin all round a single card; a tall pile rises over its top edge, by design.
+  Its stock and waste placeholders are drawn light (white at 50%) to show on the pen.
 - An empty stack that takes clicks (`setClickableWhenEmpty`) still does without a placeholder
   image: the engine sizes the stack's element either way.
 - Canfield's "Canfield" label is a masked `#field_label` element placed before `#field`, rather than
