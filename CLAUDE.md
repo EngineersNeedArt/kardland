@@ -154,7 +154,10 @@ instead and passes no placeholder images:
   its stock and waste the same way, first in `#field`, so the waste doesn't read as one more
   foundation in its evenly spaced top row. `update_stock_and_waste_pen ()` sizes it from the card
   size, the same margin all round a single card; a tall pile rises over its top edge, by design.
-  Its stock and waste placeholders are drawn light (white at 50%) to show on the pen.
+  Its stock and waste placeholders are drawn solid white and given their strength (50%) in
+  `fortythieves.css`, by `opacity` on `#field img[src$="…Placeholder.svg"]`: the engine's placeholder
+  `<img>` has no class or id, but its file name is enough to pick it out, so art can be drawn at full
+  strength and tuned in CSS without an engine change.
 - An empty stack that takes clicks (`setClickableWhenEmpty`) still does without a placeholder
   image: the engine sizes the stack's element either way.
 - Canfield's "Canfield" label is a masked `#field_label` element placed before `#field`, rather than

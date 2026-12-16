@@ -89,11 +89,20 @@ a:visited
 }
 
 /* The pen around the stock and waste (see add_stock_and_waste_pen () in fortythieves.js): a darker
-   patch of the table. The stock and waste placeholders are drawn light (white at 50%) to show on it,
-   unlike the dark placeholders elsewhere. Size, place and corner radius are set from the card size. */
+   patch of the table. The stock and waste placeholders are drawn light (solid white, set to 50% below)
+   to show on it, unlike the dark placeholders elsewhere. Size, place and corner radius are set from the card size. */
 #stock_and_waste_pen
 {
 	position: absolute;
 	background-color: rgba(0, 0, 0, 0.15);
 	pointer-events: none;
+}
+
+/* The stock and waste placeholders are drawn in solid white; their strength on the pen is set here.
+   The engine draws a placeholder as an <img> inside its stack's element, with no class or id of its
+   own, so these are picked out by their file names. */
+#field img[src$="fortyThievesStockPlaceholder.svg"],
+#field img[src$="fortyThievesWastePlaceholder.svg"]
+{
+	opacity: 0.5;
 }
