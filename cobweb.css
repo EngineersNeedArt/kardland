@@ -26,20 +26,42 @@ a:visited
 	background-size: 640px 640px;
 }
 
+/* The logo, buttons and Info Scroll, stacked in the lower-left corner (an experiment, to give the
+   cards the full width of the window). The field runs under this corner. The sidebar comes after
+   #field in the page, so the logo and Info Scroll draw over the empty field (the logo still takes
+   clicks) but under the cards, while the buttons draw over the cards (below a card being dragged or
+   flying, at fiftytwo.FLYING_CARD_Z_INDEX). A long column above the buttons may cover the logo and
+   run behind the buttons until only half its top card shows (see set_column_maximum_extents () in
+   cobweb.js). Only the sidebar's contents take the mouse, so an empty patch of the corner doesn't
+   hide the field. */
 #leftsidebar
 {
 	position: absolute;
 	left: 0;
-	top: 0;
-	width: 160px;
 	bottom: 0;
+	width: 160px;
+	height: 224px;
+	pointer-events: none;
 /*	border: 1px solid white;*/
 }
 
-/* Logo in the top left corner */
+#new_button, #undo_button
+{
+	z-index: 500;
+}
+
+#leftsidebar a, #leftsidebar span, #leftsidebar img
+{
+	pointer-events: auto;
+}
+
+/* Logo just above the New Game button */
 #logo
 {
-	margin: 12px 16px;
+	position: absolute;
+	left: 16px;
+	bottom: 116px;
+	margin: 0;
 }
 
 /* FeeCell label in the lower-right corner */
@@ -48,9 +70,12 @@ a:visited
 	float: right;
 }
 
+/* Where it always sat, just right of the buttons: given outright, since the logo (now positioned)
+   no longer pushes it there. */
 #info_scroll
 {
 	position: absolute;
+	left: 160px;
 	bottom: 0;
 }
 
@@ -69,7 +94,7 @@ a:visited
 #field
 {
 	position: absolute;
-	left: 160px;
+	left: 16px;
 	top: 32px;
 	right: 0;
 	bottom: 0;
@@ -105,10 +130,11 @@ a:visited
 /*	border: 1px solid rgba(0, 255, 0, 1);*/
 }
 
-/* The stock placeholder is drawn in solid white; its strength is set here. The engine draws a
-   placeholder as an <img> inside its stack's element, with no class or id of its own, so it is picked
-   out by its file name. */
+/* The stock placeholder is drawn in solid black; its strength is set here, 20% to match the column
+   and foundation placeholders beside it (whose art has that alpha drawn in). The engine draws a
+   placeholder as an <img> inside its stack's element, with no class or id of its own, so it is
+   picked out by its file name. */
 #field img[src$="cobwebStockPlaceholder.svg"]
 {
-	opacity: 0.5;
+	opacity: 0.2;
 }

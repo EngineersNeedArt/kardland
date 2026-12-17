@@ -26,18 +26,22 @@ function cobweb_card_image_path_for_rank_and_suit (rank, suit) {
 table = new fiftytwo.Table (cobweb_card_image_path_for_rank_and_suit);
 fieldWidth = 0;
 gameOver = false;
+gameWon = false;
 playerHasNotYetMoved = true;
 
-// Card widths the table may use, smallest first (see size_the_card_table ()).
-var cardWidthsAvailable = [64, 72, 86, 100, 111];
+// The smallest and largest card widths the table may use (see size_the_card_table ()), and the room
+// kept clear right of the last column, matching the field's margin on the left.
+var smallestCardWidth = 48;
+var largestCardWidth = 111;
+var fieldRightMargin = 16;
 
-// The layout in card widths and card heights, for sizing: ten columns 1.15 card widths apart, and
+// The layout in card widths and card heights, for sizing: ten columns 1.08 card widths apart, and
 // below the top row a column of six turned-down cards under thirteen face up (a full run, King to
 // Ace) fits without crowding. A longer column squeezes to stay on the table (see
 // set_column_maximum_extents ()). The top row starts a little way down: the engine draws a pile
 // half a pixel taller for each card in it, and a full stock of fifty would otherwise rise 25 pixels
 // into the header.
-var horizontalSpacing = 1.15;
+var horizontalSpacing = 1.08;
 var topRowVPosition = 0.22;
 var columnVPosition = topRowVPosition + 1.15;
 var columnVSpread = 0.25;
@@ -411,6 +415,9 @@ function evaluate_table () {
 	turnUpUncoveredCards ();
 	evaulateUndoState ();
 	gameOver = evaluate_if_game_over ();
+	if (gameOver) {
+		gameWon = true;
+	}
 }
 
 // ------------------------------------------------------------------------------- start_new_game ()
@@ -429,8 +436,21 @@ function start_new_game () {
 }
 
 // ----------------------------------------------------------------------------- new_button_click ()
+// Starting over loses the game in progress, so ask first (unless there's nothing to lose): the New
+// Game button sits right below the left columns, where a long column's top card may be picked up.
 
 function new_button_click () {
+	if ((playerHasNotYetMoved) || (gameWon)) {
+		start_new_game ();
+	} else {
+		newgame_modal.open ();
+	}
+}
+
+// ------------------------------------------------------------------------ newgame_confirm_click ()
+
+function newgame_confirm_click () {
+	newgame_modal.close ();
 	start_new_game ();
 }
 
@@ -445,26 +465,24 @@ function undo_button_click () {
 }
 
 // -------------------------------------------------------------------------- size_the_card_table ()
-// Ten columns make the widest table in Kardland, and the columns grow long, so the card size is
-// chosen to fit both the field's width and the window's height: the largest available width whose
-// layout fits both, else the smallest.
+// Ten columns make the widest table in Kardland, and the columns grow long, so the cards are sized
+// to fit both the field's width and the window's height: the largest width whose layout fits both,
+// within the smallest and largest allowed. (An experiment: the other games choose from a few fixed
+// widths, so their cards change size only in steps as the window is resized.)
 
 function size_the_card_table () {
 	var fieldNode = document.getElementById ("field");
 	var fieldHeight = window.innerHeight - fieldNode.offsetTop;
-	var cardWidth = cardWidthsAvailable[0];
-	var width;
-	var i;
+	var widthToFitWidth;
+	var widthToFitHeight;
+	var cardWidth;
 
 	fieldWidth = fieldNode.offsetWidth;
 
-	for (i = 0; i < cardWidthsAvailable.length; i += 1) {
-		width = cardWidthsAvailable[i];
-		if ((width * layoutWidthInCards <= fieldWidth) &&
-				(Math.round (width * 3.5 / 2.5) * layoutHeightInCards <= fieldHeight)) {
-			cardWidth = width;
-		}
-	}
+	widthToFitWidth = (fieldWidth - fieldRightMargin) / layoutWidthInCards;
+	widthToFitHeight = (fieldHeight / layoutHeightInCards) * 2.5 / 3.5;
+	cardWidth = Math.floor (Math.min (widthToFitWidth, widthToFitHeight));
+	cardWidth = Math.max (smallestCardWidth, Math.min (largestCardWidth, cardWidth));
 
 	table.setCardWidth (cardWidth);
 	set_column_maximum_extents ();
@@ -472,17 +490,32 @@ function size_the_card_table () {
 
 // ------------------------------------------------------------------- set_column_maximum_extents ()
 // A column may reach the bottom of the window (less a margin); past that the engine squeezes its
-// cards closer together. Set again on every resize: a player who makes the window taller to give a
-// long column more room gets it.
+// cards closer together. A column over the New Game and Undo buttons in the lower-left corner may
+// cover the logo and run on behind the buttons (which draw over the cards), but only until half of
+// its top card is hidden: the rank and suit in its corner still show, and there's still room to
+// pick it up. Set again on every resize: a player who makes the window taller to give a long column
+// more room gets it.
 
 function set_column_maximum_extents () {
 	var fieldNode = document.getElementById ("field");
+	var fieldBounds = fieldNode.getBoundingClientRect ();
+	var newButtonBounds = document.getElementById ("new_button").getBoundingClientRect ();
+	var undoButtonBounds = document.getElementById ("undo_button").getBoundingClientRect ();
+	var buttonsRight = Math.max (newButtonBounds.right, undoButtonBounds.right);
 	var fieldHeight = window.innerHeight - fieldNode.offsetTop;
-	var extent = (fieldHeight / table.cardHeight) - columnVPosition - columnBottomMargin;
+	var cardWidth = table.cardWidth;
+	var cardHeight = table.cardHeight;
 	var columnStacks = table.stacksWithRole ('TABLEAU');
+	var extent;
+	var columnLeft;
 	var i;
 
 	for (i = 0; i < columnStacks.length; i += 1) {
+		extent = (fieldHeight / cardHeight) - columnVPosition - columnBottomMargin;
+		columnLeft = fieldBounds.left + (columnStacks[i].hPosition * cardWidth);
+		if (columnLeft < buttonsRight) {
+			extent = ((newButtonBounds.top - fieldBounds.top) / cardHeight) + 0.5 - columnVPosition;
+		}
 		columnStacks[i].setMaximumVExtent (extent);
 	}
 }
@@ -505,6 +538,7 @@ function window_resized () {
 
 function begin_game () {
 	playerHasNotYetMoved = true;
+	gameWon = false;
 
 	var deck = newCobwebDeck ();
 	table.shuffle (deck);
@@ -537,6 +571,7 @@ window.onload = function () {
 
 	// Prepare 'Game Over' modal window.
 	gameover_modal = prepare_modal_window ('gameover_modal', 'gameover_close');
+	newgame_modal = prepare_modal_window ('newgame_modal', 'newgame_close');
 
 	// Layout the Cobweb stacks.
 	layoutTable ();
