@@ -77,6 +77,23 @@ a:visited
 /*	border: 1px solid rgba(0, 255, 0, 1);*/
 }
 
+/* The "Cobweb" label in the field's bottom-right corner. As in Canfield and Golf, it is a masked
+   element rather than the field's background image: the artwork (solid black) supplies only the
+   shape, at its own size (252 x 54), and its color and strength come from here. It sits before
+   #field, so the cards draw over it. */
+#field_label
+{
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	width: 252px;
+	height: 54px;
+	pointer-events: none;
+	background-color: rgba(0, 0, 0, 0.5);
+	-webkit-mask: url("images/CobwebLabel.svg") center / 252px 54px no-repeat;
+	mask: url("images/CobwebLabel.svg") center / 252px 54px no-repeat;
+}
+
 /* Region in the center where card game is played */
 #basement
 {

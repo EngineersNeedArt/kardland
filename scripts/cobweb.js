@@ -45,8 +45,8 @@ var columnVSpreadFaceDown = 0.12;
 var layoutWidthInCards = (9 * horizontalSpacing) + 1.0;
 var layoutHeightInCards = columnVPosition + 1.0 + (5 * columnVSpreadFaceDown) + (12 * columnVSpread);
 
-// Room left below the longest column, in card heights, so a squeezed column doesn't touch the bottom
-// of the window.
+// Room left below the longest column, in card heights, so a squeezed column doesn't touch the
+// bottom of the window.
 var columnBottomMargin = 0.1;
 
 // ---------------------------------------------------------------------------------- layoutTable ()
@@ -69,8 +69,8 @@ function layoutTable () {
 }
 
 // -------------------------------------------------------------------------------- newCobwebDeck ()
-// Two decks with every card made a spade: eight of each rank. The engine numbers a deck's cards 1 to
-// 52 by suit (diamonds, clubs, hearts, spades), so a card's spade is index 39 + its rank.
+// Two decks with every card made a spade: eight of each rank. The engine numbers a deck's cards 1
+// to 52 by suit (diamonds, clubs, hearts, spades), so a card's spade is index 39 + its rank.
 
 function newCobwebDeck () {
 	"use strict";
@@ -225,8 +225,8 @@ function clearCompletedRuns () {
 }
 
 // ------------------------------------------------------------------------- turnUpUncoveredCards ()
-// A turned-down card left on top of a column is turned up. Final: Undo would otherwise let the player
-// see the card and then choose a different move.
+// A turned-down card left on top of a column is turned up. Final: Undo would otherwise let the
+// player see the card and then choose a different move.
 
 function turnUpUncoveredCards () {
 	"use strict";
@@ -265,10 +265,10 @@ function cardDragCompleted (table, dragged) {
 }
 
 // ---------------------------------------------------------------------------- cardDoubleClicked ()
-// Moves a column's top card onto another column's card one rank higher, one of its own suit if there
-// is one (in Cobweb every card is a spade, but in Spider that keeps a run together). It is never sent
-// to an empty column: an empty column is too valuable to fill without the player choosing to. (Only
-// the top card: the engine moves several cards at once only by a drag.)
+// Moves a column's top card onto another column's card one rank higher, one of its own suit if
+// there is one (in Cobweb every card is a spade, but in Spider that keeps a run together). It is
+// never sent to an empty column: an empty column is too valuable to fill without the player
+// choosing to. (Only the top card: the engine moves several cards at once only by a drag.)
 
 function cardDoubleClicked (card, stackContaining) {
 	"use strict";
