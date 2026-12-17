@@ -37,21 +37,30 @@ var fieldRightMargin = 16;
 
 // The layout in card widths and card heights, for sizing: ten columns 1.08 card widths apart, and
 // below the top row a column of six turned-down cards under thirteen face up (a full run, King to
-// Ace) fits without crowding. A longer column squeezes to stay on the table (see
-// set_column_maximum_extents ()). The top row starts a little way down: the engine draws a pile
-// half a pixel taller for each card in it, and a full stock of fifty would otherwise rise 25 pixels
-// into the header.
+// Ace) fits when squeezed as tight as the engine allows (fiftytwo.SQUEEZED_SPREAD_..._MINIMUM).
+// Sizing for the squeezed column rather than the loose one makes for much bigger cards in a short
+// window; columns spread out whenever there's room (see set_column_maximum_extents ()). The top row
+// starts a little way down: the engine draws a pile half a pixel taller for each card in it, and a
+// full stock of fifty would otherwise rise 25 pixels into the header.
 var horizontalSpacing = 1.08;
 var topRowVPosition = 0.22;
 var columnVPosition = topRowVPosition + 1.15;
 var columnVSpread = 0.25;
 var columnVSpreadFaceDown = 0.12;
 var layoutWidthInCards = (9 * horizontalSpacing) + 1.0;
-var layoutHeightInCards = columnVPosition + 1.0 + (5 * columnVSpreadFaceDown) + (12 * columnVSpread);
 
 // Room left below the longest column, in card heights, so a squeezed column doesn't touch the
 // bottom of the window.
 var columnBottomMargin = 0.1;
+
+var layoutHeightInCards = columnVPosition + 1.0 +
+		(5 * columnVSpreadFaceDown * fiftytwo.SQUEEZED_SPREAD_FACE_DOWN_MINIMUM) +
+		(12 * columnVSpread * fiftytwo.SQUEEZED_SPREAD_FACE_UP_MINIMUM) + columnBottomMargin;
+
+// Where the field may start: at the window's left edge, with the columns over the logo and buttons
+// in the lower-left corner, or just right of that corner (see size_the_card_table ()).
+var fieldLeftFullWidth = 16;
+var fieldLeftBesideButtons = 160;
 
 // ---------------------------------------------------------------------------------- layoutTable ()
 // Top row: the stock on the left, a gap, then the eight foundations the finished runs are cleared
@@ -464,25 +473,45 @@ function undo_button_click () {
 	evaulateUndoState ();
 }
 
+// ----------------------------------------------------------------------- cardWidthForFieldSize ()
+// The largest card width at which the layout fits a field of this size, within the smallest and
+// largest allowed.
+
+function cardWidthForFieldSize (width, height) {
+	var widthToFitWidth = (width - fieldRightMargin) / layoutWidthInCards;
+	var widthToFitHeight = (height / layoutHeightInCards) * 2.5 / 3.5;
+	var cardWidth = Math.floor (Math.min (widthToFitWidth, widthToFitHeight));
+
+	return Math.max (smallestCardWidth, Math.min (largestCardWidth, cardWidth));
+}
+
 // -------------------------------------------------------------------------- size_the_card_table ()
 // Ten columns make the widest table in Kardland, and the columns grow long, so the cards are sized
-// to fit both the field's width and the window's height: the largest width whose layout fits both,
-// within the smallest and largest allowed. (An experiment: the other games choose from a few fixed
-// widths, so their cards change size only in steps as the window is resized.)
+// to fit both the field's width and the window's height. (An experiment: the other games choose
+// from a few fixed widths, so their cards change size only in steps as the window is resized.)
+//
+// The field is placed by whichever room is scarce. In a tall window (a phone held upright) width is
+// short, so the field takes the full width and the left columns share the lower-left corner with
+// the logo and buttons. In a wide window (a phone on its side, most desktops) height is short: the
+// cards are as big as the height allows either way, so the field moves right of the corner and
+// every column gets the full height. It moves right whenever that costs the cards nothing.
 
 function size_the_card_table () {
 	var fieldNode = document.getElementById ("field");
+	var pageWidth = document.getElementById ("content").offsetWidth;
 	var fieldHeight = window.innerHeight - fieldNode.offsetTop;
-	var widthToFitWidth;
-	var widthToFitHeight;
-	var cardWidth;
+	var cardWidthFullWidth = cardWidthForFieldSize (pageWidth - fieldLeftFullWidth, fieldHeight);
+	var cardWidthBesideButtons = cardWidthForFieldSize (pageWidth - fieldLeftBesideButtons, fieldHeight);
+	var fieldLeft = fieldLeftFullWidth;
+	var cardWidth = cardWidthFullWidth;
 
+	if (cardWidthBesideButtons >= cardWidthFullWidth) {
+		fieldLeft = fieldLeftBesideButtons;
+		cardWidth = cardWidthBesideButtons;
+	}
+
+	fieldNode.style.left = fieldLeft + 'px';
 	fieldWidth = fieldNode.offsetWidth;
-
-	widthToFitWidth = (fieldWidth - fieldRightMargin) / layoutWidthInCards;
-	widthToFitHeight = (fieldHeight / layoutHeightInCards) * 2.5 / 3.5;
-	cardWidth = Math.floor (Math.min (widthToFitWidth, widthToFitHeight));
-	cardWidth = Math.max (smallestCardWidth, Math.min (largestCardWidth, cardWidth));
 
 	table.setCardWidth (cardWidth);
 	set_column_maximum_extents ();

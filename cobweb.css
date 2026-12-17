@@ -90,7 +90,8 @@ a:visited
 /*	border: 1px solid white;*/
 }
 
-/* Region in the center where card game is played */
+/* Region in which the card game is played. Its left edge is set by size_the_card_table () in
+   cobweb.js: 16px in a tall window, 160px (right of the logo and buttons) in a wide one. */
 #field
 {
 	position: absolute;
