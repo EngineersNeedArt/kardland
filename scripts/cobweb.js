@@ -485,6 +485,37 @@ function cardWidthForFieldSize (width, height) {
 	return Math.max (smallestCardWidth, Math.min (largestCardWidth, cardWidth));
 }
 
+// ------------------------------------------------------------------------- steady_window_height ()
+// The window's height with the browser's own bars showing. Safari on a phone hides its address bar
+// as the page is scrolled, which makes the window taller and sends a resize: sized to that, the
+// table would change size, and even arrangement, as the player scrolls down to the help. The CSS
+// unit svh (small viewport height) is the height with the bars showing, and stays put; on a desktop
+// it's simply the window's height. Measured with a hidden element; a browser without svh falls back
+// to the window's current height.
+
+function steady_window_height () {
+	var probe = document.getElementById ('steady_height_probe');
+
+	if (!probe) {
+		probe = document.createElement ('div');
+		probe.id = 'steady_height_probe';
+		probe.style.position = 'fixed';
+		probe.style.top = '0';
+		probe.style.left = '0';
+		probe.style.width = '0';
+		probe.style.visibility = 'hidden';
+		probe.style.pointerEvents = 'none';
+		probe.style.height = '100svh';
+		document.body.appendChild (probe);
+	}
+
+	if ((probe.style.height === '') || (probe.offsetHeight === 0)) {
+		return window.innerHeight;
+	}
+
+	return probe.offsetHeight;
+}
+
 // -------------------------------------------------------------------------- size_the_card_table ()
 // Ten columns make the widest table in Kardland, and the columns grow long, so the cards are sized
 // to fit both the field's width and the window's height. (An experiment: the other games choose
@@ -499,7 +530,7 @@ function cardWidthForFieldSize (width, height) {
 function size_the_card_table () {
 	var fieldNode = document.getElementById ("field");
 	var pageWidth = document.getElementById ("content").offsetWidth;
-	var fieldHeight = window.innerHeight - fieldNode.offsetTop;
+	var fieldHeight = steady_window_height () - fieldNode.offsetTop;
 	var cardWidthFullWidth = cardWidthForFieldSize (pageWidth - fieldLeftFullWidth, fieldHeight);
 	var cardWidthBesideButtons = cardWidthForFieldSize (pageWidth - fieldLeftBesideButtons, fieldHeight);
 	var fieldLeft = fieldLeftFullWidth;
@@ -531,7 +562,7 @@ function set_column_maximum_extents () {
 	var newButtonBounds = document.getElementById ("new_button").getBoundingClientRect ();
 	var undoButtonBounds = document.getElementById ("undo_button").getBoundingClientRect ();
 	var buttonsRight = Math.max (newButtonBounds.right, undoButtonBounds.right);
-	var fieldHeight = window.innerHeight - fieldNode.offsetTop;
+	var fieldHeight = steady_window_height () - fieldNode.offsetTop;
 	var cardWidth = table.cardWidth;
 	var cardHeight = table.cardHeight;
 	var columnStacks = table.stacksWithRole ('TABLEAU');
@@ -553,7 +584,7 @@ function set_column_maximum_extents () {
 
 function size_the_basement () {
 	basement = document.getElementById ("basement");
-	basement.style.top = window.innerHeight + 'px';
+	basement.style.top = steady_window_height () + 'px';
 }
 
 // ------------------------------------------------------------------------------- window_resized ()

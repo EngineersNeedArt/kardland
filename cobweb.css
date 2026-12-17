@@ -21,9 +21,13 @@ a:visited
     color: rgba(255, 255, 255, 0.5);
 }
 
+/* At least the window's height with Safari's bars showing (svh), so the buttons in its lower-left
+   corner stay put when Safari hides its bars on a scroll (see steady_window_height () in
+   cobweb.js). A browser without svh keeps 100%. */
 #content
 {
 	min-height: 100%;
+	min-height: 100svh;
 	position: relative;
 	background-image: url("images/cobwebTable.jpg");
 	background-size: 640px 640px;
