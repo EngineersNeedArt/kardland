@@ -156,6 +156,7 @@ input[type="text"], input[type="password"]
 .thumbnail_block
 {
 	padding-left: 16px;
+	margin-bottom: 4px;	/* a little more room between the rows of games */
 	display: inline-block;
 	text-align: center;
 	font-family: arial;
