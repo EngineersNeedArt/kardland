@@ -20,6 +20,10 @@ fiftytwo.FLYING_CARD_Z_INDEX = 1001;
 fiftytwo.SQUEEZED_SPREAD_FACE_DOWN_MINIMUM = 1 / 3;
 fiftytwo.SQUEEZED_SPREAD_FACE_UP_MINIMUM = 1 / 2;
 
+// How far a flying card moves each frame (a frame every 15 ms), in pixels. Was 16 until 2026-12-17:
+// doubled because cards put away one after another (a whole King-to-Ace run in Cobweb) dragged.
+fiftytwo.MOVE_ANIMATION_PIXELS_PER_STEP = 32;
+
 
 // ============================================================================================ Card
 // 
@@ -1680,7 +1684,7 @@ fiftytwo.Animation = function (actions, card, destStack)
 		distance =  Math.sqrt ((xDistance * xDistance) + (yDistance * yDistance));
 		this._xDistance = xDistance;
 		this._yDistance = yDistance;
-		this._stepsTotal = Math.floor (distance / 16);	// 20 is the distance to move each frame.
+		this._stepsTotal = Math.floor (distance / fiftytwo.MOVE_ANIMATION_PIXELS_PER_STEP);
 		if (this._stepsTotal < 1)
 		{
 			this._stepsTotal = 1;
