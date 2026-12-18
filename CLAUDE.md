@@ -1,8 +1,8 @@
 # Kardland
 
 Solitaire games for the browser, written in plain JavaScript (ES5, no frameworks, no build step),
-served as static files at kardland.com. Currently: FreeCell, Klondike, Canfield, Golf, Forty
-Thieves and Cobweb (Easy Spider). The ongoing work is **adding new solitaire games** to the lineup.
+served as static files at kardland.com. Currently: Baker's Dozen, FreeCell, Klondike, Canfield,
+Golf, Forty Thieves and Cobweb (Easy Spider). The ongoing work is **adding new solitaire games** to the lineup.
 
 ## Layout
 
@@ -16,6 +16,7 @@ Thieves and Cobweb (Easy Spider). The ongoing work is **adding new solitaire gam
 | `scripts/golf.js` + `golf.html` + `golf.css` | Golf: one foundation, a single click plays a card, nine-hole rounds on a scorecard (finished holes kept in `KARDLAND0_GOLF_ROUND`). Its art files (`images/golf*`, `Golf*`) are copies of other games' art, placeholders for the author to replace. |
 | `scripts/fortythieves.js` + `fortythieves.html` + `fortythieves.css` | Forty Thieves: two decks (104 cards), eight foundations (`DIAMONDS1`…`SPADES2`), ten columns built down by suit. Its art files (`images/fortyThieves*`, `FortyThieves*`, `fortythieves_*`) are copies of other games' art, placeholders for the author to replace. |
 | `scripts/cobweb.js` + `cobweb.html` + `cobweb.css` | Cobweb (Easy Spider): one-suit Spider, 104 cards all spades (`setIndex (39 + rank)`), ten columns, King-to-Ace runs cleared to eight foundations. Its rules are written for Spider in general, so a four-suit Spider can share them. Its columns squeeze to fit the window (`setMaximumVExtent`). Layout experiment, for phones (Cobweb only so far): the logo sits above New Game/Undo in the lower-left corner (`#leftsidebar` comes after `#field`, buttons at z-index 500 over the cards, logo under them), columns are 1.08 card widths apart, and cards are sized to fit the window (48–111 px, not preset steps, sized so a 19-card column fits fully squeezed). The field starts 16 px from the left in a tall window (width scarce) and 160 px, right of the corner, whenever that costs the cards nothing (`size_the_card_table`). In the full-width arrangement, a column over the buttons may run behind them until half its top card is hidden. New Game asks before discarding a game in progress. Its art files (`images/cobweb*`, `Cobweb*`) are copies of other games' art, placeholders for the author to replace. |
+| `scripts/bakersdozen.js` + `bakersdozen.html` + `bakersdozen.css` | Baker's Dozen: one deck face up in thirteen columns, Kings tucked to the bottom at the deal, foundations by suit, columns built down regardless of suit one card at a time, an emptied column stays empty. **Built on Cobweb's pattern** (the latest practices: corner logo and buttons, cards sized to fit, `setMaximumVExtent`, svh, New Game confirmation, solid placeholder art with its alpha in CSS). Adds a choice of arrangement: one row of thirteen columns, or two rows (seven over six, the second set in half a column) when width is scarce, picked with the field's left edge by whichever gives the biggest cards (`size_the_card_table`). Stacks are moved by setting their public `hPosition`/`vPosition` (`arrangeTable`) and then laid out again by `setMaximumVExtent`. In a narrow window the field starts below the ko-fi line, which wraps there (`place_field_below_header`; Cobweb doesn't do this yet). Nothing is final for Undo; no worrying back. Its label, table and regions illustration are the author's; its card back (`images/BakersDozenCardBack.svg`) and thumbnail are still copies of Cobweb's, placeholders for the author to replace. |
 | `index.html` | Home page: one thumbnail per game. |
 | `kardland.css` | Shared styles (pill buttons, text boxes, modals) for every page. |
 | `cards/` | Card faces `1c.svg`…`13s.svg` (rank + suit letter) and `back.png`. Shared by all games; each game names the files it uses (see Setup). |
@@ -104,8 +105,8 @@ members. In brief:
   before changing cards from any other control (a page button, a timer).
 - **The game decides which moves are final**: a move whose consequence reveals information the
   player could use to choose differently (Klondike: dealing from the stock, turning over a tableau
-  card). Pass `undoable = false` on that call, or return false from `isDragUndoable`. FreeCell has
-  no final moves.
+  card). Pass `undoable = false` on that call, or return false from `isDragUndoable`. FreeCell and
+  Baker's Dozen (every card face up) have no final moves.
 - `canUndo ()` is false after a final move; `canUndo (true)` ignores finality. `undo ()` itself
   takes back any move, so the **game's Undo button must check `canUndo ()` first** (a grayed
   button still receives clicks). Refresh the button state after each move **and** in
@@ -118,7 +119,8 @@ members. In brief:
 ## Per-game rule decisions
 
 - **Worrying back** (dragging a card off a foundation): FreeCell, Klondike and Forty Thieves allow
-  it; Canfield doesn't (a gambling game paid by the card put up). Each game's help text says which.
+  it; Canfield doesn't (a gambling game paid by the card put up), nor does Baker's Dozen (traditional, and its
+  safe auto put-away never strands a card the player wanted back). Each game's help text says which.
   Forty Thieves also keeps a worried-back card from being put straight back up (it notes the card
   picked up from a foundation in `canDragCardFromStack` and marks it in `cardDragCompleted`).
 - **Auto put-away** uses the same "prudent" rule in every game (don't put a card up while a card
@@ -135,7 +137,9 @@ members. In brief:
 - **Only safe moves are made for the player.** Auto put-away and double-click put a card up only
   when both foundations of the other color are within one rank of it, so every card it could hold
   is already up (`foundationShouldTakeCardSmart` in each game). A looser rule (within two, the
-  "NETCell way") was dropped because it could cost a game. When the safe rule says no, double-click
+  "NETCell way") was dropped because it could cost a game. Baker's Dozen builds
+  regardless of suit, so a card goes up when *every* foundation holds the rank below it (Aces and 2s
+  at once). When the safe rule says no, double-click
   tries the tableau first: a card there can still go up on the player's next move.
 
 ## Placeholders and table markings

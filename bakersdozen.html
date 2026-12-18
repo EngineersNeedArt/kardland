@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kardland - Baker&rsquo;s Dozen</title>
+<link rel="icon" type="image/png" href="http://www.kardland.com/favicon.png">
+<link rel="icon" type="image/vnd.microsoft.icon" href="http://www.kardland.com/favicon.ico">
+<link rel="stylesheet" type="text/css" href="kardland.css">
+<link rel="stylesheet" type="text/css" href="bakersdozen.css">
+</head>
+
+<body>
+	<div id="content">
+
+		<div id="header">
+			<p class="buy_me_a_coffee">
+				Enjoy this ad-free game? <a href="https://ko-fi.com/engineersneedart">Buy me a <s>sake</s> coffee&hellip;</a>
+			</p>
+		</div>
+
+		<div id="field_label"></div>
+
+		<div id="field" class="unselectable">
+		</div>
+
+		<!-- After #field, so the logo draws over the empty field (and takes clicks) but under the
+		     cards, while the buttons draw over the cards (see #leftsidebar in bakersdozen.css). -->
+		<div id="leftsidebar" class="unselectable">
+			<a href="index.html">
+			<img src="images/KardLandLogo.svg" width="128" height="96" id="logo" draggable="false">
+			</a>
+			<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
+			<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
+			<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+		</div>
+
+		<div id="basement" class="unselectable">
+			<div class="text_box" style="width:416px;">
+				<img src="images/bakersdozen_regions.svg" width="200" draggable="false" class="illustration">
+				<p class="text_heading">What is Baker&rsquo;s Dozen?</p>
+				<p>Baker&rsquo;s Dozen is an old patience game named for its thirteen columns: a baker&rsquo;s dozen. Every card is dealt face up, so there is nothing hidden and no luck after the deal; with care, most deals can be won. It is a game of looking ahead: which card to move first, so that the one you need comes free.</p>
+				<p class="text_heading">How to play Baker&rsquo;s Dozen:</p>
+				<p>Move all 52 cards to the four foundations (shown in green in the illustration), building each up by suit from Ace to King. In the thirteen columns of the tableau (shown in blue) build down in rank (for example, 9-8-7); <span class="red_text">any card may go on a card one rank higher, whatever its suit</span>. Only the top card of a column moves, one card at a time. <span class="red_text">An emptied column stays empty</span>: no card may be moved into it. When the cards are dealt, any King is moved to the bottom of its column, where it is out of the way.</p>
+			</div>
+
+			<div class="text_box" style="width:576px;">
+				<p class="text_heading">Short cuts:</p>
+				<p>&bull; Try <span class="red_text">double-clicking</span> on the top card of a column. This implementation of Baker&rsquo;s Dozen will put it up on its foundation if that is safe, or else move it onto another column&rsquo;s card one rank higher, or else put it up anyway.</p>
+				<p>&bull; <span class="red_text">Cards are put up for you</span> when no card left in the tableau could still need them to build on: Aces and 2s at once, any other card once every foundation holds the card one rank below it.</p>
+			</div>
+
+			<div class="text_box" style="width:416px;">
+				<p class="text_heading">Esoterica:</p>
+				<p>&bull; With every card in sight, Undo has nothing to hide. <span class="red_text">You may take back any move</span>, all the way to the deal.</p>
+				<p>&bull; A card on a foundation stays there: it may not be moved back down to the tableau.</p>
+				<p>&bull; A King can never move: no card ranks above it, and no card may go to an empty column. Left on top of other cards it would bury them for good, which is why the deal tucks every King under its column.</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Game Over Modal Window -->
+	<div id="gameover_modal" class="modal">
+		<div class="modal-content" style="width:560px;">
+			<span class="close_modal" id="gameover_close">&times;</span>
+			<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
+			<p class="modal_header" style="text-align:center;">Congratulations, you completed Baker&rsquo;s Dozen!</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">Baker&rsquo;s Dozen games played: <span class="modal_text" id="gameover_played">0</span></p>
+			<p class="modal_text" style="text-align:center;">Baker&rsquo;s Dozen games won: <span class="modal_text" id="gameover_won">0</span></p>
+			<br>
+			<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
+		</div>
+	</div>
+
+	<!-- New Game Modal Window -->
+	<div id="newgame_modal" class="modal">
+		<div class="modal-content" style="width:420px;">
+			<span class="close_modal" id="newgame_close">&times;</span>
+			<p class="modal_header" style="text-align:center;">Start a new game?</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">The game in progress will be lost.</p>
+			<br>
+			<span class="pillbutton unselectable" onclick="newgame_confirm_click()" style="width:110px;">New Game</span>
+			<br>
+		</div>
+	</div>
+
+<script type="text/javascript" src="scripts/fiftytwo.js"></script>
+<script type="text/javascript" src="scripts/modal.js"></script>
+<script type="text/javascript" src="scripts/bakersdozen.js"></script>
+
+</body>
+</html>
