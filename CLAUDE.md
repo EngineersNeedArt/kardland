@@ -239,3 +239,7 @@ Static hosting: the author uploads changed files to the server by hand. After a 
 files to upload (and any to delete), from `git diff --name-status <last deployed commit> HEAD`;
 `README.md` and `CLAUDE.md` don't need uploading. Tag `BC` marks the codebase before Claude's
 changes.
+
+The server is Apache. `.htaccess` (uploaded to the site's top folder) tells browsers to revalidate
+every page, script, style sheet and image before reusing it, so an uploaded file reaches visitors on
+their next load. No version strings (`?v=…`) in URLs are needed.
