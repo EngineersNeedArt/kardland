@@ -240,6 +240,8 @@ files to upload (and any to delete), from `git diff --name-status <last deployed
 `README.md` and `CLAUDE.md` don't need uploading. Tag `BC` marks the codebase before Claude's
 changes.
 
-The server is Apache. `.htaccess` (uploaded to the site's top folder) tells browsers to revalidate
-every page, script, style sheet and image before reusing it, so an uploaded file reaches visitors on
-their next load. No version strings (`?v=…`) in URLs are needed.
+The server is the author's own Apache on CentOS (site folder `/var/www/html/kardland`).
+`/etc/httpd/conf.d/kardland-cache.conf` on the server, not in this repository, sends
+`Cache-Control: no-cache` for pages, scripts, style sheets and images: browsers revalidate before
+reusing a file, so an upload reaches visitors on their next load. No version strings (`?v=…`) in
+URLs are needed. (`.htaccess` files are ignored there: `AllowOverride None`.)
