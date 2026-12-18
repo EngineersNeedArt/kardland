@@ -171,6 +171,39 @@ input[type="text"], input[type="password"]
 /*	border: 1px solid rgba(0, 0, 255, 1);*/
 }
 
+/* Difficulty, one to three chili peppers, in the thumbnail's bottom-right corner (the art is
+   quietest there). All three are always drawn so the scale reads at a glance; the ones past the
+   rating are dimmed. */
+
+.thumbnail_picture
+{
+	position: relative;
+	line-height: 0;		/* no gap under the image */
+}
+
+.difficulty_peppers
+{
+	position: absolute;
+	bottom: 6px;
+	right: 6px;
+	padding: 3px 5px;
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.85);
+	line-height: 0;
+}
+
+.difficulty_peppers img
+{
+	width: 18px;
+	height: 18px;
+}
+
+.difficulty_peppers img.unlit
+{
+	opacity: 0.2;
+	filter: grayscale(1);
+}
+
 .thumbnail_label
 {
 	display: block;
