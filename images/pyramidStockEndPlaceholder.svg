@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="179" height="250" viewBox="0, 0, 179, 250">
+  <g id="Outline">
+    <path d="M166.138,0 C173.241,0 179,5.643 179,12.605 L179,237.395 C179,244.357 173.241,250 166.138,250 L12.862,250 C5.759,250 0,244.357 0,237.395 L0,12.605 C0,5.643 5.759,0 12.862,0 L166.138,0 z M166.138,6 L12.862,6 C9.046,6 6,8.985 6,12.605 L6,237.395 C6,241.015 9.046,244 12.862,244 L166.138,244 C169.954,244 173,241.015 173,237.395 L173,12.605 C173,8.985 169.954,6 166.138,6 z" fill="#000000"/>
+  </g>
+  <g id="Words">
+    <text x="89.5" y="139.0" text-anchor="middle" font-family="Georgia, serif" font-size="40" font-weight="bold" fill="#000000">End</text>
+  </g>
+</svg>

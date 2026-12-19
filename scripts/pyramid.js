@@ -47,6 +47,10 @@ var numberOfRows = 7;
 var redealsAllowed = 2;
 var redealsLeft = redealsAllowed;
 
+// The stock's placeholder for each count of redeals left (see update_stock_placeholder ()).
+var stockPlaceholderForRedealsLeft = ['images/pyramidStockEndPlaceholder.svg',
+		'images/pyramidStock1DealPlaceholder.svg', 'images/pyramidStock2DealsPlaceholder.svg'];
+
 // The card the player has picked by clicking, waiting for its partner (see cardClicked ()), or
 // null.
 var selectedCard = null;
@@ -102,7 +106,7 @@ function layoutTable () {
 		}
 	}
 
-	table.addNewStack ('STOCK', 'STOCK', 0.0, topRowVPosition, 0.0, 0.0).setPlaceholderImage ('images/pyramidRedealPlaceholder.svg').setClickableWhenEmpty (true);
+	table.addNewStack ('STOCK', 'STOCK', 0.0, topRowVPosition, 0.0, 0.0).setPlaceholderImage (stockPlaceholderForRedealsLeft[redealsAllowed]).setClickableWhenEmpty (true);
 	table.addNewStack ('WASTE', 'WASTE', horizontalSpacing, topRowVPosition, 0.0, 0.0).setPlaceholderImage ('images/pyramidWastePlaceholder.svg');
 	table.addNewStack ('DISCARD', 'DISCARD', (numberOfRows - 1) * horizontalSpacing, topRowVPosition, 0.0, 0.0).setPlaceholderImage ('images/pyramidDiscardPlaceholder.svg');
 }
@@ -480,12 +484,13 @@ function deal_from_stock () {
 }
 
 // --------------------------------------------------------------------- update_stock_placeholder ()
-// The empty stock shows the redeal mark while the waste may still be turned over, a plain outline
-// once it may not.
+// The empty stock says how many times the waste may still be turned back over: "2 deals
+// remaining", then "1 deal remaining" after the first redeal, then "End" after the second.
+// Swapped on each redeal and set again on a new game.
 
 function update_stock_placeholder () {
 	"use strict";
-	table.stackWithIdentifier ('STOCK').setPlaceholderImage ((redealsLeft > 0) ? 'images/pyramidRedealPlaceholder.svg' : 'images/pyramidStockPlaceholder.svg');
+	table.stackWithIdentifier ('STOCK').setPlaceholderImage (stockPlaceholderForRedealsLeft[redealsLeft]);
 }
 
 // ---------------------------------------------------------------------------- evaulateUndoState ()
