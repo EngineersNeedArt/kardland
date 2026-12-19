@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kardland - Pyramid</title>
+<link rel="icon" type="image/png" href="http://www.kardland.com/favicon.png">
+<link rel="icon" type="image/vnd.microsoft.icon" href="http://www.kardland.com/favicon.ico">
+<link rel="stylesheet" type="text/css" href="kardland.css">
+<link rel="stylesheet" type="text/css" href="pyramid.css">
+</head>
+
+<body>
+	<div id="content">
+
+		<div id="header">
+			<p class="buy_me_a_coffee">
+				Enjoy this ad-free game? <a href="https://ko-fi.com/engineersneedart">Buy me a <s>sake</s> coffee&hellip;</a>
+			</p>
+		</div>
+
+		<div id="field_label"></div>
+
+		<div id="field" class="unselectable">
+		</div>
+
+		<!-- After #field, so the logo draws over the empty field (and takes clicks) but under the
+		     cards, while the buttons draw over the cards (see #leftsidebar in pyramid.css). -->
+		<div id="leftsidebar" class="unselectable">
+			<a href="index.html">
+			<img src="images/KardLandLogo.svg" width="128" height="96" id="logo" draggable="false">
+			</a>
+			<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
+			<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
+			<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+		</div>
+
+		<div id="basement" class="unselectable">
+			<div class="text_box" style="width:416px;">
+				<img src="images/pyramid_regions.svg" width="200" draggable="false" class="illustration">
+				<p class="text_heading">What is Pyramid?</p>
+				<p>Pyramid is a solitaire of addition rather than building. Twenty-eight cards are dealt face up in a pyramid of seven rows, each row overlapping the one above it, and the rest of the deck becomes the stock. Instead of putting cards in order, you <span class="red_text">pair cards whose ranks add up to 13</span> and discard them, working down from the bottom row to the peak. It is a hard game to win; the stock and the luck of the deal count for a lot.</p>
+				<p class="text_heading">How to play Pyramid:</p>
+				<p>Clear the pyramid. Two cards that add up to 13 are discarded together: an Ace counts 1, a Jack 11, a Queen 12, and number cards their face value (so a 6 and a 7, or a Jack and a 2, or a Queen and an Ace). <span class="red_text">A King counts 13 on its own</span> and is discarded alone. Only free cards may be paired: a card in the pyramid is free once both cards overlapping it from the row below are gone. Click the stock to turn its top card onto the waste; the top card of the waste is free too and may be paired with a card of the pyramid. When the stock runs out, click it to turn the waste back over: you may go through the stock three times in all.</p>
+			</div>
+
+			<div class="text_box" style="width:576px;">
+				<p class="text_heading">Short cuts:</p>
+				<p>&bull; Pair two cards by <span class="red_text">clicking one and then the other</span>, or drag one onto the other. A click on the first card marks it; click it again to change your mind.</p>
+				<p>&bull; <span class="red_text">Kings are discarded for you</span> as soon as they are free: a King pairs with nothing, so there is never a reason to keep one.</p>
+			</div>
+
+			<div class="text_box" style="width:416px;">
+				<p class="text_heading">Esoterica:</p>
+				<p>&bull; <span class="red_text">Undo is honest</span>: turning a card from the stock can&rsquo;t be taken back (you would have seen the card and could then choose differently), and neither can turning the waste back over.</p>
+				<p>&bull; A card can&rsquo;t be paired with a card it covers: a card is free only when the cards over it are gone.</p>
+				<p>&bull; The game is won when the pyramid is cleared, whatever cards are left in the stock and waste.</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Game Over Modal Window -->
+	<div id="gameover_modal" class="modal">
+		<div class="modal-content" style="width:560px;">
+			<span class="close_modal" id="gameover_close">&times;</span>
+			<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
+			<p class="modal_header" style="text-align:center;">Congratulations, you cleared the Pyramid!</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">Pyramid games played: <span class="modal_text" id="gameover_played">0</span></p>
+			<p class="modal_text" style="text-align:center;">Pyramid games won: <span class="modal_text" id="gameover_won">0</span></p>
+			<br>
+			<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
+		</div>
+	</div>
+
+	<!-- New Game Modal Window -->
+	<div id="newgame_modal" class="modal">
+		<div class="modal-content" style="width:420px;">
+			<span class="close_modal" id="newgame_close">&times;</span>
+			<p class="modal_header" style="text-align:center;">Start a new game?</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">The game in progress will be lost.</p>
+			<br>
+			<span class="pillbutton unselectable" onclick="newgame_confirm_click()" style="width:110px;">New Game</span>
+			<br>
+		</div>
+	</div>
+
+<script type="text/javascript" src="scripts/fiftytwo.js"></script>
+<script type="text/javascript" src="scripts/modal.js"></script>
+<script type="text/javascript" src="scripts/pyramid.js"></script>
+
+</body>
+</html>
