@@ -139,12 +139,19 @@ a:visited
 /*	border: 1px solid rgba(0, 255, 0, 1);*/
 }
 
-/* The discard pile's and the stock's placeholders (the stock's three say how many redeals are left:
-   see update_stock_placeholder () in pyramid.js) are drawn in solid black; their strength is set
-   here, 20% to match the waste placeholder beside them (whose art has that alpha drawn in). The
+/* The placeholders are drawn in solid black; their strength on the sand table is set here. The
    engine draws a placeholder as an <img> inside its stack's element, with no class or id of its
-   own, so it is picked out by its file name. */
-#field img[src$="pyramidDiscardPlaceholder.svg"],
+   own, so each is picked out by its file name. */
+
+/* The waste and the discard pile. */
+#field img[src$="pyramidWastePlaceholder.svg"],
+#field img[src$="pyramidDiscardPlaceholder.svg"]
+{
+	opacity: 0.3;
+}
+
+/* The stock's three, which say how many redeals are left (see update_stock_placeholder () in
+   pyramid.js). */
 #field img[src$="pyramidStock2DealsPlaceholder.svg"],
 #field img[src$="pyramidStock1DealPlaceholder.svg"],
 #field img[src$="pyramidStockEndPlaceholder.svg"]

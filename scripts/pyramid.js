@@ -62,6 +62,12 @@ var cardPickedUp = null;
 // new game so it can't fire on the next deal, after the player's first move.
 var discardDealtKingsTimer = null;
 
+// Whether cards may still be flying from the last move or Undo: set after each, cleared when the
+// engine reports its animations complete. The engine keeps its own count private, and canUndo ()
+// reads false while cards move, so isGameStuck () must not trust it then. A move that animates
+// nothing leaves this set, which only means New Game asks before starting over.
+var cardsMayBeMoving = false;
+
 // The smallest and largest card widths the table may use (see size_the_card_table ()), and the room
 // kept clear right of the layout, matching the field's margin on the left.
 var smallestCardWidth = 48;
@@ -291,6 +297,7 @@ function discardFreeKings (undoable) {
 
 function discardDealtKings () {
 	"use strict";
+	cardsMayBeMoving = true;
 	table.beginMove ();
 	discardFreeKings (false);
 	evaulateUndoState ();
@@ -541,6 +548,8 @@ function displayGameOver () {
 // ---------------------------------------------------------------------------- animationComplete ()
 
 function animationComplete (table) {
+	cardsMayBeMoving = false;
+
 	// Undo is not available while cards are moving; now that they've stopped, it may be.
 	evaulateUndoState ();
 
@@ -559,6 +568,7 @@ function animationComplete (table) {
 // game is won when the pyramid is cleared (whatever is left in the stock and waste).
 
 function evaluate_table () {
+	cardsMayBeMoving = true;
 	discardFreeKings ();
 	evaulateUndoState ();
 	if ((!gameWon) && (isPyramidCleared ())) {
@@ -583,11 +593,59 @@ function start_new_game () {
 	begin_game ();
 }
 
+// ---------------------------------------------------------------------------------- isGameStuck ()
+// Whether nothing the player could do would change the game: no card can be dealt (the stock is
+// empty, and no redeal is left or the waste is empty too), no two free cards add up to 13, and Undo
+// can't take a move back to try another way. Every card in play is face up and only the free ones
+// can move, so this is the whole story. (Free Kings are discarded at once, but are counted as a
+// move here in case one is caught mid-flight.) Never stuck while cards may still be moving, since
+// Undo is off then only until they land.
+
+function isGameStuck () {
+	"use strict";
+	var stockStack = table.stackWithIdentifier ('STOCK');
+	var wasteStack = table.stackWithIdentifier ('WASTE');
+	var stacks = table.stacksWithRole ('PYRAMID').concat (table.stacksWithRole ('WASTE'));
+	var freeRanks = [];
+	var topCard;
+	var i;
+	var j;
+
+	if ((cardsMayBeMoving) || (table.canUndo ())) {
+		return false;
+	}
+
+	if ((stockStack.numberOfCards > 0) || ((redealsLeft > 0) && (wasteStack.numberOfCards > 0))) {
+		return false;
+	}
+
+	for (i = 0; i < stacks.length; i += 1) {
+		topCard = stacks[i].topCard ();
+		if ((topCard) && (isCardFree (topCard, stacks[i]))) {
+			if (topCard.rank === 13) {
+				return false;
+			}
+			freeRanks.push (topCard.rank);
+		}
+	}
+
+	for (i = 0; i < freeRanks.length; i += 1) {
+		for (j = i + 1; j < freeRanks.length; j += 1) {
+			if (freeRanks[i] + freeRanks[j] === 13) {
+				return false;
+			}
+		}
+	}
+
+	return true;
+}
+
 // ----------------------------------------------------------------------------- new_button_click ()
-// Starting over loses the game in progress, so ask first (unless there's nothing to lose).
+// Starting over loses the game in progress, so ask first, unless there's nothing to lose: no move
+// made yet, the game won, or the game stuck (see isGameStuck ()).
 
 function new_button_click () {
-	if ((playerHasNotYetMoved) || (gameWon)) {
+	if ((playerHasNotYetMoved) || (gameWon) || (isGameStuck ())) {
 		start_new_game ();
 	} else {
 		newgame_modal.open ();
@@ -607,6 +665,7 @@ function undo_button_click () {
 	// The table will undo any move; it is up to us to only allow honest ones.
 	if (table.canUndo ()) {
 		select_card (null);
+		cardsMayBeMoving = true;
 		table.undo ();
 	}
 	evaulateUndoState ();
@@ -725,6 +784,7 @@ function window_resized () {
 
 function begin_game () {
 	playerHasNotYetMoved = true;
+	cardsMayBeMoving = false;
 	gameWon = false;
 	redealsLeft = redealsAllowed;
 	selectedCard = null;
