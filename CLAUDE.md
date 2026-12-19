@@ -2,7 +2,7 @@
 
 Solitaire games for the browser, written in plain JavaScript (ES5, no frameworks, no build step),
 served as static files at kardland.com. Currently: Baker's Dozen, FreeCell, Klondike, Canfield,
-Golf, Forty Thieves and Cobweb (Easy Spider). The ongoing work is **adding new solitaire games** to the lineup.
+Golf, Forty Thieves, Cobweb (Easy Spider) and Yukon. The ongoing work is **adding new solitaire games** to the lineup.
 
 ## Layout
 
@@ -17,6 +17,7 @@ Golf, Forty Thieves and Cobweb (Easy Spider). The ongoing work is **adding new s
 | `scripts/fortythieves.js` + `fortythieves.html` + `fortythieves.css` | Forty Thieves: two decks (104 cards), eight foundations (`DIAMONDS1`…`SPADES2`), ten columns built down by suit. Its art files (`images/fortyThieves*`, `FortyThieves*`, `fortythieves_*`) are copies of other games' art, placeholders for the author to replace. |
 | `scripts/cobweb.js` + `cobweb.html` + `cobweb.css` | Cobweb (Easy Spider): one-suit Spider, 104 cards all spades (`setIndex (39 + rank)`), ten columns, King-to-Ace runs cleared to eight foundations. Its rules are written for Spider in general, so a four-suit Spider can share them. Its columns squeeze to fit the window (`setMaximumVExtent`). Layout experiment, for phones (Cobweb only so far): the logo sits above New Game/Undo in the lower-left corner (`#leftsidebar` comes after `#field`, buttons at z-index 500 over the cards, logo under them), columns are 1.08 card widths apart, and cards are sized to fit the window (48–111 px, not preset steps, sized so a 19-card column fits fully squeezed). The field starts 16 px from the left in a tall window (width scarce) and 160 px, right of the corner, whenever that costs the cards nothing (`size_the_card_table`). In the full-width arrangement, a column over the buttons may run behind them until half its top card is hidden. New Game asks before discarding a game in progress. Its art files (`images/cobweb*`, `Cobweb*`) are copies of other games' art, placeholders for the author to replace. |
 | `scripts/bakersdozen.js` + `bakersdozen.html` + `bakersdozen.css` | Baker's Dozen: one deck face up in thirteen columns, Kings tucked to the bottom at the deal, foundations by suit, columns built down regardless of suit one card at a time, an emptied column stays empty. **Built on Cobweb's pattern** (the latest practices: corner logo and buttons, cards sized to fit, `setMaximumVExtent`, svh, New Game confirmation, solid placeholder art with its alpha in CSS). Adds a choice of arrangement: one row of thirteen columns, or two rows (seven over six, the second set in half a column) when width is scarce, picked with the field's left edge by whichever gives the biggest cards (`size_the_card_table`). Stacks are moved by setting their public `hPosition`/`vPosition` (`arrangeTable`) and then laid out again by `setMaximumVExtent`. In a narrow window the field starts below the ko-fi line, which wraps there (`place_field_below_header`; Cobweb doesn't do this yet). Nothing is final for Undo; no worrying back. Its label, table and regions illustration are the author's; its card back (`images/BakersDozenCardBack.svg`) and thumbnail are still copies of Cobweb's, placeholders for the author to replace. |
+| `scripts/yukon.js` + `yukon.html` + `yukon.css` | Yukon: Klondike's cousin with no stock. Seven columns (1 face up; then 1–6 turned down under 5 face up), foundations by suit centered over the columns, columns built down in alternating colors. Any face-up card moves with every card on it, in order or not; only a King goes to an empty column. **Built on Baker's Dozen's pattern** (one arrangement only; the field beside the buttons or full width, as in Cobweb), sized so the seventh column fits six turned-down cards and a King-to-Ace run squeezed. Turning up a card is final. Worrying back allowed, with Forty Thieves's marking (`autoPutAwayCards`) so a card brought down isn't put up again. Its label, table, card back, regions illustration and thumbnail are the author's; its column placeholder is Baker's Dozen's solid one (20% in CSS). |
 | `index.html` | Home page: one thumbnail per game. |
 | `kardland.css` | Shared styles (pill buttons, text boxes, modals) for every page. |
 | `cards/` | Card faces `1c.svg`…`13s.svg` (rank + suit letter) and `back.png`. Shared by all games; each game names the files it uses (see Setup). |
@@ -114,11 +115,11 @@ members. In brief:
 - Klondike's Undo is honest only (disabled after a final move). A "Cheat Undo" variant existed in
   commit e6315d8 if it's ever wanted back. Canfield's is honest too: dealing from the stock and
   turning up a reserve card are final. So is Forty Thieves's: dealing from the stock is final. And Cobweb's: dealing
-  from the stock and turning up a column card are final.
+  from the stock and turning up a column card are final. And Yukon's: turning up a column card is final.
 
 ## Per-game rule decisions
 
-- **Worrying back** (dragging a card off a foundation): FreeCell, Klondike and Forty Thieves allow
+- **Worrying back** (dragging a card off a foundation): FreeCell, Klondike, Forty Thieves and Yukon allow
   it; Canfield doesn't (a gambling game paid by the card put up), nor does Baker's Dozen (traditional, and its
   safe auto put-away never strands a card the player wanted back). Each game's help text says which.
   Forty Thieves also keeps a worried-back card from being put straight back up (it notes the card
@@ -139,7 +140,7 @@ members. In brief:
   is already up (`foundationShouldTakeCardSmart` in each game). A looser rule (within two, the
   "NETCell way") was dropped because it could cost a game. Baker's Dozen builds
   regardless of suit, so a card goes up when *every* foundation holds the rank below it (Aces and 2s
-  at once). When the safe rule says no, double-click
+  at once). Yukon puts only Aces up at once, not 2s: an Ace with cards on it may be moved onto a 2. When the safe rule says no, double-click
   tries the tableau first: a card there can still go up on the player's next move.
 
 ## Placeholders and table markings
