@@ -143,20 +143,15 @@ a:visited
    engine draws a placeholder as an <img> inside its stack's element, with no class or id of its
    own, so each is picked out by its file name. */
 
-/* The waste and the discard pile. */
+/* The waste, the discard pile and the stock's three, which say how many redeals are left (see
+   update_stock_placeholder () in pyramid.js). */
 #field img[src$="pyramidWastePlaceholder.svg"],
-#field img[src$="pyramidDiscardPlaceholder.svg"]
-{
-	opacity: 0.3;
-}
-
-/* The stock's three, which say how many redeals are left (see update_stock_placeholder () in
-   pyramid.js). */
+#field img[src$="pyramidDiscardPlaceholder.svg"],
 #field img[src$="pyramidStock2DealsPlaceholder.svg"],
 #field img[src$="pyramidStock1DealPlaceholder.svg"],
 #field img[src$="pyramidStockEndPlaceholder.svg"]
 {
-	opacity: 0.2;
+	opacity: 0.3;
 }
 
 /* The card picked with a click, waiting for its partner (see update_selection_marking () in
