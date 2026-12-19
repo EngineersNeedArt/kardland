@@ -208,11 +208,11 @@ function canDragCardFromStack (card, stack) {
 	return (stack.role === 'TABLEAU');
 }
 
-// ----------------------------------------------------------------- canDragStackFromStackToStack ()
+// ----------------------------------------------------------------- canDropStackFromStackOnStack ()
 // A single card onto its foundation. Onto a column, the card picked up (the bottom of those
 // dragged) must fit the column's top card; an empty column takes only a King.
 
-function canDragStackFromStackToStack (stack, srcStack, destStack) {
+function canDropStackFromStackOnStack (stack, srcStack, destStack) {
 	"use strict";
 	var card = stack.cardAtIndex (0);
 	var topDestCard = destStack.topCard ();
@@ -675,7 +675,7 @@ window.onload = function () {
 
 	// Assign callback functions to enforce Yukon logic.
 	table.canDragCardFromStack = canDragCardFromStack;
-	table.canDragStackFromStackToStack = canDragStackFromStackToStack;
+	table.canDropStackFromStackOnStack = canDropStackFromStackOnStack;
 	table.cardDragCompleted = cardDragCompleted;
 	table.cardDoubleClicked = cardDoubleClicked;
 	table.animationComplete = animationComplete;

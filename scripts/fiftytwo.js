@@ -1980,7 +1980,7 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // canUndo (allowFinal)             <- true if the player's last move may (honestly) be taken back.
 // undo ()                          <- takes back the player's last move (all of its actions).
 // canDragCardFromStack (card, stack)
-// canDragStackFromStackToStack (stack, srcStack, destStack)
+// canDropStackFromStackOnStack (stack, srcStack, destStack)  <- may the dragged cards land there?
 // isDragUndoable (stack, srcStack, destStack)  <- asked when a drag completes (see "Undo").
 // cardDragCompleted (table)
 // cardDoubleClicked (card, stackContaining)
@@ -2007,6 +2007,16 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // take back at all (a game might offer a "Cheat Undo" when canUndo () is false but canUndo (true) 
 // is not).
 // 
+// -------- Overlapping stacks --------
+// Stacks created later are drawn, and hit-tested for drops, above stacks created earlier. Each
+// stack numbers its cards' z-index from 1, so between stacks the browser draws by page order,
+// which appendCardElementsToElement () sets once, stack by stack in creation order: deal the cards
+// into their stacks before calling it. A drop goes to the newest stack under the pointer that the
+// game's canDropStackFromStackOnStack () accepts; a stack it refuses lets the pointer through to
+// the stacks under it. So a game whose stacks overlap (a pyramid of one-card stacks) refuses its
+// emptied and covered stacks, and the drop finds the card the player sees. Clicks need none of
+// this: they go to the card element on top.
+// 
 // ------------- Private --------------
 // ------------ Properties ------------
 // _draggingStack
@@ -2020,7 +2030,7 @@ fiftytwo.Animation.prototype._execute = function (shadowElement)
 // _loadCompletionFunction
 // ------------- Methods --------------
 // _highlightStack (stack)
-// _stackHitAtPoint (x, y)
+// _stackTakingDropAtPoint (x, y)  <- see "Overlapping stacks".
 // _cardElements ()
 // _dragPointerID      <- the pointer (mouse, finger) doing the current drag.
 // _lastPointerType    <- 'mouse', 'touch' or 'pen': the pointer last pressed on a card.
@@ -2195,25 +2205,30 @@ fiftytwo.Table.prototype._highlightStack = function (stack)
 	return stack;
 };
 
-// ----------------------------------------------------------------------------- _stackHitAtPoint ()
-// Note: x and y are in page space.
+// ---------------------------------------------------------------------- _stackTakingDropAtPoint ()
+// The stack the cards being dragged would land on at x, y (page space), or null: of the stacks
+// under the point, the newest that the game's canDropStackFromStackOnStack () accepts. Newest
+// first, because stacks created later draw over earlier ones; and a refused stack lets the point
+// through to the stacks under it (see "Overlapping stacks" in the header).
 
-fiftytwo.Table.prototype._stackHitAtPoint = function (x, y)
+fiftytwo.Table.prototype._stackTakingDropAtPoint = function (x, y)
 {
 	"use strict";
 	var ourStacks = this.stacks;
-	var stack = null;
+	var stack;
+	var i;
 	
-	for (var i = 0, count = ourStacks.length; i < count; i += 1)
+	for (i = ourStacks.length - 1; i >= 0; i -= 1)
 	{
-		if (ourStacks[i]._hitTest (x, y))
+		stack = ourStacks[i];
+		if ((stack._hitTest (x, y)) &&
+				(this.canDropStackFromStackOnStack (this._draggingStack, this._sourceStack, stack)))
 		{
-			stack = ourStacks[i];
-			break;
+			return stack;
 		}
 	}
 	
-	return stack;
+	return null;
 };
 
 // ---------------------------------------------------------------------------- _executeAnimation ()
@@ -2851,9 +2866,9 @@ fiftytwo.Table.prototype.canDragCardFromStack = function (card, stack)
 	return true;
 };
 
-// ----------------------------------------------------------------- canDragStackFromStackToStack ()
+// ----------------------------------------------------------------- canDropStackFromStackOnStack ()
 
-fiftytwo.Table.prototype.canDragStackFromStackToStack = function (stack, srcStack, destStack)
+fiftytwo.Table.prototype.canDropStackFromStackOnStack = function (stack, srcStack, destStack)
 {
 	"use strict";
 	
@@ -3007,22 +3022,12 @@ fiftytwo.Table.prototype._pointerMoved = function (event)
 	}
 	
 	// Start dragging
-	// Get the stack (if any) mouse is over (coordinates are passed in page space).
-	stackHit = this._stackHitAtPoint (event.clientX, event.clientY);
+	// Get the stack (if any) the cards would land on (coordinates are passed in page space).
+	stackHit = this._stackTakingDropAtPoint (event.clientX, event.clientY);
 	
-	// Optmization — if the user is still on the same stack (or null) we don't 
-	// need to perform a number of things again like validation or higlighting.
+	// Optimization — if the pointer is still over the same stack (or none), the highlight stands.
 	if (stackHit !== this._lastStackHit)
 	{
-		// See if the stack hit is a valid target.
-		if (stackHit)
-		{
-			if (!this.canDragStackFromStackToStack (dragStack, this._sourceStack, stackHit))
-			{
-				stackHit = null;
-			}
-		}
-		
 		// Highlight (or not if stackHit null) stack.
 		this._highlightStack (stackHit);
 		
@@ -3110,23 +3115,14 @@ fiftytwo.Table.prototype._pointerUp = function (event)
 		return;
 	}
 	
-	// Get the stack (if any) the pointer is over (coordinates are passed in page space). A cancelled
+	// Get the stack (if any) the cards land on (coordinates are passed in page space). A cancelled
 	// drag drops nowhere.
 	stackHit = null;
 	if (event.type === 'pointerup')
 	{
-		stackHit = this._stackHitAtPoint (event.clientX, event.clientY);
+		stackHit = this._stackTakingDropAtPoint (event.clientX, event.clientY);
 	}
-	
-	// See if the stack hit is a valid target.
-	if (stackHit)
-	{
-		if (!this.canDragStackFromStackToStack (dragStack, this._sourceStack, stackHit))
-		{
-			stackHit = null;
-		}
-	}
-	
+
 	// Clear highlights.
 	this._highlightStack (null);
 	

@@ -272,9 +272,9 @@ function foundationAndCardSuitsMatch (stack, card) {
 	((stack.identifier === 'SPADES') && (card.suit === cardSuit.SPADES)));
 }
 
-// ----------------------------------------------------------------- canDragStackFromStackToStack ()
+// ----------------------------------------------------------------- canDropStackFromStackOnStack ()
 
-function canDragStackFromStackToStack (stack, srcStack, destStack) {
+function canDropStackFromStackOnStack (stack, srcStack, destStack) {
 	"use strict";
 	var canDrag = false;
 	var topDestCard;
@@ -916,7 +916,7 @@ window.onload = function () {
 	
 	// Assign callback functions to enforce FreeCell logic.
 	table.canDragCardFromStack = canDragCardFromStack;
-	table.canDragStackFromStackToStack = canDragStackFromStackToStack;
+	table.canDropStackFromStackOnStack = canDropStackFromStackOnStack;
 	table.cardDragCompleted = cardDragCompleted;
 	table.cardDoubleClicked = cardDoubleClicked;
 	table.animationComplete = animationComplete;

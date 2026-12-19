@@ -175,7 +175,7 @@ function numberOfCardsMovableWithEmptyColumns (emptyColumns) {
 // The top card of the waste, of a foundation (worrying back) or of a column may be picked up. From a
 // column the player may also pick up an ordered run, as long as the empty columns could carry it.
 // Moved to an empty column the run has one column fewer to pass through, which
-// canDragStackFromStackToStack () checks once the destination is known.
+// canDropStackFromStackOnStack () checks once the destination is known.
 
 function canDragCardFromStack (card, stack) {
 	"use strict";
@@ -230,9 +230,9 @@ function foundationCanTakeCard (card) {
 	return null;
 }
 
-// ----------------------------------------------------------------- canDragStackFromStackToStack ()
+// ----------------------------------------------------------------- canDropStackFromStackOnStack ()
 
-function canDragStackFromStackToStack (stack, srcStack, destStack) {
+function canDropStackFromStackOnStack (stack, srcStack, destStack) {
 	"use strict";
 	var bottomSrcCard = stack.cardAtIndex (0);
 	var topDestCard = destStack.topCard ();
@@ -692,7 +692,7 @@ window.onload = function () {
 
 	// Assign callback functions to enforce Forty Thieves logic.
 	table.canDragCardFromStack = canDragCardFromStack;
-	table.canDragStackFromStackToStack = canDragStackFromStackToStack;
+	table.canDropStackFromStackOnStack = canDropStackFromStackOnStack;
 	table.cardDragCompleted = cardDragCompleted;
 	table.cardDoubleClicked = cardDoubleClicked;
 	table.cardClicked = cardClicked;

@@ -127,9 +127,9 @@ function canDragCardFromStack (card, stack) {
 	return ((stack.role === 'TABLEAU') && (stack.topCard () === card));
 }
 
-// ----------------------------------------------------------------- canDragStackFromStackToStack ()
+// ----------------------------------------------------------------- canDropStackFromStackOnStack ()
 
-function canDragStackFromStackToStack (stack, srcStack, destStack) {
+function canDropStackFromStackOnStack (stack, srcStack, destStack) {
 	"use strict";
 	return ((destStack.role === 'FOUNDATION') && (stack.numberOfCards === 1) &&
 			(foundationCanTakeCard (stack.cardAtIndex (0))));
@@ -766,7 +766,7 @@ window.onload = function () {
 
 	// Assign callback functions to enforce Golf logic.
 	table.canDragCardFromStack = canDragCardFromStack;
-	table.canDragStackFromStackToStack = canDragStackFromStackToStack;
+	table.canDropStackFromStackOnStack = canDropStackFromStackOnStack;
 	table.cardDragCompleted = cardDragCompleted;
 	table.cardDoubleClicked = cardDoubleClicked;
 	table.cardClicked = cardClicked;

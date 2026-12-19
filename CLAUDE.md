@@ -93,12 +93,23 @@ members. In brief:
 
 **Delegates** (assign on the table in `window.onload`; defaults allow everything / do nothing)
 - `canDragCardFromStack (card, stack)` → may the player pick this card (and those on it) up?
-- `canDragStackFromStackToStack (stack, srcStack, destStack)` → may they drop there?
+- `canDropStackFromStackOnStack (stack, srcStack, destStack)` → may the dragged cards (`stack`, a
+  temporary `Stack` cut from the picked-up card to the top of `srcStack`) land on `destStack`?
+  Also asked while dragging, to highlight the stack the cards would land on. Keep it free of side
+  effects: it may be asked about several stacks under the pointer (see Overlapping stacks below).
 - `isDragUndoable (stack, srcStack, destStack)` → see Undo.
 - `cardDragCompleted (table, dragged)`: follow-ups after a drop (auto put-away, flips, scoring).
 - `cardDoubleClicked (card, stack)` (a double tap on touch screens too), `cardClicked (card, stack)`.
   `card` is null when a clickable empty stack was clicked.
 - `animationComplete (table)`
+
+**Overlapping stacks** (see the "Overlapping stacks" section of the `Table` header comment)
+- Stacks created later draw over earlier ones (between stacks the browser draws by page order, set
+  once by `appendCardElementsToElement`, so deal into the stacks before calling it). A drop goes to
+  the newest stack under the pointer that `canDropStackFromStackOnStack` accepts; a refused stack
+  lets the pointer through to the ones under it. For Pyramid or TriPeaks: one stack per card
+  position, created from the back row forward, the delegate refusing emptied and covered stacks.
+  Clicks go straight to the card element on top and need none of this.
 
 **Undo** (see the "Undo" section of the `Table` header comment)
 - Entries are grouped into **player moves**: a drag, click or double-click starts one, and the

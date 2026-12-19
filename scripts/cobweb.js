@@ -174,11 +174,11 @@ function canDragCardFromStack (card, stack) {
 	return cardsFormRun (stack, stack.indexOfCard (card));
 }
 
-// ----------------------------------------------------------------- canDragStackFromStackToStack ()
+// ----------------------------------------------------------------- canDropStackFromStackOnStack ()
 // Onto a column only: an empty one takes anything, otherwise the run's first card must be one rank
 // lower than the column's top card.
 
-function canDragStackFromStackToStack (stack, srcStack, destStack) {
+function canDropStackFromStackOnStack (stack, srcStack, destStack) {
 	"use strict";
 	var topDestCard = destStack.topCard ();
 
@@ -639,7 +639,7 @@ window.onload = function () {
 
 	// Assign callback functions to enforce Cobweb logic.
 	table.canDragCardFromStack = canDragCardFromStack;
-	table.canDragStackFromStackToStack = canDragStackFromStackToStack;
+	table.canDropStackFromStackOnStack = canDropStackFromStackOnStack;
 	table.cardDragCompleted = cardDragCompleted;
 	table.cardDoubleClicked = cardDoubleClicked;
 	table.cardClicked = cardClicked;

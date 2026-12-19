@@ -192,9 +192,9 @@ function foundationCanTakeCard (card) {
 	return null;
 }
 
-// ----------------------------------------------------------------- canDragStackFromStackToStack ()
+// ----------------------------------------------------------------- canDropStackFromStackOnStack ()
 
-function canDragStackFromStackToStack (stack, srcStack, destStack) {
+function canDropStackFromStackOnStack (stack, srcStack, destStack) {
 	"use strict";
 	var bottomSrcCard = stack.cardAtIndex (0);
 	var topDestCard = destStack.topCard ();
@@ -810,7 +810,7 @@ window.onload = function () {
 
 	// Assign callback functions to enforce Canfield logic.
 	table.canDragCardFromStack = canDragCardFromStack;
-	table.canDragStackFromStackToStack = canDragStackFromStackToStack;
+	table.canDropStackFromStackOnStack = canDropStackFromStackOnStack;
 	table.cardDragCompleted = cardDragCompleted;
 	table.cardDoubleClicked = cardDoubleClicked;
 	table.cardClicked = cardClicked;

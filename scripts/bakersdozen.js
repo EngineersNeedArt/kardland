@@ -244,11 +244,11 @@ function canDragCardFromStack (card, stack) {
 	return ((stack.role === 'TABLEAU') && (stack.topCard () === card));
 }
 
-// ----------------------------------------------------------------- canDragStackFromStackToStack ()
+// ----------------------------------------------------------------- canDropStackFromStackOnStack ()
 // Onto its foundation, or onto a column whose top card is one rank higher. Never onto an empty
 // column.
 
-function canDragStackFromStackToStack (stack, srcStack, destStack) {
+function canDropStackFromStackOnStack (stack, srcStack, destStack) {
 	"use strict";
 	var card = stack.cardAtIndex (0);
 	var topDestCard = destStack.topCard ();
@@ -694,7 +694,7 @@ window.onload = function () {
 
 	// Assign callback functions to enforce Baker's Dozen logic.
 	table.canDragCardFromStack = canDragCardFromStack;
-	table.canDragStackFromStackToStack = canDragStackFromStackToStack;
+	table.canDropStackFromStackOnStack = canDropStackFromStackOnStack;
 	table.cardDragCompleted = cardDragCompleted;
 	table.cardDoubleClicked = cardDoubleClicked;
 	table.animationComplete = animationComplete;
