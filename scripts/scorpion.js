@@ -45,13 +45,11 @@ var smallestCardWidth = 48;
 var largestCardWidth = 111;
 var fieldRightMargin = 16;
 
-// The layout in card widths and card heights. Columns are 1.08 card widths apart. The top row (the
-// stock over the first column, the four foundations over the last four) starts just a little way
-// down: the engine draws a pile half a pixel taller for each card in it, and a foundation holding a
-// cleared run rises 6 pixels.
+// The layout in card widths and card heights. Columns are 1.08 card widths apart. The top row starts
+// just a little way down: the engine draws a pile half a pixel taller for each card in it, and a
+// foundation holding a cleared run rises 6 pixels.
 var horizontalSpacing = 1.08;
 var topRowVPosition = 0.06;
-var columnVPosition = topRowVPosition + 1.15;
 var columnVSpread = 0.25;
 var columnVSpreadFaceDown = 0.12;
 
@@ -62,21 +60,51 @@ var columnVSpreadFaceDown = 0.12;
 // clipped the rank. Readable cards leave little to squeeze (0.25 down to 0.23): face-down cards
 // still squeeze, and a long column runs on below the window (over the help, below it).
 var columnMinimumSqueezedVSpreadFaceUp = 0.23;
-var layoutWidthInCards = (6 * horizontalSpacing) + 1.0;
 
 // Room left below the longest column, in card heights, so a squeezed column doesn't touch the
 // bottom of the window.
 var columnBottomMargin = 0.1;
 
-// The cards are sized as if a column of three turned-down cards under sixteen face up (the four
-// dealt face up, say, with a King-to-Ace run less its Ace built over them) could squeeze as tight as
-// the engine allows (fiftytwo.SQUEEZED_SPREAD_..._MINIMUM). The face-up cards stop at a readable
-// gap instead (columnMinimumSqueezedVSpreadFaceUp), so such a column runs on below the window: kept
-// on purpose, since sizing for it would make the cards about a quarter smaller in every game, for
-// a column that seldom grows that long.
-var layoutHeightInCards = columnVPosition + 1.0 +
+// The height of a column the cards are sized for, from the top of its first card to the bottom of
+// its last: three turned-down cards under sixteen face up (the four dealt face up, say, with a
+// King-to-Ace run less its Ace built over them), as if squeezed as tight as the engine allows
+// (fiftytwo.SQUEEZED_SPREAD_..._MINIMUM). The face-up cards stop at a readable gap instead
+// (columnMinimumSqueezedVSpreadFaceUp), so such a column runs on below the window: kept on purpose,
+// since sizing for it would make the cards about a quarter smaller in every game, for a column that
+// seldom grows that long.
+var columnHeightInCards = 1.0 +
 		(3 * columnVSpreadFaceDown * fiftytwo.SQUEEZED_SPREAD_FACE_DOWN_MINIMUM) +
-		(15 * columnVSpread * fiftytwo.SQUEEZED_SPREAD_FACE_UP_MINIMUM) + columnBottomMargin;
+		(15 * columnVSpread * fiftytwo.SQUEEZED_SPREAD_FACE_UP_MINIMUM);
+
+// In the side arrangement, the room between the stock and the first column, and between the last
+// column and the foundations, in card widths: wider than the gap between columns, so neither reads
+// as one more column.
+var sideStackGap = 0.2;
+
+// The foundations' spacing down the right-hand side, in card heights.
+var foundationVSpacing = 1.1;
+
+// The two arrangements (see arrangeTable ()): their size in card widths and card heights, and where
+// the columns start. The top row is Yukon's: the stock over the first column, the foundations over
+// the last four, the columns below them. The side arrangement gives the columns that row's height:
+// the stock to their left, the foundations down their right, the columns starting at the top. It is
+// wider, so it costs card size where width is scarce (a phone held upright).
+var topRowArrangement = {
+	name: 'TOP_ROW',
+	widthInCards: (6 * horizontalSpacing) + 1.0,
+	heightInCards: topRowVPosition + 1.15 + columnHeightInCards + columnBottomMargin,
+	firstColumnHPosition: 0.0,
+	columnVPosition: topRowVPosition + 1.15
+};
+var sideArrangement = {
+	name: 'SIDE',
+	widthInCards: 1.0 + sideStackGap + (6 * horizontalSpacing) + 1.0 + sideStackGap + 1.0,
+	heightInCards: Math.max (topRowVPosition + columnHeightInCards,
+			topRowVPosition + (3 * foundationVSpacing) + 1.0) + columnBottomMargin,
+	firstColumnHPosition: 1.0 + sideStackGap,
+	columnVPosition: topRowVPosition
+};
+var arrangement = topRowArrangement;
 
 // Where the field may start: at the window's left edge, with the columns over the logo and buttons
 // in the lower-left corner, or just right of that corner (see size_the_card_table ()).
@@ -84,8 +112,7 @@ var fieldLeftFullWidth = 16;
 var fieldLeftBesideButtons = 160;
 
 // ---------------------------------------------------------------------------------- layoutTable ()
-// Top row: the stock over the first column (the columns it deals to start there), then a gap, then
-// the four foundations over the last four columns.
+// The stacks are created once; arrangeTable () places them for the arrangement in use.
 
 function layoutTable () {
 	"use strict";
@@ -95,11 +122,49 @@ function layoutTable () {
 	table.addNewStack ('STOCK', 'STOCK', 0.0, topRowVPosition, 0.0, 0.0).setPlaceholderImage ('images/scorpionStockPlaceholder.svg');
 
 	for (suit = 1; suit <= 4; suit += 1) {
-		table.addNewStack (suitNameForSuit[suit], 'FOUNDATION', (2 + suit) * horizontalSpacing, topRowVPosition, 0.0, 0.0).setPlaceholderImage (foundationPlaceholderForSuit[suit]);
+		table.addNewStack (suitNameForSuit[suit], 'FOUNDATION', 0.0, topRowVPosition, 0.0, 0.0).setPlaceholderImage (foundationPlaceholderForSuit[suit]);
 	}
 
 	for (i = 0; i < 7; i += 1) {
-		table.addNewStack ('COL' + (i + 1), 'TABLEAU', i * horizontalSpacing, columnVPosition, 0.0, columnVSpread).setPlaceholderImage ('images/scorpionColumnPlaceholder.svg').setVSpreadFaceDown (columnVSpreadFaceDown).setMinimumSqueezedVSpreadFaceUp (columnMinimumSqueezedVSpreadFaceUp);
+		table.addNewStack ('COL' + (i + 1), 'TABLEAU', 0.0, 0.0, 0.0, columnVSpread).setPlaceholderImage ('images/scorpionColumnPlaceholder.svg').setVSpreadFaceDown (columnVSpreadFaceDown).setMinimumSqueezedVSpreadFaceUp (columnMinimumSqueezedVSpreadFaceUp);
+	}
+
+	arrangeTable ();
+}
+
+// --------------------------------------------------------------------------------- arrangeTable ()
+// Places the stacks for the current arrangement. In the top row: the stock over the first column
+// (the columns it deals to start there), a gap, the foundations over the last four columns. In the
+// side arrangement: the stock top left, beside the first column, and the foundations one under
+// another down the right, beside the last; they don't overlap, so each shows its whole placeholder.
+//
+// A stack's position is a public property the engine reads whenever it lays the stack out; the
+// stacks are laid out again by set_column_maximum_extents (), which follows this on every resize.
+
+function arrangeTable () {
+	"use strict";
+	var stockStack = table.stackWithIdentifier ('STOCK');
+	var foundationStacks = table.stacksWithRole ('FOUNDATION');
+	var columnStacks = table.stacksWithRole ('TABLEAU');
+	var lastColumnRight = arrangement.firstColumnHPosition + (6 * horizontalSpacing) + 1.0;
+	var i;
+
+	stockStack.hPosition = 0.0;
+	stockStack.vPosition = topRowVPosition;
+
+	for (i = 0; i < foundationStacks.length; i += 1) {
+		if (arrangement === sideArrangement) {
+			foundationStacks[i].hPosition = lastColumnRight + sideStackGap;
+			foundationStacks[i].vPosition = topRowVPosition + (i * foundationVSpacing);
+		} else {
+			foundationStacks[i].hPosition = (3 + i) * horizontalSpacing;
+			foundationStacks[i].vPosition = topRowVPosition;
+		}
+	}
+
+	for (i = 0; i < columnStacks.length; i += 1) {
+		columnStacks[i].hPosition = arrangement.firstColumnHPosition + (i * horizontalSpacing);
+		columnStacks[i].vPosition = arrangement.columnVPosition;
 	}
 }
 
@@ -471,14 +536,15 @@ function undo_button_click () {
 }
 
 // ------------------------------------------------------------------------ cardWidthForFieldSize ()
-// The largest card width at which the layout fits a field of this size, within the allowed range.
+// The largest card width at which an arrangement fits a field of this size, no larger than the
+// largest allowed. Not held to the smallest allowed: size_the_card_table () compares arrangements
+// by this, and one that fits only with cards too small to play must lose to one that fits better.
 
-function cardWidthForFieldSize (width, height) {
-	var widthToFitWidth = (width - fieldRightMargin) / layoutWidthInCards;
-	var widthToFitHeight = (height / layoutHeightInCards) * 2.5 / 3.5;
-	var cardWidth = Math.floor (Math.min (widthToFitWidth, widthToFitHeight));
+function cardWidthForFieldSize (layout, width, height) {
+	var widthToFitWidth = (width - fieldRightMargin) / layout.widthInCards;
+	var widthToFitHeight = (height / layout.heightInCards) * 2.5 / 3.5;
 
-	return Math.max (smallestCardWidth, Math.min (largestCardWidth, cardWidth));
+	return Math.min (largestCardWidth, Math.floor (Math.min (widthToFitWidth, widthToFitHeight)));
 }
 
 // ------------------------------------------------------------------------- steady_window_height ()
@@ -531,36 +597,61 @@ function place_field_below_header () {
 	fieldNode.style.top = fieldTop + 'px';
 }
 
+// ---------------------------------------------------- best_field_left_and_card_width_for_layout ()
+// For one arrangement, the field's left edge that gives the biggest cards, and that card width: at
+// the window's left edge (the left columns sharing the lower-left corner with the logo and buttons)
+// or just right of that corner. On a tie, beside the buttons (no column runs behind them), as in
+// Cobweb.
+
+function best_field_left_and_card_width_for_layout (layout, pageWidth, fieldHeight) {
+	var cardWidthBesideButtons = cardWidthForFieldSize (layout, pageWidth - fieldLeftBesideButtons, fieldHeight);
+	var cardWidthFullWidth = cardWidthForFieldSize (layout, pageWidth - fieldLeftFullWidth, fieldHeight);
+
+	if (cardWidthBesideButtons >= cardWidthFullWidth) {
+		return {fieldLeft: fieldLeftBesideButtons, cardWidth: cardWidthBesideButtons};
+	}
+
+	return {fieldLeft: fieldLeftFullWidth, cardWidth: cardWidthFullWidth};
+}
+
 // -------------------------------------------------------------------------- size_the_card_table ()
-// The cards are sized to fit both the field's width and the window's height. In a tall window (a
-// phone held upright) width is short, so the field takes the full width and the left columns share
-// the lower-left corner with the logo and buttons. Otherwise the field moves right of the corner,
-// whenever that costs the cards nothing, and every column gets the full height (as in Cobweb).
+// The side arrangement is preferred, unless its cards would come out more than
+// sideArrangementCardWidthTolerance smaller than the top row's. It gives the columns the top row's
+// height, and in Scorpion column room matters more than a little card size: a column that doesn't
+// fit runs on below the window. In a desktop window the cards are often at their largest either
+// way; on a phone on its side the side arrangement costs a few pixels of card width and nearly
+// doubles what a column holds. On a phone held upright, where width is scarce, the top row keeps
+// the cards much bigger and wins.
+
+var sideArrangementCardWidthTolerance = 0.1;
 
 function size_the_card_table () {
 	var fieldNode = document.getElementById ("field");
 	var pageWidth = document.getElementById ("content").offsetWidth;
 	var fieldHeight;
-	var cardWidthFullWidth;
-	var cardWidthBesideButtons;
-	var fieldLeft = fieldLeftFullWidth;
-	var cardWidth;
+	var side;
+	var topRow;
+	var best;
 
 	place_field_below_header ();
 	fieldHeight = steady_window_height () - fieldNode.offsetTop;
-	cardWidthFullWidth = cardWidthForFieldSize (pageWidth - fieldLeftFullWidth, fieldHeight);
-	cardWidthBesideButtons = cardWidthForFieldSize (pageWidth - fieldLeftBesideButtons, fieldHeight);
-	cardWidth = cardWidthFullWidth;
 
-	if (cardWidthBesideButtons >= cardWidthFullWidth) {
-		fieldLeft = fieldLeftBesideButtons;
-		cardWidth = cardWidthBesideButtons;
+	side = best_field_left_and_card_width_for_layout (sideArrangement, pageWidth, fieldHeight);
+	topRow = best_field_left_and_card_width_for_layout (topRowArrangement, pageWidth, fieldHeight);
+
+	if (side.cardWidth >= topRow.cardWidth * (1.0 - sideArrangementCardWidthTolerance)) {
+		arrangement = sideArrangement;
+		best = side;
+	} else {
+		arrangement = topRowArrangement;
+		best = topRow;
 	}
 
-	fieldNode.style.left = fieldLeft + 'px';
+	fieldNode.style.left = best.fieldLeft + 'px';
 	fieldWidth = fieldNode.offsetWidth;
 
-	table.setCardWidth (cardWidth);
+	arrangeTable ();
+	table.setCardWidth (Math.max (smallestCardWidth, best.cardWidth));
 	set_column_maximum_extents ();
 }
 
@@ -581,17 +672,27 @@ function set_column_maximum_extents () {
 	var cardWidth = table.cardWidth;
 	var cardHeight = table.cardHeight;
 	var columnStacks = table.stacksWithRole ('TABLEAU');
+	var foundationStacks = table.stacksWithRole ('FOUNDATION');
+	var vPosition;
 	var extent;
 	var columnLeft;
 	var i;
 
 	for (i = 0; i < columnStacks.length; i += 1) {
-		extent = (fieldHeight / cardHeight) - columnVPosition - columnBottomMargin;
+		vPosition = columnStacks[i].vPosition;
+		extent = (fieldHeight / cardHeight) - vPosition - columnBottomMargin;
 		columnLeft = fieldBounds.left + (columnStacks[i].hPosition * cardWidth);
 		if (columnLeft < buttonsRight) {
-			extent = ((newButtonBounds.top - fieldBounds.top) / cardHeight) + 0.5 - columnVPosition;
+			extent = ((newButtonBounds.top - fieldBounds.top) / cardHeight) + 0.5 - vPosition;
 		}
 		columnStacks[i].setMaximumVExtent (extent);
+	}
+
+	// The stock and foundations have no maximum, but are laid out again the same way, to their new
+	// places.
+	table.stackWithIdentifier ('STOCK').setMaximumVExtent (0);
+	for (i = 0; i < foundationStacks.length; i += 1) {
+		foundationStacks[i].setMaximumVExtent (0);
 	}
 }
 
@@ -635,7 +736,7 @@ window.onload = function () {
 	gameover_modal = prepare_modal_window ('gameover_modal', 'gameover_close');
 	newgame_modal = prepare_modal_window ('newgame_modal', 'newgame_close');
 
-	// Layout the Scorpion stacks, then size them for the window.
+	// Lay out the Scorpion stacks, then size and arrange them for the window.
 	layoutTable ();
 	size_the_card_table ();
 	size_the_basement ();
