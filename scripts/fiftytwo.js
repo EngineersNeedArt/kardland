@@ -16,7 +16,9 @@ fiftytwo.FLYING_CARD_Z_INDEX = 1001;
 // A stack given a maximum vertical extent (Stack.setMaximumVExtent ()) squeezes its cards closer
 // together to stay within it, but never closer than these fractions of its own spreads: face-down
 // cards to a third of their spread (only their count matters), face-up cards to half (their corner
-// index must stay readable). Past that, the stack runs long.
+// index must stay readable). Past that, the stack runs long. A stack may set a floor of its own
+// for face-up cards (Stack.setMinimumSqueezedVSpreadFaceUp ()), when half its spread is too little
+// to read a card by.
 fiftytwo.SQUEEZED_SPREAD_FACE_DOWN_MINIMUM = 1 / 3;
 fiftytwo.SQUEEZED_SPREAD_FACE_UP_MINIMUM = 1 / 2;
 
@@ -436,6 +438,9 @@ fiftytwo.Card.prototype._getDOMElement = function ()
 // setMaximumVExtent (extent)     <- multiple of cardHeight the stack may reach, from the top of its
 //                                   first card to the bottom of its last; past it the vertical
 //                                   spreads squeeze (see _vSpreadsForLayout ()). 0: none (default).
+// setMinimumSqueezedVSpreadFaceUp (spread) <- multiple of cardHeight a squeezed face-up spread never
+//                                   goes below (never more than vSpread). 0: the engine's own
+//                                   minimum, half of vSpread (default).
 // Setters return the stack, so calls chain: addNewStack (...).setPlaceholderImage (...).
 // 
 // ------------------- Private --------------------
@@ -452,6 +457,7 @@ fiftytwo.Card.prototype._getDOMElement = function ()
 // _cardsInFlight[]
 // _clickableWhenEmpty
 // _maximumVExtent
+// _minimumSqueezedVSpreadFaceUp
 // ------------------- Methods --------------------
 // _updateDOMElement ()
 // _getDOMElement ()
@@ -499,6 +505,7 @@ fiftytwo.Stack = function (hSpread, vSpread)
 	this._cardsInFlight = [];
 	this._clickableWhenEmpty = false;
 	this._maximumVExtent = 0;
+	this._minimumSqueezedVSpreadFaceUp = 0;
 };
 
 // --------------------------------------------------------------------------- setHSpreadFaceDown ()
@@ -537,12 +544,29 @@ fiftytwo.Stack.prototype.setMaximumVExtent = function (extent)
 	return this;
 };
 
+// -------------------------------------------------------------- setMinimumSqueezedVSpreadFaceUp ()
+// How close a squeezed stack may bring its face-up cards, in card heights: the gap a player needs to
+// read a card's corner index (rank and suit) and to grab it, which depends on the game's card art.
+// It replaces the engine's own minimum (fiftytwo.SQUEEZED_SPREAD_FACE_UP_MINIMUM) when larger, and
+// is never more than vSpread. A stack that can't fit at this spread runs on past its maximum
+// vertical extent rather than hide its cards. 0 (the default): the engine's own minimum.
+
+fiftytwo.Stack.prototype.setMinimumSqueezedVSpreadFaceUp = function (spread)
+{
+	"use strict";
+	this._minimumSqueezedVSpreadFaceUp = spread;
+	this._relayout ();
+	
+	return this;
+};
+
 // --------------------------------------------------------------------------- _vSpreadsForLayout ()
 // The vertical spreads the cards are laid out with: {faceUp, faceDown}, the stack's own vSpread and
 // vSpreadFaceDown unless that would take the stack past its maximum vertical extent. Then the
 // face-down spread shrinks first (a face-down card shows nothing worth the room), and the face-up
 // spread only if that isn't enough, each no further than its minimum (see
-// fiftytwo.SQUEEZED_SPREAD_FACE_DOWN_MINIMUM). Every card in the stack counts, those still flying
+// fiftytwo.SQUEEZED_SPREAD_FACE_DOWN_MINIMUM, or the stack's own minimum for face-up cards, see
+// setMinimumSqueezedVSpreadFaceUp ()). Every card in the stack counts, those still flying
 // in too, so a card in flight lands where the squeezed stack will have it.
 
 fiftytwo.Stack.prototype._vSpreadsForLayout = function ()
@@ -588,6 +612,7 @@ fiftytwo.Stack.prototype._vSpreadsForLayout = function ()
 	if ((faceUpGaps > 0) && ((faceUpGaps * spreads.faceUp) + (faceDownGaps * spreads.faceDown) > room))
 	{
 		spreads.faceUp = Math.max (this.vSpread * fiftytwo.SQUEEZED_SPREAD_FACE_UP_MINIMUM,
+				Math.min (this.vSpread, this._minimumSqueezedVSpreadFaceUp),
 				(room - (faceDownGaps * spreads.faceDown)) / faceUpGaps);
 	}
 	
@@ -2956,7 +2981,15 @@ fiftytwo.Table.prototype._beginDragCardFromStack = function (event, card, stack)
 		
 		// Store away the stack the card(s) came from.
 		this._sourceStack = stack;
-	
+
+		// Forget every stack's hit test rectangle: it is cached in window coordinates, so it goes
+		// stale when the page scrolls, which a layout change doesn't catch (a column too long for the
+		// window runs on below it, and the player scrolls down to play on it).
+		for (i = 0; i < this.stacks.length; i += 1)
+		{
+			this.stacks[i]._hitTestRect = null;
+		}
+
 		// The table's _draggingStack is created by cutting from the stack of the current card under 
 		// the mouse. This represents the cards to drag around.
 		dragStack = stack._stackCutFromCard (card);

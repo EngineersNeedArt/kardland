@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kardland - Scorpion</title>
+<link rel="icon" type="image/png" href="http://www.kardland.com/favicon.png">
+<link rel="icon" type="image/vnd.microsoft.icon" href="http://www.kardland.com/favicon.ico">
+<link rel="stylesheet" type="text/css" href="kardland.css">
+<link rel="stylesheet" type="text/css" href="scorpion.css">
+</head>
+
+<body>
+	<div id="content">
+
+		<div id="header">
+			<p class="buy_me_a_coffee">
+				Enjoy this ad-free game? <a href="https://ko-fi.com/engineersneedart">Buy me a <s>sake</s> coffee&hellip;</a>
+			</p>
+		</div>
+
+		<div id="field_label"></div>
+
+		<div id="field" class="unselectable">
+		</div>
+
+		<!-- After #field, so the logo draws over the empty field (and takes clicks) but under the
+		     cards, while the buttons draw over the cards (see #leftsidebar in scorpion.css). -->
+		<div id="leftsidebar" class="unselectable">
+			<a href="index.html">
+			<img src="images/KardLandLogo.svg" width="128" height="96" id="logo" draggable="false">
+			</a>
+			<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
+			<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
+			<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+		</div>
+
+		<div id="basement" class="unselectable">
+			<div class="text_box" style="width:416px;">
+				<img src="images/scorpion_regions.svg" width="200" draggable="false" class="illustration">
+				<p class="text_heading">What is Scorpion?</p>
+				<p>Scorpion is an old patience related to Spider and Yukon. Most of the deck is on the table from the start, a few cards turned down, and as in Yukon <span class="red_text">any face-up card may be moved, together with every card on top of it, whether or not they are in order</span>. But you build by suit, so every move has to be just right. Scorpion is hard: plan ahead and expect to lose more games than you win.</p>
+				<p class="text_heading">How to play Scorpion:</p>
+				<p>Gather the cards into four runs, each a whole suit from King down to Ace. In the seven columns of the tableau (shown in blue in the illustration) build down by suit (for example, the 9&spades; on the 10&spades;). Pick up any face-up card and the cards on it go along; the card you picked up must be the next lower card of the column you drop it on. <span class="red_text">Only a King may go to an empty column</span>, with whatever cards are on it. Turned-down cards are turned up as they are uncovered. A finished run is cleared to the foundations (shown in green). Click the stock (shown in red) to deal its three cards, one each onto the first three columns, whenever you like.</p>
+			</div>
+
+			<div class="text_box" style="width:576px;">
+				<p class="text_heading">Short cuts:</p>
+				<p>&bull; Try <span class="red_text">double-clicking</span> on the top card of a column. This implementation of Scorpion will move it onto the next higher card of its suit, if that card is on top of another column, or (a King) to an empty column.</p>
+				<p>&bull; <span class="red_text">Finished runs are cleared for you</span>, wherever they are. A run from King to Ace can&rsquo;t be built on and has nowhere useful to go, so nothing is lost by clearing it.</p>
+			</div>
+
+			<div class="text_box" style="width:416px;">
+				<p class="text_heading">Esoterica:</p>
+				<p>&bull; <span class="red_text">Undo is honest</span>: once a move has turned up a card, or you have dealt the stock, it can&rsquo;t be taken back (you would have seen the cards and could then choose differently).</p>
+				<p>&bull; The best time to deal the stock is a judgment call. Its three cards bury whatever is on top of the first three columns, but they may be just the cards you need.</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Game Over Modal Window -->
+	<div id="gameover_modal" class="modal">
+		<div class="modal-content" style="width:560px;">
+			<span class="close_modal" id="gameover_close">&times;</span>
+			<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
+			<p class="modal_header" style="text-align:center;">Congratulations, you completed Scorpion!</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">Scorpion games played: <span class="modal_text" id="gameover_played">0</span></p>
+			<p class="modal_text" style="text-align:center;">Scorpion games won: <span class="modal_text" id="gameover_won">0</span></p>
+			<br>
+			<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
+		</div>
+	</div>
+
+	<!-- New Game Modal Window -->
+	<div id="newgame_modal" class="modal">
+		<div class="modal-content" style="width:420px;">
+			<span class="close_modal" id="newgame_close">&times;</span>
+			<p class="modal_header" style="text-align:center;">Start a new game?</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">The game in progress will be lost.</p>
+			<br>
+			<span class="pillbutton unselectable" onclick="newgame_confirm_click()" style="width:110px;">New Game</span>
+			<br>
+		</div>
+	</div>
+
+<script type="text/javascript" src="scripts/fiftytwo.js"></script>
+<script type="text/javascript" src="scripts/modal.js"></script>
+<script type="text/javascript" src="scripts/scorpion.js"></script>
+
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Solitaire games for the browser, written in plain JavaScript (ES5, no frameworks, no build step),
 served as static files at kardland.com. Currently: Baker's Dozen, FreeCell, Klondike, Canfield,
-Golf, Forty Thieves, Cobweb (Easy Spider), Yukon and Pyramid. The ongoing work is **adding new solitaire games** to the lineup.
+Golf, Forty Thieves, Cobweb (Easy Spider), Yukon, Pyramid and Scorpion. The ongoing work is **adding new solitaire games** to the lineup.
 
 ## Layout
 
@@ -19,6 +19,7 @@ Golf, Forty Thieves, Cobweb (Easy Spider), Yukon and Pyramid. The ongoing work i
 | `scripts/bakersdozen.js` + `bakersdozen.html` + `bakersdozen.css` | Baker's Dozen: one deck face up in thirteen columns, Kings tucked to the bottom at the deal, foundations by suit, columns built down regardless of suit one card at a time, an emptied column stays empty. **Built on Cobweb's pattern** (the latest practices: corner logo and buttons, cards sized to fit, `setMaximumVExtent`, svh, New Game confirmation, solid placeholder art with its alpha in CSS). Adds a choice of arrangement: one row of thirteen columns, or two rows (seven over six, the second set in half a column) when width is scarce, picked with the field's left edge by whichever gives the biggest cards (`size_the_card_table`). Stacks are moved by setting their public `hPosition`/`vPosition` (`arrangeTable`) and then laid out again by `setMaximumVExtent`. In a narrow window the field starts below the ko-fi line, which wraps there (`place_field_below_header`; Cobweb doesn't do this yet). Nothing is final for Undo; no worrying back. Its label, table and regions illustration are the author's; its card back (`images/BakersDozenCardBack.svg`) and thumbnail are still copies of Cobweb's, placeholders for the author to replace. |
 | `scripts/yukon.js` + `yukon.html` + `yukon.css` | Yukon: Klondike's cousin with no stock. Seven columns (1 face up; then 1–6 turned down under 5 face up), foundations by suit centered over the columns, columns built down in alternating colors. Any face-up card moves with every card on it, in order or not; only a King goes to an empty column. **Built on Baker's Dozen's pattern** (one arrangement only; the field beside the buttons or full width, as in Cobweb), sized so the seventh column fits six turned-down cards and a King-to-Ace run squeezed. Turning up a card is final. Worrying back allowed, with Forty Thieves's marking (`autoPutAwayCards`) so a card brought down isn't put up again. Its label, table, card back, regions illustration and thumbnail are the author's; its column placeholder is Baker's Dozen's solid one (20% in CSS). |
 | `scripts/pyramid.js` + `pyramid.html` + `pyramid.css` | Pyramid: 28 cards face up in seven overlapping rows, 24 in the stock. Free cards whose ranks add up to 13 are paired and discarded, a King alone; a card is free when both cards of the row below that overlap it are gone (a card can't pair with one it covers). Stock turned one card at a time to the waste, whose top card is free; the waste may be turned back over twice (three passes). Won when the pyramid is cleared. **One stack per pyramid position** (`P<row>_<place>`), created apex first so each row draws over the one above; the drop delegate refuses emptied and covered positions, so a drop falls through to the card the player sees (see Overlapping stacks). Pair by clicking two cards (the first is marked by a game-drawn `#selection_marking`) or by dragging one onto the other; free Kings are discarded for the player (`discardFreeKings`: after each move, joining it for Undo, and once after the deal, final), with no FreeCell-style mark against discarding again (a King can't come back free). Dealing from the stock and turning the waste over are final (the redeal count isn't kept by Undo). New Game skips its question when the game is stuck (`isGameStuck`: no deal possible, no free pair, Undo off, no cards flying; the game tracks `cardsMayBeMoving` itself, since `canUndo ()` reads false mid-animation). **Built on Yukon's pattern**, but the pyramid is kept clear of the lower-left corner in the full-width arrangement (a card under the buttons couldn't be clicked). Its art files (`images/pyramid*`, `Pyramid*`) are copies of other games' art (Yukon's label, table, back, regions and thumbnail; Klondike's waste placeholder; Yukon's solid column placeholder for the discard pile, 30% in CSS), placeholders for the author to replace. The empty stock's placeholder counts the redeals left: `pyramidStock2DealsPlaceholder.svg`, `pyramidStock1DealPlaceholder.svg`, `pyramidStockEndPlaceholder.svg`, swapped on each redeal (`update_stock_placeholder`); drawn by Claude as solid black outline plus text, 30% in CSS, for the author to redraw. |
+| `scripts/scorpion.js` + `scorpion.html` + `scorpion.css` | Scorpion: seven columns of seven (three turned down in each of the first four), three cards in the stock, dealt one each to the first three columns when the player clicks it. Columns built down by suit; any face-up card moves with every card on it, in order or not; only a King goes to an empty column. A finished King-to-Ace run is cleared to its suit's foundation (`clearCompletedRuns`, Cobweb's, wherever it is: always safe), and the game is won when all four are. **Built on Yukon's pattern** (stock over the first column, foundations over the last four), sized as if a column of three turned-down cards under sixteen face up could squeeze to the engine's minimum, but its face-up cards stop at a readable 0.23 (`setMinimumSqueezedVSpreadFaceUp`), so a long column runs on below the window, the page scrolling to it (in the full-width arrangement, columns 1–2 can end behind New Game/Undo). Dealing the stock and turning up a card are final. Its art files (`images/scorpion*`, `Scorpion*`) are copies of other games' art (Yukon's label, table, back, regions, thumbnail and column placeholder; Cobweb's stock placeholder, 20% in CSS), placeholders for the author to replace. |
 | `index.html` | Home page: one thumbnail per game. |
 | `kardland.css` | Shared styles (pill buttons, text boxes, modals) for every page. |
 | `cards/` | Card faces `1c.svg`…`13s.svg` (rank + suit letter) and `back.png`. Shared by all games; each game names the files it uses (see Setup). |
@@ -60,6 +61,14 @@ members. In brief:
   it shrinks. Drops, drags and flying cards follow the squeezed positions. Default 0: no maximum.
   Cobweb sets it from the window height on load and on every resize (`set_column_maximum_extents`),
   so a taller window gives a long column more room. Useful for a phone layout too.
+- `.setMinimumSqueezedVSpreadFaceUp (s)`: a floor of the stack's own for squeezed face-up gaps, in
+  card heights (never more than `vSpread`), when half the spread hides too much. On the cards in
+  `cards/` the corner rank and small suit pip need 0.23 of a card (rank 11–38, pip 40–56 of 249
+  units); the engine's half of a 0.25 spread showed neither suit nor whole rank. A column that
+  can't fit at the floor runs on below the window (over the help; the page scrolls). Default 0:
+  the engine's own minimum. Scorpion uses it (0.23).
+- Stacks cache their hit-test rectangles in window coordinates; every drag start forgets them, so
+  drops land right after the page has been scrolled (which long columns make part of play).
 - `table.setCardWidth (px)` (height follows at 2.5:3.5). Games pick a width from the field width on
   load and on resize (see `size_the_card_table` in `freecell.js`).
 
@@ -129,11 +138,12 @@ members. In brief:
   turning up a reserve card are final. So is Forty Thieves's: dealing from the stock is final. And Cobweb's: dealing
   from the stock and turning up a column card are final. And Yukon's: turning up a column card is final.
   And Pyramid's: dealing from the stock and turning the waste back over are final.
+  And Scorpion's: dealing the stock and turning up a column card are final.
 
 ## Per-game rule decisions
 
 - **Worrying back** (dragging a card off a foundation): FreeCell, Klondike, Forty Thieves and Yukon allow
-  it; Canfield doesn't (a gambling game paid by the card put up), nor does Baker's Dozen (traditional, and its
+  it (Cobweb and Scorpion clear whole runs, which stay cleared); Canfield doesn't (a gambling game paid by the card put up), nor does Baker's Dozen (traditional, and its
   safe auto put-away never strands a card the player wanted back). Each game's help text says which.
   Forty Thieves also keeps a worried-back card from being put straight back up (it notes the card
   picked up from a foundation in `canDragCardFromStack` and marks it in `cardDragCompleted`).
