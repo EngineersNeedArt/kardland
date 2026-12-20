@@ -6,7 +6,7 @@ html, body
 	/* The page's own color, shown wherever the table doesn't reach: past the edges when the page is
 	   pulled (Safari on a phone) and under Safari's translucent toolbars. The average of
 	   scorpionTable.jpg, so it reads as more table. */
-	background: rgb(215, 215, 214);
+	background: rgb(133, 120, 100);
 }
 
 a:link
@@ -113,8 +113,8 @@ a:visited
 
 /* The "Scorpion" label in the field's bottom-right corner. As in Canfield and Golf, it is a masked
    element rather than the field's background image: the artwork (solid black) supplies only the
-   shape, at its own size (252 x 54), and its color and strength come from here. It sits before
-   #field, so the cards draw over it. */
+   shape, at its own size (252 x 54), and its color and strength come from here: white at 50%, to
+   show on Scorpion's dark table. It sits before #field, so the cards draw over it. */
 #field_label
 {
 	position: absolute;
@@ -123,7 +123,7 @@ a:visited
 	width: 252px;
 	height: 54px;
 	pointer-events: none;
-	background-color: rgba(0, 0, 0, 0.5);
+	background-color: rgba(255, 255, 255, 0.5);
 	-webkit-mask: url("images/ScorpionLabel.svg") center / 252px 54px no-repeat;
 	mask: url("images/ScorpionLabel.svg") center / 252px 54px no-repeat;
 }
@@ -153,4 +153,12 @@ a:visited
 #field img[src$="scorpionStockPlaceholder.svg"]
 {
 	opacity: 0.2;
+}
+
+/* The light foundation placeholders (white outline, white or red suit) are drawn solid, for
+   Scorpion's dark table; their strength is set here. One opacity covers the whole image, outline
+   and suit alike (the shared dark set bakes in 20% for the outline and 33% for the suit). */
+#field img[src$="FoundationPlaceholderLight.svg"]
+{
+	opacity: 0.3;
 }

@@ -33,11 +33,13 @@ gameWon = false;
 playerHasNotYetMoved = true;
 
 // Foundation stack identifiers are the suit's name (indexed by card suit, cardSuit.DIAMONDS 1 ...
-// SPADES 4). Each suit makes exactly one run, so each run has its own foundation.
+// SPADES 4). Each suit makes exactly one run, so each run has its own foundation. The placeholders
+// are the light set (white outline and black suits made white, red suits as they are), for
+// Scorpion's dark table.
 var suitNameForSuit = ['', 'DIAMONDS', 'CLUBS', 'HEARTS', 'SPADES'];
-var foundationPlaceholderForSuit = ['', 'images/diamondFoundationPlaceholder.svg',
-		'images/clubFoundationPlaceholder.svg', 'images/heartFoundationPlaceholder.svg',
-		'images/spadeFoundationPlaceholder.svg'];
+var foundationPlaceholderForSuit = ['', 'images/diamondFoundationPlaceholderLight.svg',
+		'images/clubFoundationPlaceholderLight.svg', 'images/heartFoundationPlaceholderLight.svg',
+		'images/spadeFoundationPlaceholderLight.svg'];
 
 // The smallest and largest card widths the table may use (see size_the_card_table ()), and the room
 // kept clear right of the last column, matching the field's margin on the left.
