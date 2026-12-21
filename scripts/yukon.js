@@ -297,6 +297,7 @@ function playerMadeAMove () {
 
 function cardDragCompleted (table, dragged) {
 	"use strict";
+	var dropFinishedGame;
 
 	if (dragged) {
 		if ((cardPickedUpFromFoundation) &&
@@ -305,7 +306,14 @@ function cardDragCompleted (table, dragged) {
 		}
 
 		playerMadeAMove ();
+
+		// The last card can be the player's to drop: one brought down from a foundation isn't put up
+		// again for them. No other card is left to fly then, so the win is shown from here.
+		dropFinishedGame = evaluate_if_game_over ();
 		evaluate_table ();
+		if (dropFinishedGame) {
+			show_win_if_game_over ();
+		}
 	}
 
 	cardPickedUpFromFoundation = null;
@@ -410,8 +418,16 @@ function animationComplete (table) {
 	// Undo is not available while cards are moving; now that they've stopped, it may be.
 	evaulateUndoState ();
 
+	show_win_if_game_over ();
+}
+
+// ------------------------------------------------------------------------ show_win_if_game_over ()
+// Called once the cards are in place: when the engine's animations are complete, and by
+// cardDragCompleted () when the player's drop finished the game, since a drop animates nothing.
+
+function show_win_if_game_over () {
 	if (gameOver) {
-		// Only once: later animations (an Undo, say) must not count the win again.
+		// Only once: later animations must not count the win again.
 		gameOver = false;
 		setTimeout (displayGameOver, 750);
 	}

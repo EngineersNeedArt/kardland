@@ -114,9 +114,10 @@ members. In brief:
 - `cardDragCompleted (table, dragged)`: follow-ups after a drop (auto put-away, flips, scoring).
 - `cardDoubleClicked (card, stack)` (a double tap on touch screens too), `cardClicked (card, stack)`.
   `card` is null when a clickable empty stack was clicked.
-- `animationComplete (table)`. Not called after a drop: dropped cards are in place at once, with nothing
-  to animate. A game that waits for it (to show a win, say) must also act in `cardDragCompleted` when
-  no other card flies (Montana's `cards_have_landed`).
+- `animationComplete (table)`. Not called after a drop or an `undo ()`: those put the cards in place at
+  once, with nothing to animate. A game that waits for it (to show a win, say) must also act there
+  itself when no other card flies (`show_win_if_game_over` in FreeCell, Klondike, Forty Thieves and
+  Yukon, where the last card can be the player's to drop; Montana's `cards_have_landed`).
 
 **Overlapping stacks** (see the "Overlapping stacks" section of the `Table` header comment)
 - Stacks created later draw over earlier ones (between stacks the browser draws by page order, set
