@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kardland - Montana</title>
+<link rel="icon" type="image/png" href="http://www.kardland.com/favicon.png">
+<link rel="icon" type="image/vnd.microsoft.icon" href="http://www.kardland.com/favicon.ico">
+<link rel="stylesheet" type="text/css" href="kardland.css">
+<link rel="stylesheet" type="text/css" href="montana.css">
+</head>
+
+<body>
+	<div id="content">
+
+		<div id="header">
+			<p class="buy_me_a_coffee">
+				Enjoy this ad-free game? <a href="https://ko-fi.com/engineersneedart">Buy me a <s>sake</s> coffee&hellip;</a>
+			</p>
+		</div>
+
+		<div id="field_label"></div>
+
+		<div id="field" class="unselectable">
+		</div>
+
+		<!-- After #field, so the logo draws over the empty field (and takes clicks) but under the
+		     cards, while the buttons draw over the cards (see #leftsidebar in montana.css). -->
+		<div id="leftsidebar" class="unselectable">
+			<a href="index.html">
+			<img src="images/KardLandLogo.svg" width="128" height="96" id="logo" draggable="false">
+			</a>
+			<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
+			<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
+			<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+		</div>
+
+		<div id="basement" class="unselectable">
+			<div class="text_box" style="width:416px;">
+				<img src="images/montana_regions.svg" width="200" draggable="false" class="illustration">
+				<p class="text_heading">What is Montana?</p>
+				<p>Montana (also called Gaps) is a solitaire of sorting rather than building piles. The whole deck is dealt face up in <span class="red_text">four rows of thirteen</span>, then the Aces are taken out, leaving four gaps. By filling gaps one card at a time you put each row in order, one suit to a row. Every card is in view from the start, so it is a game of planning ahead, with a little luck in the redeals.</p>
+				<p class="text_heading">How to play Montana:</p>
+				<p>Put each row in order from 2 to King in a single suit, starting at the left edge. A gap may be filled with <span class="red_text">the card one higher, in the same suit, than the card to its left</span>: after the 6 of hearts, only the 7 of hearts. A gap at the left edge takes any 2. A gap after a King, or after another gap, can&rsquo;t be filled. When you run out of moves, click the redeal pile below the rows: the cards already in order from the left edge stay put, and the rest are shuffled and dealt again, with a gap just after each row&rsquo;s run. You may redeal twice.</p>
+			</div>
+
+			<div class="text_box" style="width:576px;">
+				<p class="text_heading">Short cuts:</p>
+				<p>&bull; <span class="red_text">Click a card</span> to move it into the gap it fits, or drag it there.</p>
+				<p>&bull; <span class="red_text">Click a gap</span> to fill it with the one card it takes. A gap at the left edge takes any 2, so there, click the 2 you want (or drag it).</p>
+			</div>
+
+			<div class="text_box" style="width:416px;">
+				<p class="text_heading">Esoterica:</p>
+				<p>&bull; Every card is face up, so <span class="red_text">Undo takes back any move</span>, but not a redeal: you would get a fresh shuffle.</p>
+				<p>&bull; A gap after a King is a dead end until a redeal. Moving a card that sits after a King opens a gap that can be filled again.</p>
+				<p>&bull; In some versions the Aces are shuffled back in at each redeal and taken out again, leaving the gaps wherever they fall. Here the gaps always follow the rows&rsquo; runs, so a redeal never leaves a row with nowhere to go.</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Game Over Modal Window -->
+	<div id="gameover_modal" class="modal">
+		<div class="modal-content" style="width:560px;">
+			<span class="close_modal" id="gameover_close">&times;</span>
+			<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
+			<p class="modal_header" style="text-align:center;">Congratulations, every row is in order!</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">Montana games played: <span class="modal_text" id="gameover_played">0</span></p>
+			<p class="modal_text" style="text-align:center;">Montana games won: <span class="modal_text" id="gameover_won">0</span></p>
+			<br>
+			<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
+		</div>
+	</div>
+
+	<!-- New Game Modal Window -->
+	<div id="newgame_modal" class="modal">
+		<div class="modal-content" style="width:420px;">
+			<span class="close_modal" id="newgame_close">&times;</span>
+			<p class="modal_header" style="text-align:center;">Start a new game?</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">The game in progress will be lost.</p>
+			<br>
+			<span class="pillbutton unselectable" onclick="newgame_confirm_click()" style="width:110px;">New Game</span>
+			<br>
+		</div>
+	</div>
+
+<script type="text/javascript" src="scripts/fiftytwo.js"></script>
+<script type="text/javascript" src="scripts/modal.js"></script>
+<script type="text/javascript" src="scripts/montana.js"></script>
+
+</body>
+</html>

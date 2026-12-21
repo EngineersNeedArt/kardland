@@ -1,0 +1,160 @@
+html, body
+{
+	margin: 0;
+	padding: 0;
+	height: 100%;
+	/* The page's own color, shown wherever the table doesn't reach: past the edges when the page is
+	   pulled (Safari on a phone) and under Safari's translucent toolbars. The average of
+	   montanaTable.jpg, so it reads as more table. */
+	background: rgb(215, 215, 214);
+}
+
+a:link
+{
+	text-decoration: none;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+a:visited
+{
+	text-decoration: none;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* At least the window's height with Safari's bars showing (svh), so the buttons in its lower-left
+   corner stay put when Safari hides its bars on a scroll (see steady_window_height () in
+   montana.js). A browser without svh keeps 100%. */
+#content
+{
+	min-height: 100%;
+	min-height: 100svh;
+	position: relative;
+	background-image: url("images/montanaTable.jpg");
+	background-size: 640px 640px;
+}
+
+/* The logo, buttons and Info Scroll, stacked in the lower-left corner (an experiment, to give the
+   cards the full width of the window). The field runs under this corner. The sidebar comes after
+   #field in the page, so the logo and Info Scroll draw over the empty field (the logo still takes
+   clicks) but under the cards, while the buttons draw over the cards (below a card being dragged or
+   flying, at fiftytwo.FLYING_CARD_Z_INDEX). The grid is kept above the corner, though: its first
+   column is at the field's left edge, and a card under the buttons couldn't be clicked (see
+   size_the_card_table () in montana.js). Only the sidebar's contents take the mouse, so an empty
+   patch of the corner doesn't hide the field. */
+#leftsidebar
+{
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 160px;
+	height: 224px;
+	pointer-events: none;
+/*	border: 1px solid white;*/
+}
+
+#new_button, #undo_button
+{
+	z-index: 500;
+}
+
+#leftsidebar a, #leftsidebar span, #leftsidebar img
+{
+	pointer-events: auto;
+}
+
+/* Logo just above the New Game button */
+#logo
+{
+	position: absolute;
+	left: 16px;
+	bottom: 116px;
+	margin: 0;
+}
+
+/* FeeCell label in the lower-right corner */
+#label
+{
+	float: right;
+}
+
+/* Where it always sat, just right of the buttons: given outright, since the logo (now positioned)
+   no longer pushes it there. */
+#info_scroll
+{
+	position: absolute;
+	left: 160px;
+	bottom: 0;
+}
+
+/* Narrow strip along top of screen that includes login information */
+#header
+{
+	position: absolute;
+	left: 160px;
+	top: 0;
+	right: 0;
+	height: 32px;
+/*	border: 1px solid white;*/
+}
+
+/* Region in which the card game is played. Its left edge is set by size_the_card_table () in
+   montana.js: 16px in a tall window, 160px (right of the logo and buttons) in a wide one. Its
+   top is moved down when the header's line of text wraps (place_field_below_header ()). */
+#field
+{
+	position: absolute;
+	left: 16px;
+	top: 32px;
+	right: 0;
+	bottom: 0;
+/*	pointer-events: none;*/
+/*	border: 1px solid rgba(0, 255, 0, 1);*/
+}
+
+/* The "Montana" label in the field's bottom-right corner. As in Canfield and Golf, it is a masked
+   element rather than the field's background image: the artwork (solid black) supplies only the
+   shape, at its own size (252 x 54), and its color and strength come from here. It sits before
+   #field, so the cards draw over it. */
+#field_label
+{
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	width: 252px;
+	height: 54px;
+	pointer-events: none;
+	background-color: rgba(0, 0, 0, 0.5);
+	-webkit-mask: url("images/MontanaLabel.svg") center / 252px 54px no-repeat;
+	mask: url("images/MontanaLabel.svg") center / 252px 54px no-repeat;
+}
+
+/* Region in the center where card game is played */
+#basement
+{
+	background-image: url("images/paper_texture_dark.png");
+	overflow: auto;
+	position: absolute;
+	top: 800px;
+	width: 100%;
+/*	border: 1px solid rgba(0, 255, 0, 1);*/
+}
+
+/* The placeholders are drawn in solid black; their strength on the table is set here. The engine
+   draws a placeholder as an <img> inside its stack's element, with no class or id of its own, so
+   each is picked out by its file name. The gaps are the heart of the game, so they show as
+   strongly as the rest. */
+
+#field img[src$="montanaGapPlaceholder.svg"]
+{
+	opacity: 0.3;
+}
+
+/* The Aces' pile and the redeal stack's three, which say how many redeals are left (see
+   update_redeal_placeholder () in montana.js). */
+#field img[src$="montanaAcesPlaceholder.svg"],
+#field img[src$="montanaRedeal2Placeholder.svg"],
+#field img[src$="montanaRedeal1Placeholder.svg"],
+#field img[src$="montanaRedealEndPlaceholder.svg"]
+{
+	opacity: 0.3;
+}
