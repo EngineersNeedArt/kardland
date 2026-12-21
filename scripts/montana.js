@@ -62,8 +62,8 @@ var acesRemoved = false;
 // a new game so it can't fire on the next deal.
 var removeDealtAcesTimer = null;
 
-// Whether cards may still be flying from the last move or Undo: set after each, cleared when the
-// engine reports its animations complete (see isGameStuck (), as in Pyramid).
+// Whether cards may still be flying from the last move: set after each, cleared once they are in
+// place (see cards_have_landed () and isGameStuck ()).
 var cardsMayBeMoving = false;
 
 // Suit glyph artwork indexed by card suit, for the gap markings.
@@ -669,7 +669,7 @@ function animationComplete (table) {
 
 // ---------------------------------------------------------------------------- cards_have_landed ()
 // Whatever waits for the cards to be in place: called when the engine's animations are complete,
-// and directly after a drop or a redeal, which animate nothing.
+// and directly after a drop, a redeal or an Undo, which animate nothing.
 
 function cards_have_landed () {
 	cardsMayBeMoving = false;
@@ -801,9 +801,10 @@ function newgame_confirm_click () {
 function undo_button_click () {
 	// The table will undo any move; it is up to us to only allow honest ones.
 	if (table.canUndo ()) {
-		cardsMayBeMoving = true;
 		table.undo ();
-		clear_outdated_gap_markings ();
+
+		// Undo puts cards back without animating them.
+		cards_have_landed ();
 	}
 	evaulateUndoState ();
 }
@@ -869,7 +870,9 @@ function place_field_below_header () {
 // then the grid must end above the logo and buttons in the lower-left corner (a card under the
 // buttons couldn't be clicked); the redeal stack and Aces, under the grid's right end, may go on
 // down beside the corner. Otherwise the field moves right of the corner, whenever that costs the
-// cards nothing, and gets the full height.
+// cards nothing, and gets the full height. In a window too narrow for the smallest cards the grid
+// spills off the right edge either way: then the full width shows more of it, as long as the grid
+// still ends above the corner.
 
 function size_the_card_table () {
 	var fieldNode = document.getElementById ("field");
@@ -879,6 +882,8 @@ function size_the_card_table () {
 	var cardWidthBesideButtons;
 	var fieldLeft = fieldLeftFullWidth;
 	var cardWidth;
+	var spillsBesideButtons;
+	var clearsCornerInFullWidth;
 
 	place_field_below_header ();
 	fieldHeight = steady_window_height () - fieldNode.offsetTop;
@@ -887,7 +892,10 @@ function size_the_card_table () {
 	cardWidthBesideButtons = cardWidthForFieldSize (pageWidth - fieldLeftBesideButtons, fieldHeight, layoutHeightInCards);
 	cardWidth = cardWidthFullWidth;
 
-	if (cardWidthBesideButtons >= cardWidthFullWidth) {
+	spillsBesideButtons = (layoutWidthInCards * cardWidthBesideButtons > pageWidth - fieldLeftBesideButtons);
+	clearsCornerInFullWidth = (gridHeightInCards * cardWidthFullWidth * 3.5 / 2.5 <= fieldHeight - leftSidebarHeight);
+
+	if ((cardWidthBesideButtons >= cardWidthFullWidth) && (!((spillsBesideButtons) && (clearsCornerInFullWidth)))) {
 		fieldLeft = fieldLeftBesideButtons;
 		cardWidth = cardWidthBesideButtons;
 	}
