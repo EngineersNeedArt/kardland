@@ -210,6 +210,9 @@ instead and passes no placeholder images:
   height="100%"` (just a `viewBox`), and such a file used as a CSS background or mask with no size
   set fills its whole element: the first Canfield label drew across the entire field. Set the
   element's `width`/`height` and the `mask-size` (or an `<img>`'s `width`), as `canfield.css` does.
+- **Export with "Flatten transforms" on.** Without it, Affinity Designer may export several
+  rounded rectangles as one shape stretched by an uneven `matrix (…)`, which stretches the outline
+  too: thick on two sides, thin on the other two (seen in `montana_regions.svg`).
 
 ## Adding a new game: checklist
 
