@@ -593,15 +593,14 @@ function start_new_game () {
 	begin_game ();
 }
 
-// ---------------------------------------------------------------------------------- isGameStuck ()
-// Whether nothing the player could do would change the game: no card can be dealt (the stock is
-// empty, and no redeal is left or the waste is empty too), no two free cards add up to 13, and Undo
-// can't take a move back to try another way. Every card in play is face up and only the free ones
-// can move, so this is the whole story. (Free Kings are discarded at once, but are counted as a
-// move here in case one is caught mid-flight.) Never stuck while cards may still be moving, since
-// Undo is off then only until they land.
+// ---------------------------------------------------------------------------------- noMovesLeft ()
+// Whether the player has nothing left to do from here: no card can be dealt (the stock is empty,
+// and no redeal is left or the waste is empty too) and no two free cards add up to 13. Every card
+// in play is face up and only the free ones can move, so this is the whole story. (Free Kings are
+// discarded at once, but are counted as a move here in case one is caught mid-flight.) Undo may
+// still take moves back to try another way: see isGameStuck ().
 
-function isGameStuck () {
+function noMovesLeft () {
 	"use strict";
 	var stockStack = table.stackWithIdentifier ('STOCK');
 	var wasteStack = table.stackWithIdentifier ('WASTE');
@@ -610,10 +609,6 @@ function isGameStuck () {
 	var topCard;
 	var i;
 	var j;
-
-	if ((cardsMayBeMoving) || (table.canUndo ())) {
-		return false;
-	}
 
 	if ((stockStack.numberOfCards > 0) || ((redealsLeft > 0) && (wasteStack.numberOfCards > 0))) {
 		return false;
@@ -640,15 +635,46 @@ function isGameStuck () {
 	return true;
 }
 
+// ---------------------------------------------------------------------------------- isGameStuck ()
+// Whether nothing the player could do would change the game: no moves left (see noMovesLeft ()),
+// and Undo can't take a move back to try another way. Never stuck while cards may still be moving,
+// since Undo is off then only until they land.
+
+function isGameStuck () {
+	"use strict";
+
+	if ((cardsMayBeMoving) || (table.canUndo ())) {
+		return false;
+	}
+
+	return noMovesLeft ();
+}
+
 // ----------------------------------------------------------------------------- new_button_click ()
 // Starting over loses the game in progress, so ask first, unless there's nothing to lose: no move
-// made yet, the game won, or the game stuck (see isGameStuck ()).
+// made yet, the game won, or the game stuck (see isGameStuck ()). At a dead end that Undo could
+// back out of, the question says so, rather than suggesting there is still a move to find.
 
 function new_button_click () {
 	if ((playerHasNotYetMoved) || (gameWon) || (isGameStuck ())) {
 		start_new_game ();
 	} else {
+		word_newgame_question ((!cardsMayBeMoving) && (noMovesLeft ()));
 		newgame_modal.open ();
+	}
+}
+
+// ------------------------------------------------------------------------ word_newgame_question ()
+// The New Game question's wording: the usual warning, or, with no moves left, a note that Undo is
+// the only way on.
+
+function word_newgame_question (atDeadEnd) {
+	if (atDeadEnd) {
+		document.getElementById ('newgame_header').innerHTML = 'No moves left';
+		document.getElementById ('newgame_text').innerHTML = 'Undo can take back your moves so you can try another way. Or start a new game.';
+	} else {
+		document.getElementById ('newgame_header').innerHTML = 'Start a new game?';
+		document.getElementById ('newgame_text').innerHTML = 'The game in progress will be lost.';
 	}
 }
 

@@ -143,7 +143,7 @@ function gridPositionOfStack (stack) {
 	return {row: +parts[0], column: +parts[1]};
 }
 
-// ---------------------------------------------------------------------------- canGapTakeCard ()
+// ------------------------------------------------------------------------------- canGapTakeCard ()
 // Whether the empty grid position may take this card: a 2 in the first column, otherwise the card
 // one rank higher, of the same suit, than the card to the gap's left. 'emptiedStack', if given, is
 // the stack the card is being dragged from, empty just now: it doesn't count as the card to the
@@ -172,7 +172,7 @@ function canGapTakeCard (gapStack, card, emptiedStack) {
 	return ((leftCard !== null) && (leftCard !== undefined) && (leftCard.suit === card.suit) && (leftCard.rank + 1 === card.rank));
 }
 
-// ------------------------------------------------------------------------------ stackHoldingCard ()
+// ----------------------------------------------------------------------------- stackHoldingCard ()
 // The grid stack holding the card, or null.
 
 function stackHoldingCard (card) {
@@ -191,7 +191,7 @@ function stackHoldingCard (card) {
 	return null;
 }
 
-// ------------------------------------------------------------------------------ gapForCard ()
+// ----------------------------------------------------------------------------------- gapForCard ()
 // The gap a click on the card sends it to, or null. A card other than a 2 fits only the gap just
 // right of the card one rank below it in its suit. A 2 fits any gap in the first column: it goes
 // to the topmost (the rows are alike, so which one doesn't matter), unless it is in the first
@@ -232,7 +232,7 @@ function gapForCard (card, stack) {
 	return null;
 }
 
-// ------------------------------------------------------------------------------ cardsForGap ()
+// ---------------------------------------------------------------------------------- cardsForGap ()
 // The grid stacks whose cards the gap could take (see canGapTakeCard ()), leaving out a 2 already
 // in the first column, which would gain nothing by moving to another row's first column.
 
@@ -255,7 +255,7 @@ function cardsForGap (gapStack) {
 	return stacks;
 }
 
-// ----------------------------------------------------------------------------- lengthOfRowInOrder ()
+// --------------------------------------------------------------------------- lengthOfRowInOrder ()
 // How many cards of the row are in order from its left edge: a 2 in the first column, then the 3 of
 // its suit, and so on. These are the cards a redeal leaves where they are, and a row is finished
 // at twelve.
@@ -376,7 +376,7 @@ function cardClicked (card, stackContaining) {
 	}
 }
 
-// ---------------------------------------------------------------------------------------- redeal ()
+// --------------------------------------------------------------------------------------- redeal ()
 // Gathers up every card not in order from the left edge of its row (see lengthOfRowInOrder ()),
 // shuffles them and deals them back into the places they left, but for the one just right of each
 // row's run, which is left as the row's gap: so after a redeal every row can go on (unless its run
@@ -556,7 +556,7 @@ function start_new_game () {
 	begin_game ();
 }
 
-// ------------------------------------------------------------------------------ canAnyGapBeFilled ()
+// ---------------------------------------------------------------------------- canAnyGapBeFilled ()
 // Whether some gap can take some card (a 2 already in the first column not counting: see
 // cardsForGap ()).
 
@@ -576,30 +576,56 @@ function canAnyGapBeFilled () {
 	return false;
 }
 
+// ---------------------------------------------------------------------------------- noMovesLeft ()
+// Whether the player has nothing left to do from here: the Aces are out, no redeal is left and no
+// gap can be filled. Undo may still take moves back to try another way: see isGameStuck ().
+
+function noMovesLeft () {
+	"use strict";
+	return ((acesRemoved) && (redealsLeft === 0) && (!canAnyGapBeFilled ()));
+}
+
 // ---------------------------------------------------------------------------------- isGameStuck ()
-// Whether nothing the player could do would change the game: no gap can be filled, no redeal is
-// left, and Undo can't take a move back to try another way. Never stuck while cards may still be
-// moving, since Undo is off then only until they land.
+// Whether nothing the player could do would change the game: no moves left (see noMovesLeft ()),
+// and Undo can't take a move back to try another way. Never stuck while cards may still be moving,
+// since Undo is off then only until they land.
 
 function isGameStuck () {
 	"use strict";
 
-	if ((cardsMayBeMoving) || (table.canUndo ()) || (!acesRemoved)) {
+	if ((cardsMayBeMoving) || (table.canUndo ())) {
 		return false;
 	}
 
-	return ((redealsLeft === 0) && (!canAnyGapBeFilled ()));
+	return noMovesLeft ();
 }
 
 // ----------------------------------------------------------------------------- new_button_click ()
 // Starting over loses the game in progress, so ask first, unless there's nothing to lose: no move
-// made yet, the game won, or the game stuck (see isGameStuck ()).
+// made yet, the game won, or the game stuck (see isGameStuck ()). At a dead end that Undo could
+// back out of, the question says so, rather than suggesting there is still a move to find. (With
+// a redeal left it isn't a dead end: the help says to redeal when the moves run out.)
 
 function new_button_click () {
 	if ((playerHasNotYetMoved) || (gameWon) || (isGameStuck ())) {
 		start_new_game ();
 	} else {
+		word_newgame_question ((!cardsMayBeMoving) && (noMovesLeft ()));
 		newgame_modal.open ();
+	}
+}
+
+// ------------------------------------------------------------------------ word_newgame_question ()
+// The New Game question's wording: the usual warning, or, with no moves left, a note that Undo is
+// the only way on.
+
+function word_newgame_question (atDeadEnd) {
+	if (atDeadEnd) {
+		document.getElementById ('newgame_header').innerHTML = 'No moves left';
+		document.getElementById ('newgame_text').innerHTML = 'Undo can take back your moves so you can try another way. Or start a new game.';
+	} else {
+		document.getElementById ('newgame_header').innerHTML = 'Start a new game?';
+		document.getElementById ('newgame_text').innerHTML = 'The game in progress will be lost.';
 	}
 }
 
