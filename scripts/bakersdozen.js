@@ -12,14 +12,15 @@
 // ------------------------------------------------ bakersdozen_card_image_path_for_rank_and_suit ()
 // The engine has no card art: it asks the game for the path of every card image (see "Card art" in
 // the Table header of fiftytwo.js). The faces are the shared ones in cards/, named rank + suit
-// letter (1d.svg ... 13s.svg). The back is asked for as rank 0 of no suit (cardSuit.UNKNOWN):
-// Baker's Dozen has its own (though every card is dealt face up, so it shows only while loading).
+// letter (1d.svg ... 13s.svg). The back is asked for as rank 0 of no suit (cardSuit.UNKNOWN). Every
+// card is dealt face up and stays so, and the cards go on the table only once the images have
+// loaded, so no back is ever seen: the table still preloads one, the small shared placeholder.
 
 function bakersdozen_card_image_path_for_rank_and_suit (rank, suit) {
 	"use strict";
 
 	if (suit === cardSuit.UNKNOWN) {
-		return 'images/BakersDozenCardBack.svg';
+		return 'cards/placeholderBack.svg';
 	}
 
 	return 'cards/' + rank + 'dchs'.charAt (suit - 1) + '.svg';
