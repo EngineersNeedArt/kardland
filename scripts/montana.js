@@ -66,6 +66,13 @@ var removeDealtAcesTimer = null;
 // engine reports its animations complete (see isGameStuck (), as in Pyramid).
 var cardsMayBeMoving = false;
 
+// Suit glyph artwork indexed by card suit, for the gap markings.
+var suitGlyphForSuit = [null, 'diamondGlyph', 'clubGlyph', 'heartGlyph', 'spadeGlyph'];
+
+// The markings under the grid that show which card each gap takes, one for each grid position:
+// {stack, element, rankElement, suitElement, shown}. See add_gap_markings ().
+var gapMarkings = [];
+
 // The smallest and largest card widths the table may use (see size_the_card_table ()), and the room
 // kept clear right of the layout, matching the field's margin on the left.
 var smallestCardWidth = 48;
@@ -336,6 +343,9 @@ function cardDragCompleted (table, dragged) {
 	if (dragged) {
 		playerMadeAMove ();
 		evaluate_table ();
+
+		// A dropped card is in place already: nothing flies, so the engine reports no animation.
+		cards_have_landed ();
 	}
 }
 
@@ -430,7 +440,7 @@ function redeal () {
 	evaluate_table ();
 
 	// Nothing flew, so the engine won't report animations complete.
-	cardsMayBeMoving = false;
+	cards_have_landed ();
 }
 
 // -------------------------------------------------------------------- update_redeal_placeholder ()
@@ -440,6 +450,145 @@ function redeal () {
 function update_redeal_placeholder () {
 	"use strict";
 	table.stackWithIdentifier ('REDEAL').setPlaceholderImage (redealPlaceholderForRedealsLeft[redealsLeft]);
+}
+
+// -------------------------------------------------------------------------- rankAndSuitGapTakes ()
+// The card the grid position is waiting for, as {rank, suit}, or null: it holds a card, or it is a
+// gap nothing can fill (after a King or another gap). A gap in the first column takes any 2, so its
+// suit is cardSuit.UNKNOWN.
+
+function rankAndSuitGapTakes (stack) {
+	"use strict";
+	var position = gridPositionOfStack (stack);
+	var leftCard;
+
+	if (stack.numberOfCards > 0) {
+		return null;
+	}
+
+	if (position.column === 0) {
+		return {rank: 2, suit: cardSuit.UNKNOWN};
+	}
+
+	leftCard = gridStacks[position.row][position.column - 1].topCard ();
+	if ((!leftCard) || (leftCard.rank === 13)) {
+		return null;
+	}
+
+	return {rank: leftCard.rank + 1, suit: leftCard.suit};
+}
+
+// ----------------------------------------------------------------------------- add_gap_markings ()
+// Each gap shows the card it takes, drawn on the field beneath the cards as Canfield draws its base
+// rank (the engine's placeholder is a single image, here the gap's outline). A gap nothing can fill
+// shows its outline alone. The glyphs are CSS masks, so their colors come from montana.css. Called
+// for each new game (the field is emptied).
+
+function add_gap_markings () {
+	"use strict";
+	var fieldNode = document.getElementById ('field');
+
+	gapMarkings = table.stacksWithRole ('GRID').map (function (stack) {
+		var element = document.createElement ('div');
+		var rankElement = document.createElement ('div');
+		var suitElement = document.createElement ('div');
+
+		element.className = 'gap_marking';
+		rankElement.className = 'marking_rank';
+		suitElement.className = 'marking_suit';
+		element.appendChild (rankElement);
+		element.appendChild (suitElement);
+
+		// First in the field, so the cards (later siblings) draw over it.
+		fieldNode.insertBefore (element, fieldNode.firstChild);
+
+		return {stack: stack, element: element, rankElement: rankElement, suitElement: suitElement, shown: null};
+	});
+
+	place_gap_markings ();
+	update_gap_markings ();
+}
+
+// --------------------------------------------------------------------------- place_gap_markings ()
+// Places each marking at its stack at the current card size.
+
+function place_gap_markings () {
+	"use strict";
+
+	gapMarkings.forEach (function (marking) {
+		var style = marking.element.style;
+
+		style.left = Math.round (marking.stack.hPosition * table.cardWidth) + 'px';
+		style.top = Math.round (marking.stack.vPosition * table.cardHeight) + 'px';
+		style.width = table.cardWidth + 'px';
+		style.height = table.cardHeight + 'px';
+	});
+}
+
+// ----------------------------------------------------------------------------- show_gap_marking ()
+// Shows the rank and suit (see rankAndSuitGapTakes ()) in the marking, or with null hides it.
+
+function show_gap_marking (marking, rankAndSuit) {
+	"use strict";
+	var suit;
+
+	marking.shown = rankAndSuit;
+	marking.element.style.display = rankAndSuit ? '' : 'none';
+	if (!rankAndSuit) {
+		return;
+	}
+
+	suit = rankAndSuit.suit;
+	set_mask_image (marking.rankElement, 'images/rankGlyph' + rankAndSuit.rank + '.svg');
+	if (suit === cardSuit.UNKNOWN) {
+		marking.suitElement.style.display = 'none';
+	} else {
+		marking.suitElement.style.display = '';
+		set_mask_image (marking.suitElement, 'images/' + suitGlyphForSuit[suit] + '.svg');
+	}
+
+	if ((suit === cardSuit.DIAMONDS) || (suit === cardSuit.HEARTS)) {
+		marking.element.className = 'gap_marking red_suit';
+	} else {
+		marking.element.className = 'gap_marking black_suit';
+	}
+}
+
+// ------------------------------------------------------------------------------- set_mask_image ()
+
+function set_mask_image (element, src) {
+	"use strict";
+	element.style.webkitMaskImage = 'url(' + src + ')';
+	element.style.maskImage = 'url(' + src + ')';
+}
+
+// -------------------------------------------------------------------------- update_gap_markings ()
+// Marks every gap with the card it takes now. Only once the cards have landed: a marking appearing
+// while its card is still on its way to its new place would draw the eye from the move.
+
+function update_gap_markings () {
+	"use strict";
+
+	gapMarkings.forEach (function (marking) {
+		show_gap_marking (marking, rankAndSuitGapTakes (marking.stack));
+	});
+}
+
+// ------------------------------------------------------------------ clear_outdated_gap_markings ()
+// As a move starts, hides the marking of any gap that no longer takes the card shown (the card to
+// its left is leaving). The gap being filled keeps its marking until its card covers it.
+
+function clear_outdated_gap_markings () {
+	"use strict";
+
+	gapMarkings.forEach (function (marking) {
+		var takes = rankAndSuitGapTakes (marking.stack);
+
+		if ((marking.shown) && (marking.stack.numberOfCards === 0) &&
+				((!takes) || (takes.rank !== marking.shown.rank) || (takes.suit !== marking.shown.suit))) {
+			show_gap_marking (marking, null);
+		}
+	});
 }
 
 // ------------------------------------------------------------------------------ removeDealtAces ()
@@ -515,7 +664,16 @@ function displayGameOver () {
 // ---------------------------------------------------------------------------- animationComplete ()
 
 function animationComplete (table) {
+	cards_have_landed ();
+}
+
+// ---------------------------------------------------------------------------- cards_have_landed ()
+// Whatever waits for the cards to be in place: called when the engine's animations are complete,
+// and directly after a drop or a redeal, which animate nothing.
+
+function cards_have_landed () {
 	cardsMayBeMoving = false;
+	update_gap_markings ();
 
 	// Undo is not available while cards are moving; now that they've stopped, it may be.
 	evaulateUndoState ();
@@ -530,10 +688,11 @@ function animationComplete (table) {
 // ------------------------------------------------------------------------------- evaluate_table ()
 // After each of the player's moves: the game is won when every row runs 2 to King. (Only a card
 // moved into place can finish a row, never a redeal, which leaves a gap after each row's run; so
-// the win always waits for a card to land, in animationComplete ().)
+// the win always waits for a card to land, in cards_have_landed ().)
 
 function evaluate_table () {
 	cardsMayBeMoving = true;
+	clear_outdated_gap_markings ();
 	evaulateUndoState ();
 	if ((!gameWon) && (isGridFinished ())) {
 		gameWon = true;
@@ -644,6 +803,7 @@ function undo_button_click () {
 	if (table.canUndo ()) {
 		cardsMayBeMoving = true;
 		table.undo ();
+		clear_outdated_gap_markings ();
 	}
 	evaulateUndoState ();
 }
@@ -736,6 +896,7 @@ function size_the_card_table () {
 	fieldWidth = fieldNode.offsetWidth;
 
 	table.setCardWidth (cardWidth);
+	place_gap_markings ();
 }
 
 // ---------------------------------------------------------------------------- size_the_basement ()
@@ -771,6 +932,7 @@ function begin_game () {
 	table.performFunctionWhenLoadingComplete (function () {
 		// Load up div elements in html (display the card table).
 		table.appendCardElementsToElement (document.getElementById ('field'));
+		add_gap_markings ();
 		evaulateUndoState ();
 
 		// Take out the Aces, after a moment to see where they were.

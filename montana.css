@@ -158,3 +158,50 @@ a:visited
 {
 	opacity: 0.3;
 }
+
+/* The card each gap takes, drawn beneath the cards (see add_gap_markings () in montana.js): the rank
+   and suit, centered. The glyphs are used as masks, so their colors and strength come from here. */
+.gap_marking
+{
+	position: absolute;
+	z-index: 0;
+	pointer-events: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4%;
+}
+
+.marking_rank,
+.marking_suit
+{
+	height: 26%;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-size: contain;
+	mask-size: contain;
+}
+
+.marking_rank
+{
+	aspect-ratio: 17 / 27;
+}
+
+.marking_suit
+{
+	aspect-ratio: 1;
+}
+
+.black_suit .marking_rank,
+.black_suit .marking_suit
+{
+	background-color: rgba(0, 0, 0, 0.35);
+}
+
+.red_suit .marking_rank,
+.red_suit .marking_suit
+{
+	background-color: rgba(190, 0, 0, 0.45);
+}
