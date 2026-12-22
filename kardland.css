@@ -41,12 +41,13 @@ html, body
 /*	border: 1px solid black;*/
 }
 
-/* Region in the center where card game is played */
+/* Region in the center where card game is played. On the home page, the thumbnails: the top matches
+   their 16px left padding (every game's own style sheet sets its own top). */
 #field
 {
 	position: absolute;
 	left: 240px;
-	top: 48px;
+	top: 16px;
 	right: 0;
 	bottom: 0;
 /*	border: 1px solid rgba(0, 255, 0, 1);*/
@@ -156,7 +157,7 @@ input[type="text"], input[type="password"]
 .thumbnail_block
 {
 	padding-left: 16px;
-	margin-bottom: 4px;	/* a little more room between the rows of games */
+	margin-bottom: 12px;	/* a little more room between the rows of games */
 	display: inline-block;
 	text-align: center;
 	font-family: arial;
