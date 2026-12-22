@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 179 250" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g id="King">
+        <path d="M166.138,0C173.241,0 179,5.643 179,12.605L179,237.395C179,244.357 173.241,250 166.138,250L12.862,250C5.759,250 0,244.357 0,237.395L0,12.605C0,5.643 5.759,0 12.862,0L166.138,0ZM166.138,6L12.862,6C9.046,6 6,8.985 6,12.605L6,237.395C6,241.015 9.046,244 12.862,244L166.138,244C169.954,244 173,241.015 173,237.395L173,12.605C173,8.985 169.954,6 166.138,6Z" style="fill-rule:nonzero;"/>
+        <path d="M120.994,77.568L106.873,120.4L122.342,172.432L96.854,172.432L86.893,131.768L86.893,172.432L62.225,172.432L62.225,77.568L86.893,77.568L86.893,114.424L97.85,77.568L120.994,77.568Z" style="fill-rule:nonzero;"/>
+    </g>
+</svg>
