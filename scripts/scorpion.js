@@ -425,19 +425,13 @@ function evaulateUndoState () {
 // --------------------------------------------------------------------- indicate_played_scorpion ()
 
 function indicate_played_scorpion () {
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_SCORPION_PLAYED"));
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_SCORPION_PLAYED", gamesPlayed);
+	count_game_begun ('SCORPION');
 }
 
 // ------------------------------------------------------------------------ indicate_won_scorpion ()
 
 function indicate_won_scorpion () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_SCORPION_WON"));
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_SCORPION_WON", gamesWon);
-
-	return gamesWon;
+	return count_game_won ('SCORPION');
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()

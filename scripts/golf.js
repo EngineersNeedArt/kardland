@@ -284,18 +284,14 @@ function evaulateUndoState () {
 // Each hole is a game played (counted on the player's first move of the hole).
 
 function indicate_played_golf () {
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_GOLF_PLAYED"));
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_GOLF_PLAYED", gamesPlayed);
+	count_game_begun ('GOLF');
 }
 
 // ---------------------------------------------------------------------------- indicate_won_golf ()
 // A hole whose tableau was cleared is a game won.
 
 function indicate_won_golf () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_GOLF_WON"));
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_GOLF_WON", gamesWon);
+	return count_game_won ('GOLF');
 }
 
 // ---------------------------------------------------------------- saved_scores_for_holes_played ()

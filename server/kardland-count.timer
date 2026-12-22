@@ -1,0 +1,8 @@
+[Unit]
+Description=Add up the games played on Kardland every five minutes
+
+[Timer]
+OnCalendar=*:0/5
+
+[Install]
+WantedBy=timers.target

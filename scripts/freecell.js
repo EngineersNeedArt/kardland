@@ -669,26 +669,13 @@ function cardDoubleClicked (card, stackContaining) {
 // --------------------------------------------------------------------- indicate_played_freecell ()
 
 function indicate_played_freecell () {
-	// Load and store games played and won from local storage.
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_FREECELL_PLAYED"));
-	if (gamesPlayed === null) {
-		gamesPlayed = 0;
-	}
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_FREECELL_PLAYED", gamesPlayed);
+	count_game_begun ('FREECELL');
 }
 
 // ------------------------------------------------------------------------ indicate_won_freecell ()
 
 function indicate_won_freecell () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_FREECELL_WON"));
-	if (gamesWon === null) {
-		gamesWon = 0;
-	}
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_FREECELL_WON", gamesWon);
-	
-	return gamesWon;
+	return count_game_won ('FREECELL');
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()

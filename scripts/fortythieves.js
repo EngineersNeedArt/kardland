@@ -469,19 +469,13 @@ function evaulateUndoState () {
 // ----------------------------------------------------------------- indicate_played_fortythieves ()
 
 function indicate_played_fortythieves () {
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_FORTYTHIEVES_PLAYED"));
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_FORTYTHIEVES_PLAYED", gamesPlayed);
+	count_game_begun ('FORTYTHIEVES');
 }
 
 // -------------------------------------------------------------------- indicate_won_fortythieves ()
 
 function indicate_won_fortythieves () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_FORTYTHIEVES_WON"));
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_FORTYTHIEVES_WON", gamesWon);
-
-	return gamesWon;
+	return count_game_won ('FORTYTHIEVES');
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()

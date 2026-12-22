@@ -1,0 +1,18 @@
+[Unit]
+Description=Add up the games played on Kardland
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/kardland_count.py
+StateDirectory=kardland-stats
+UMask=0022
+
+# It runs as root to read Apache's logs, so it's allowed to do nothing else: no network, and no
+# writing outside its database's folder and the site's.
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/www/html/kardland

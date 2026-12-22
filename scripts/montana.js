@@ -635,19 +635,13 @@ function evaulateUndoState () {
 // ---------------------------------------------------------------------- indicate_played_montana ()
 
 function indicate_played_montana () {
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_MONTANA_PLAYED"));
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_MONTANA_PLAYED", gamesPlayed);
+	count_game_begun ('MONTANA');
 }
 
 // ------------------------------------------------------------------------- indicate_won_montana ()
 
 function indicate_won_montana () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_MONTANA_WON"));
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_MONTANA_WON", gamesWon);
-
-	return gamesWon;
+	return count_game_won ('MONTANA');
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()

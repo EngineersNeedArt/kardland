@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Kardland - Stats</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" type="text/css" href="kardland.css">
+<link rel="stylesheet" type="text/css" href="stats.css">
+</head>
+
+<body>
+	<div id="stats_page">
+		<div id="stats_header">
+			<a href="index.html"><img src="images/KardLandLogo.svg" width="96" height="96" alt="Kardland" draggable="false"></a>
+			<h1>Stats</h1>
+			<div id="stats_buttons" class="unselectable">
+				<button type="button" id="everyone_button" class="pillbutton" onclick="show_totals_for ('everyone')">Everyone</button>
+				<button type="button" id="others_button" class="pillbutton" onclick="show_totals_for ('others')">Everyone but me</button>
+			</div>
+		</div>
+
+		<p id="stats_message" class="text_descriptive" role="status">Reading the stats&hellip;</p>
+
+		<div id="stats_body" style="display:none">
+			<div id="stats_tiles">
+				<div class="stats_tile"><span class="stats_label">Games played</span><span id="total_begun" class="stats_value"></span></div>
+				<div class="stats_tile"><span class="stats_label">Games won</span><span id="total_won" class="stats_value"></span></div>
+				<div class="stats_tile"><span class="stats_label">Players</span><span id="total_players" class="stats_value"></span></div>
+				<div class="stats_tile"><span class="stats_label">Players, last 30 days</span><span id="recent_players" class="stats_value"></span></div>
+			</div>
+
+			<h2>Games played each day, last 30 days</h2>
+			<div id="day_chart"></div>
+			<div id="day_tooltip" style="display:none"></div>
+
+			<h2>Game by game</h2>
+			<div id="game_table_scroller">
+				<table id="game_table">
+					<thead>
+						<tr><th>Game</th><th class="number">Players</th><th class="number">Played</th><th class="number">Won</th><th class="number">Win rate</th><th></th></tr>
+					</thead>
+					<tbody id="game_rows"></tbody>
+				</table>
+			</div>
+			<p class="text_descriptive">
+				A gray win rate comes from fewer than 20 games: too few to go by. One keen player can also
+				sway a game&rsquo;s rate, so look at its number of players too. Each hole of Golf is a game
+				played, and one is won when its cards are cleared.
+			</p>
+
+			<h2>What is counted</h2>
+			<p class="text_descriptive">
+				A game counts as played when the player makes their first move, so games never finished
+				count too. A &ldquo;player&rdquo; is really a browser: someone who plays on a phone and a
+				computer is two, and so is someone whose browser has forgotten them. Counting began <span id="counting_since"></span>. The counts are added up every five minutes, last on
+				<span id="stats_updated"></span>.
+			</p>
+		</div>
+
+		<div id="mine_section">
+			<h2>This browser</h2>
+			<p id="mine_text" class="text_descriptive"></p>
+			<button type="button" id="mine_button" class="pillbutton unselectable" onclick="mine_button_click ()"></button>
+		</div>
+	</div>
+
+<script type="text/javascript" src="scripts/stats.js"></script>
+<script type="text/javascript" src="scripts/statspage.js"></script>
+</body>
+</html>

@@ -386,19 +386,13 @@ function evaulateUndoState () {
 // ------------------------------------------------------------------------ indicate_played_yukon ()
 
 function indicate_played_yukon () {
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_YUKON_PLAYED"));
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_YUKON_PLAYED", gamesPlayed);
+	count_game_begun ('YUKON');
 }
 
 // --------------------------------------------------------------------------- indicate_won_yukon ()
 
 function indicate_won_yukon () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_YUKON_WON"));
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_YUKON_WON", gamesWon);
-
-	return gamesWon;
+	return count_game_won ('YUKON');
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()

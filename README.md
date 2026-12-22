@@ -7,7 +7,7 @@ A couple of solitaire games written for the web in Javascript: FreeCell and Klon
 
 ### History
 
-I wrote this as an exercise to learn Javascript. The original version also had a bit of PHP (that I had to learn as well) to talk to a back-end server running PostgreSQL for player accounts and stats. That backend has since been removed: the site is now entirely static, and games played/won are kept in the browser's `localStorage`.
+I wrote this as an exercise to learn Javascript. The original version also had a bit of PHP (that I had to learn as well) to talk to a back-end server running PostgreSQL for player accounts and stats. That backend has since been removed: a player's games played/won are kept in the browser's `localStorage`. Games played and won across the whole site are counted too, anonymously, from the web server's log (see `server`).
 
 ### CardEngine
 

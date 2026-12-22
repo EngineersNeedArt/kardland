@@ -363,19 +363,13 @@ function evaulateUndoState () {
 // --------------------------------------------------------------------- indicate_played_eightoff ()
 
 function indicate_played_eightoff () {
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_EIGHTOFF_PLAYED"));
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_EIGHTOFF_PLAYED", gamesPlayed);
+	count_game_begun ('EIGHTOFF');
 }
 
 // ------------------------------------------------------------------------ indicate_won_eightoff ()
 
 function indicate_won_eightoff () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_EIGHTOFF_WON"));
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_EIGHTOFF_WON", gamesWon);
-
-	return gamesWon;
+	return count_game_won ('EIGHTOFF');
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()

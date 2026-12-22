@@ -377,19 +377,13 @@ function evaulateUndoState () {
 // ------------------------------------------------------------------ indicate_played_bakersdozen ()
 
 function indicate_played_bakersdozen () {
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_BAKERSDOZEN_PLAYED"));
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_BAKERSDOZEN_PLAYED", gamesPlayed);
+	count_game_begun ('BAKERSDOZEN');
 }
 
 // --------------------------------------------------------------------- indicate_won_bakersdozen ()
 
 function indicate_won_bakersdozen () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_BAKERSDOZEN_WON"));
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_BAKERSDOZEN_WON", gamesWon);
-
-	return gamesWon;
+	return count_game_won ('BAKERSDOZEN');
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()

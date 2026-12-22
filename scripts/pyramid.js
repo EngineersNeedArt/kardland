@@ -519,19 +519,13 @@ function evaulateUndoState () {
 // ---------------------------------------------------------------------- indicate_played_pyramid ()
 
 function indicate_played_pyramid () {
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_PYRAMID_PLAYED"));
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_PYRAMID_PLAYED", gamesPlayed);
+	count_game_begun ('PYRAMID');
 }
 
 // ------------------------------------------------------------------------- indicate_won_pyramid ()
 
 function indicate_won_pyramid () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_PYRAMID_WON"));
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_PYRAMID_WON", gamesWon);
-
-	return gamesWon;
+	return count_game_won ('PYRAMID');
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()

@@ -1,0 +1,266 @@
+/* The stats page (stats.html). Its look is the home page's: white, bold Arial, Kardland red. */
+
+#stats_page
+{
+	max-width: 860px;
+	margin: 0 auto;
+	padding: 16px;
+	font-family: "Arial", Helvetica, sans-serif;
+	color: #333;
+}
+
+#stats_page p
+{
+	margin: 8px 0;
+	max-width: 640px;
+	line-height: 1.4;
+}
+
+#stats_page h1
+{
+	margin: 0;
+	font-size: 28px;
+	color: black;
+}
+
+#stats_page h2
+{
+	margin: 32px 0 8px 0;
+	font-size: 17px;
+	color: black;
+}
+
+#stats_header
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+}
+
+#stats_buttons
+{
+	display: flex;
+	gap: 8px;
+	margin-left: auto;
+}
+
+#stats_page .pillbutton
+{
+	margin: 0;
+	padding: 6px 12px;
+}
+
+#stats_page .pillbutton:hover
+{
+	color: white;
+}
+
+/* The one of the two buttons whose totals are showing. */
+#stats_page .pillbutton[aria-pressed="true"]
+{
+	background: black;
+	color: white;
+}
+
+#stats_tiles
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: 16px;
+	margin-top: 16px;
+}
+
+.stats_tile
+{
+	padding: 12px 16px;
+	border: solid black 3px;
+	border-radius: 6px;
+}
+
+.stats_label
+{
+	display: block;
+	font-size: 14px;
+	color: #555;
+}
+
+.stats_value
+{
+	display: block;
+	margin-top: 4px;
+	font-size: 32px;
+	font-weight: bold;
+	color: black;
+}
+
+/* Games played each day: a column for each, over a baseline. */
+
+#day_chart
+{
+	position: relative;
+	height: 160px;
+	margin: 16px 0 56px 40px;	/* the dates hang below */
+}
+
+.day_gridline
+{
+	position: absolute;
+	left: 0;
+	right: 0;
+	border-top: 1px solid #E4E4E4;
+}
+
+.day_gridline.baseline
+{
+	border-top-color: #999;
+}
+
+.day_gridline span
+{
+	position: absolute;
+	right: 100%;
+	top: -8px;
+	margin-right: 8px;
+	font-size: 12px;
+	color: #555;
+	font-variant-numeric: tabular-nums;
+}
+
+#day_columns
+{
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	display: flex;
+}
+
+/* The whole height takes the pointer, so a short column is as easy to point at as a tall one. */
+.day_slot
+{
+	position: relative;
+	flex: 1;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+}
+
+.day_slot:hover, .day_slot:focus
+{
+	background: rgba(0, 0, 0, 0.05);
+	outline: none;
+}
+
+.day_column
+{
+	width: calc(100% - 2px);
+	max-width: 24px;
+	border-radius: 4px 4px 0 0;
+	background: #C00;
+}
+
+.day_date
+{
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	margin-top: 6px;
+	transform: translateX(-50%);
+	font-size: 12px;
+	color: #555;
+	white-space: nowrap;
+}
+
+#day_tooltip
+{
+	position: absolute;
+	padding: 6px 10px;
+	border-radius: 6px;
+	background: black;
+	color: white;
+	font-size: 13px;
+	line-height: 1.4;
+	pointer-events: none;
+	white-space: pre;
+}
+
+/* Game by game. */
+
+#game_table_scroller
+{
+	overflow-x: auto;
+}
+
+#game_table
+{
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 15px;
+}
+
+#game_table th, #game_table td
+{
+	padding: 7px 12px 7px 0;
+	border-bottom: 1px solid #E4E4E4;
+	text-align: left;
+	white-space: nowrap;
+}
+
+#game_table th
+{
+	font-size: 13px;
+	color: #555;
+}
+
+#game_table .number
+{
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+#game_table tr.too_few .win_rate
+{
+	color: #767676;
+}
+
+#game_table .win_bar_cell
+{
+	width: 35%;
+	min-width: 100px;
+	padding-right: 0;
+}
+
+.win_bar_track
+{
+	height: 12px;
+	border-radius: 0 4px 4px 0;
+	background: #F6E3E3;
+}
+
+.win_bar
+{
+	height: 12px;
+	border-radius: 0 4px 4px 0;
+	background: #C00;
+}
+
+tr.too_few .win_bar_track
+{
+	background: #EEE;
+}
+
+tr.too_few .win_bar
+{
+	background: #AAA;
+}
+
+/* No room for the win rate bars on a phone: the percentages say it all. */
+@media (max-width: 600px)
+{
+	#game_table .win_bar_cell
+	{
+		display: none;
+	}
+}

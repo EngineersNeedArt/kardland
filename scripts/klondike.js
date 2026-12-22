@@ -433,6 +433,17 @@ function evaulateUndoState () {
 	}
 }
 
+// ------------------------------------------------------------------------------ playerMadeAMove ()
+// Counts the game as played on the player's first move (not on the deal).
+
+function playerMadeAMove () {
+	"use strict";
+	if (playerHasNotYetMoved) {
+		playerHasNotYetMoved = false;
+		indicate_played_klondike ();
+	}
+}
+
 // ---------------------------------------------------------------------------- cardDragCompleted ()
 
 function cardDragCompleted (table, dragged) {
@@ -440,10 +451,7 @@ function cardDragCompleted (table, dragged) {
 	var dropFinishedGame;
 
 	if (dragged) {
-		if (playerHasNotYetMoved) {
-			playerHasNotYetMoved = false;
-			indicate_played_klondike ();
-		}
+		playerMadeAMove ();
 
 		flipCardsIfPossible (table);
 
@@ -533,10 +541,7 @@ function cardDoubleClicked (card, stackContaining) {
 	}
 
 	if (cardMoved) {
-		if (playerHasNotYetMoved) {
-			playerHasNotYetMoved = false;
-			indicate_played_klondike ();
-		}
+		playerMadeAMove ();
 
 		flipCardsIfPossible (table);
 		evaluate_table ();
@@ -557,23 +562,13 @@ function cardClicked (card, stackContaining) {
 // --------------------------------------------------------------------- indicate_played_klondike ()
 
 function indicate_played_klondike () {
-	// Load and store games played and won from local storage.
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_KLONDIKE_PLAYED"));
-	if (gamesPlayed === null) {
-		gamesPlayed = 0;
-	}
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_KLONDIKE_PLAYED", gamesPlayed);
+	count_game_begun ('KLONDIKE');
 }
 
 // ------------------------------------------------------------------------ indicate_won_klondike ()
 
 function indicate_won_klondike () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_KLONDIKE_WON"));
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_KLONDIKE_WON", gamesWon);
-
-	return gamesWon;
+	return count_game_won ('KLONDIKE');
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()
@@ -686,6 +681,8 @@ function deal_button_click () {
 		} while (count > 0);
 	}
 
+	// Dealing from the stock is a move.
+	playerMadeAMove ();
 	evaluate_table ();
 }
 

@@ -370,19 +370,13 @@ function evaulateUndoState () {
 // ----------------------------------------------------------------------- indicate_played_cobweb ()
 
 function indicate_played_cobweb () {
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_COBWEB_PLAYED"));
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_COBWEB_PLAYED", gamesPlayed);
+	count_game_begun ('COBWEB');
 }
 
 // -------------------------------------------------------------------------- indicate_won_cobweb ()
 
 function indicate_won_cobweb () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_COBWEB_WON"));
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_COBWEB_WON", gamesWon);
-
-	return gamesWon;
+	return count_game_won ('COBWEB');
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()

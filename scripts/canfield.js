@@ -482,19 +482,13 @@ function evaulateUndoState () {
 // --------------------------------------------------------------------- indicate_played_canfield ()
 
 function indicate_played_canfield () {
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_CANFIELD_PLAYED"));
-	gamesPlayed += 1;
-	localStorage.setItem ("KARDLAND0_CANFIELD_PLAYED", gamesPlayed);
+	count_game_begun ('CANFIELD');
 }
 
 // ------------------------------------------------------------------------ indicate_won_canfield ()
 
 function indicate_won_canfield () {
-	var gamesWon = +(localStorage.getItem ("KARDLAND0_CANFIELD_WON"));
-	gamesWon += 1;
-	localStorage.setItem ("KARDLAND0_CANFIELD_WON", gamesWon);
-	
-	return gamesWon;
+	return count_game_won ('CANFIELD');
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()

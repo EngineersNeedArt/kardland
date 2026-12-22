@@ -1,7 +1,7 @@
 # Kardland
 
 Solitaire games for the browser, written in plain JavaScript (ES5, no frameworks, no build step),
-served as static files at kardland.com. Currently: Baker's Dozen, FreeCell, Klondike, Canfield,
+served as static files at kardland.com (the server adds up the games played from its own log: see Stats). Currently: Baker's Dozen, FreeCell, Klondike, Canfield,
 Golf, Forty Thieves, Cobweb (Easy Spider), Yukon, Pyramid, Scorpion, Montana and Eight Off. The ongoing work is **adding new solitaire games** to the lineup.
 
 ## Layout
@@ -10,6 +10,9 @@ Golf, Forty Thieves, Cobweb (Easy Spider), Yukon, Pyramid, Scorpion, Montana and
 |---|---|
 | `scripts/fiftytwo.js` | The card engine. Knows nothing about any game's rules. |
 | `scripts/modal.js` | `prepare_modal_window (modalID, closeID)` → `{open, close}`. Used for win screens and dialogs. |
+| `scripts/stats.js` | Counts games begun and won, for every game: the player's own counts in `localStorage`, Kardland's sent by asking for `count.txt` (see Stats). |
+| `stats.html` + `stats.css` + `scripts/statspage.js` | The unlinked page that shows Kardland's own stats (see Stats). |
+| `server/` | What the server runs to count games, installed by hand, **never uploaded to the site's folder**: `kardland_count.py`, its systemd service and timer, and Apache's settings (see Stats). `count.php` there isn't in use. |
 | `scripts/freecell.js` + `freecell.html` + `freecell.css` | FreeCell: page markup, page CSS, game logic in its own file. **Model new games on this.** |
 | `scripts/klondike.js` + `klondike.html` + `klondike.css` | Klondike: same pattern as FreeCell. |
 | `scripts/canfield.js` + `canfield.html` + `canfield.css` | Canfield: built on FreeCell's pattern. Draws its own markings for empty stacks (see "Placeholders and table markings"). |
@@ -230,15 +233,37 @@ instead and passes no placeholder images:
    `#field` (background: `images/<Game>Label.svg` bottom right), `#basement` (`text_box` help:
    what the game is, how to play, short cuts, esoterica; with an `images/<game>_regions.svg`
    illustration), the win modal. Scripts at the end, in this order: `fiftytwo.js`, `modal.js`,
-   `<game>.js`.
+   `stats.js`, `<game>.js`.
 3. `<game>.css`: copy `freecell.css` (table background, sidebar/header/field/basement geometry).
 4. `scripts/<game>.js`: layout (`layoutTable`), delegates, dealing, auto put-away if the game wants
    it, win detection, undo button state, sizing on resize, `window.onload` wiring.
 5. Stats in `localStorage`: `KARDLAND0_<GAME>_PLAYED` (counted on the player's first move, not on
-   the deal) and `KARDLAND0_<GAME>_WON`, shown on the win modal.
+   the deal) and `KARDLAND0_<GAME>_WON`, shown on the win modal. `count_game_begun ('<GAME>')` and
+   `count_game_won ('<GAME>')` in `stats.js` keep them and tell the server. Add `<GAME>` to `GAMES` in
+   `server/kardland_count.py` (it passes over names it doesn't know; reinstall it on the server) and to `gameTitles` in `scripts/statspage.js`.
 6. Artwork: the author supplies placeholder art to replace later. Reuse existing placeholders
    (`images/*Placeholder.svg`) and table textures where they fit. On a dark table, draw markings
    light (see "Placeholders and table markings").
+
+## Stats
+
+- **What counts:** a game is begun on the player's first move, dealing from the stock included, never
+  on the deal. Played minus won is lost or abandoned. Each hole of Golf is a game.
+- **What is sent** (`stats.js`, by `sendBeacon`, only from kardland.com itself, so testing on
+  localhost never counts): the game, a random ID for the game (ties a win to its beginning; a win
+  can't count twice) and a random ID for the browser (`KARDLAND0_PLAYER_ID`). **No personal
+  information**: no IP address or browser details are kept with it, and the database has only the
+  day of a game. Keep it so. The games never wait for the server or notice its failure.
+- **How it's counted:** no code runs for a visitor. The game asks for the static `count.txt` with the
+  event in its query; Apache notes that in `/var/log/httpd/kardland_count_log`, without the IP
+  address, and leaves it out of the ordinary log, which has them (`server/kardland_count_vhost.conf`,
+  included in Kardland's https `<VirtualHost>`). Every
+  five minutes `kardland-count.timer` runs `kardland_count.py` (Python 3.6 or later, nothing else),
+  which adds the log to `/var/lib/kardland-stats/stats.sqlite` and writes `stats.json` in the site's
+  folder (don't upload or delete one). It rereads the whole log, rotated ones too: seeing a line
+  again changes nothing. To try it here: `python3 server/kardland_count.py <log> <database> <json>`.
+- **`stats.html`** is linked from nowhere and marked `noindex`, but isn't private. "This browser is
+  mine" marks the author's browsers, whose games "Everyone but me" leaves out, past ones too.
 
 ## Style
 
