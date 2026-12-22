@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kardland - Eight Off</title>
+<link rel="icon" type="image/png" href="http://www.kardland.com/favicon.png">
+<link rel="icon" type="image/vnd.microsoft.icon" href="http://www.kardland.com/favicon.ico">
+<link rel="stylesheet" type="text/css" href="kardland.css">
+<link rel="stylesheet" type="text/css" href="eightoff.css">
+</head>
+
+<body>
+	<div id="content">
+
+		<div id="header">
+			<p class="buy_me_a_coffee">
+				Enjoy this ad-free game? <a href="https://ko-fi.com/engineersneedart">Buy me a <s>sake</s> coffee&hellip;</a>
+			</p>
+		</div>
+
+		<div id="field_label"></div>
+
+		<div id="field" class="unselectable">
+		</div>
+
+		<!-- After #field, so the logo draws over the empty field (and takes clicks) but under the
+		     cards, while the buttons draw over the cards (see #leftsidebar in eightoff.css). -->
+		<div id="leftsidebar" class="unselectable">
+			<a href="index.html">
+			<img src="images/KardLandLogo.svg" width="128" height="96" id="logo" draggable="false">
+			</a>
+			<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
+			<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
+			<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+		</div>
+
+		<div id="basement" class="unselectable">
+			<div class="text_box" style="width:416px;">
+				<img src="images/eightoff_regions.svg" width="200" draggable="false" class="illustration">
+				<p class="text_heading">What is Eight Off?</p>
+				<p>Eight Off is an older cousin of FreeCell, and an easier one. All 52 cards are face up from the start, so there is nothing to guess at, and there are eight cells to set cards aside in where FreeCell has four. Nearly every deal can be won.</p>
+				<p class="text_heading">How to play Eight Off:</p>
+				<p>Move all 52 cards to the four foundations (shown in green in the illustration), building each up by suit from Ace to King. In the eight columns of the tableau (shown in blue) build down in rank <span class="red_text">in the same suit</span> (for example, the 9 of hearts on the 10 of hearts). Any card may be set aside in an empty cell (the cells are shown in red), one card to a cell; four of the eight are filled at the deal. <span class="red_text">Only a King may go to an empty column</span>.</p>
+			</div>
+
+			<div class="text_box" style="width:576px;">
+				<p class="text_heading">Short cuts:</p>
+				<p>&bull; The rules move one card at a time, but you may <span class="red_text">drag a run of cards</span> (one suit, in order) when you have the empty cells to move it one card at a time: one card more than the number of empty cells.</p>
+				<p>&bull; Try <span class="red_text">double-clicking</span> on a card in a cell or on top of a column. This implementation of Eight Off will move it onto a column&rsquo;s card that it fits, or (a King) to an empty column, or else from a column to an empty cell.</p>
+				<p>&bull; <span class="red_text">Cards are put up for you</span> as soon as they can go. That is always safe in Eight Off: the only card that could be built on the one put up is the next lower of its suit, and that one is already up.</p>
+			</div>
+
+			<div class="text_box" style="width:416px;">
+				<p class="text_heading">Esoterica:</p>
+				<p>&bull; <span class="red_text">Undo takes back a whole move</span>: the card or cards you moved, along with any that were then put up for you. You can go all the way back to the deal.</p>
+				<p>&bull; Cards on the foundations stay there. Bringing one back down could never help you.</p>
+				<p>&bull; A King at the bottom of a column is a good start, and emptying a column with a King ready to go in it is better still. Try not to fill the last of your cells to do it.</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Game Over Modal Window -->
+	<div id="gameover_modal" class="modal">
+		<div class="modal-content" style="width:560px;">
+			<span class="close_modal" id="gameover_close">&times;</span>
+			<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
+			<p class="modal_header" style="text-align:center;">Congratulations, you completed Eight Off!</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">Eight Off games played: <span class="modal_text" id="gameover_played">0</span></p>
+			<p class="modal_text" style="text-align:center;">Eight Off games won: <span class="modal_text" id="gameover_won">0</span></p>
+			<br>
+			<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
+		</div>
+	</div>
+
+	<!-- New Game Modal Window -->
+	<div id="newgame_modal" class="modal">
+		<div class="modal-content" style="width:420px;">
+			<span class="close_modal" id="newgame_close">&times;</span>
+			<p class="modal_header" id="newgame_header" style="text-align:center;">Start a new game?</p>
+			<br>
+			<p class="modal_text" id="newgame_text" style="text-align:center;">The game in progress will be lost.</p>
+			<br>
+			<span class="pillbutton unselectable" onclick="newgame_confirm_click()" style="width:110px;">New Game</span>
+			<br>
+		</div>
+	</div>
+
+<script type="text/javascript" src="scripts/fiftytwo.js"></script>
+<script type="text/javascript" src="scripts/modal.js"></script>
+<script type="text/javascript" src="scripts/eightoff.js"></script>
+
+</body>
+</html>
