@@ -1,0 +1,109 @@
+/* The home page on a phone. In a larger window the page is laid out by kardland.css alone. These
+   rules have a file of their own because the games share kardland.css, and the names (#content,
+   #field, #logo) with it. */
+
+/* The short text a phone shows in place of the sidebar's. */
+.phone_text
+{
+	display: none;
+}
+
+/* A phone held upright is narrow; on its side it is short. */
+@media (max-width: 640px), (max-height: 480px)
+{
+	html
+	{
+		-webkit-text-size-adjust: 100%;		/* Safari would enlarge the text when turned */
+		text-size-adjust: 100%;
+	}
+
+	.wide_text
+	{
+		display: none;
+	}
+
+	.phone_text
+	{
+		display: block;
+	}
+
+	/* The sidebar becomes a heading across the top, and the games follow it down the page. */
+	#mainleftsidebar
+	{
+		position: static;
+		width: auto;
+		padding: 12px 0 16px 0;
+		text-align: center;
+		border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+	}
+
+	#logo
+	{
+		display: block;
+		margin: 0 auto;
+	}
+
+	.phone_text p
+	{
+		margin: 10px 24px 0 24px;
+		font-size: 16px;
+	}
+
+	.phone_text .welcome
+	{
+		margin-top: 4px;
+		font-size: 22px;
+		color: black;
+	}
+
+	.phone_text .small_print
+	{
+		font-size: 14px;
+		font-weight: normal;
+		text-wrap: balance;		/* not one word alone on the second line */
+	}
+
+	/* The games: one centered column upright, two side by side on its side. */
+	#field
+	{
+		position: static;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		padding: 16px 0 8px 0;
+	}
+
+	.thumbnail_block
+	{
+		display: block;
+		margin: 0 auto 20px auto;
+		padding: 0 16px;
+		width: 100%;
+		max-width: 392px;		/* a picture of 360, with the padding */
+		box-sizing: border-box;
+	}
+
+	.thumbnail_block a
+	{
+		display: block;
+	}
+
+	/* The name sits beneath the picture and the peppers in its corner, as in a larger window. */
+	.thumbnail_image
+	{
+		width: 100%;
+		height: auto;
+	}
+
+	.thumbnail_label
+	{
+		margin-top: 6px;
+		font-size: 18px;
+		color: black;
+	}
+
+	.difficulty_peppers img
+	{
+		width: 22px;
+		height: 22px;
+	}
+}
