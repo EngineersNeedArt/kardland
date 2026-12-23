@@ -686,7 +686,7 @@ function undo_button_click () {
 }
 
 // -------------------------------------------------------------------------- size_the_card_table ()
-// The layout is 8.2 card widths across (as in Klondike), so the same card sizes fit.
+// The layout is 8.2 card widths across (as Klondike once was), so the same card sizes fit.
 
 function size_the_card_table () {
 	fieldWidth = document.getElementById ("field").offsetWidth;

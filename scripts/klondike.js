@@ -26,6 +26,7 @@ table = new fiftytwo.Table (klondike_card_image_path_for_rank_and_suit);
 autoPutAwayCards = [];
 fieldWidth = 0;
 gameOver = false;
+gameWon = false;
 playerHasNotYetMoved = true;
 
 // The settings klondikeeasy.js changes: how many cards the stock deals at a time, and the name the
@@ -33,41 +34,127 @@ playerHasNotYetMoved = true;
 cardsToDeal = 3;
 klondikeStatsName = 'KLONDIKE';
 
+// The smallest and largest card widths the table may use (see size_the_card_table ()), and the room
+// kept clear right of the last column, matching the field's margin on the left. Across the full width
+// of a phone held upright the cards may grow larger, until the columns reach from edge to edge.
+var smallestCardWidth = 48;
+var largestCardWidth = 111;
+var largestCardWidthFullWidth = 132;
+var fieldRightMargin = 16;
+
+// The layout in card widths and card heights. Columns are 1.08 card widths apart. The top row starts
+// a little way down: the engine draws a pile half a pixel taller for each card in it, and the stock's
+// twenty-four rise 12 pixels.
+var horizontalSpacing = 1.08;
+var topRowVPosition = 0.1;
+var columnVSpread = 0.25;
+var columnVSpreadFaceDown = 0.15;
+
+// Room left below the longest column, in card heights, so a squeezed column doesn't touch the
+// bottom of the window.
+var columnBottomMargin = 0.1;
+
+// The longest column there can be, in card heights: six turned-down cards under a whole suit's worth
+// (King to Ace), squeezed as tight as the engine allows (fiftytwo.SQUEEZED_SPREAD_..._MINIMUM). The
+// cards are sized so it fits. Columns spread out whenever there's room (see
+// set_column_maximum_extents ()).
+var columnHeightInCards = 1.0 +
+		(6 * columnVSpreadFaceDown * fiftytwo.SQUEEZED_SPREAD_FACE_DOWN_MINIMUM) +
+		(12 * columnVSpread * fiftytwo.SQUEEZED_SPREAD_FACE_UP_MINIMUM);
+
+// In the side arrangement, the room between the last column and the block of piles, in card widths
+// (wider than the gap between columns, so the piles don't read as more columns), and the spacing of
+// the block's three rows, in card heights.
+var sidePilesGap = 0.2;
+var sidePilesVSpacing = 1.05;
+
+// The two arrangements (see arrangeTable ()): their size in card widths and card heights, and where
+// the columns start. In the top row, the stock, waste and foundations are over the columns. In the
+// side arrangement they are a block, two wide and three high, to the right of the columns, which
+// start at the top: for a short, wide window (a phone on its side), where height is scarce.
+var topRowArrangement = {
+	widthInCards: (6 * horizontalSpacing) + 1.0,
+	heightInCards: topRowVPosition + 1.15 + columnHeightInCards + columnBottomMargin,
+	columnVPosition: topRowVPosition + 1.15
+};
+var sideArrangement = {
+	widthInCards: (6 * horizontalSpacing) + 1.0 + sidePilesGap + horizontalSpacing + 1.0,
+	heightInCards: Math.max (topRowVPosition + columnHeightInCards + columnBottomMargin,
+			topRowVPosition + (2 * sidePilesVSpacing) + 1.0 + 0.05),
+	columnVPosition: topRowVPosition
+};
+var arrangement = topRowArrangement;
+
+// The side arrangement is used only when its cards come out this many times larger than the top
+// row's, so a desktop window keeps the familiar top row unless it is very short.
+var sideArrangementCardWidthGain = 1.15;
+
+// Where the field may start: at the window's left edge, with the columns over the logo and buttons
+// in the lower-left corner, or just right of that corner (see size_the_card_table ()).
+var fieldLeftFullWidth = 16;
+var fieldLeftBesideButtons = 160;
+
 // ---------------------------------------------------------------------------------- layoutTable ()
+// The stacks are created once; arrangeTable () places them for the arrangement in use.
 
 function layoutTable () {
 	"use strict";
+	var i;
 
-	var stack;
-
-	// Create stacks.
 	table.addNewStack ('STOCK', 'STOCK', 0.0, 0.0, 0.0, 0.0).setPlaceholderImage ('images/klondikeRedealPlaceholder.svg').setClickableWhenEmpty (true);
-	table.addNewStack ('WASTE', 'WASTE', 1.2, 0.0, 0.0, 0.0).setPlaceholderImage ('images/klondikeWastePlaceholder.svg');
-	table.addNewStack ('DIAMONDS', 'FOUNDATION', 3.6, 0.0, 0.0, 0.0).setPlaceholderImage ('images/diamondFoundationPlaceholder.svg');
-	table.addNewStack ('CLUBS', 'FOUNDATION', 4.8, 0.0, 0.0, 0.0).setPlaceholderImage ('images/clubFoundationPlaceholder.svg');
-	table.addNewStack ('HEARTS', 'FOUNDATION', 6.0, 0.0, 0.0, 0.0).setPlaceholderImage ('images/heartFoundationPlaceholder.svg');
-	table.addNewStack ('SPADES', 'FOUNDATION', 7.2, 0.0, 0.0, 0.0).setPlaceholderImage ('images/spadeFoundationPlaceholder.svg');
-	stack = table.addNewStack ('COL1', 'TABLEAU', 0.0, 1.12, 0.0, 0.25);
-	stack.setVSpreadFaceDown (0.15);
-	stack.setPlaceholderImage ('images/kingFoundationPlaceholder.svg');
-	stack = table.addNewStack ('COL2', 'TABLEAU', 1.2, 1.12, 0.0, 0.25);
-	stack.setVSpreadFaceDown (0.15);
-	stack.setPlaceholderImage ('images/kingFoundationPlaceholder.svg');
-	stack = table.addNewStack ('COL3', 'TABLEAU', 2.4, 1.12, 0.0, 0.25);
-	stack.setVSpreadFaceDown (0.15);
-	stack.setPlaceholderImage ('images/kingFoundationPlaceholder.svg');
-	stack = table.addNewStack ('COL4', 'TABLEAU', 3.6, 1.12, 0.0, 0.25);
-	stack.setVSpreadFaceDown (0.15);
-	stack.setPlaceholderImage ('images/kingFoundationPlaceholder.svg');
-	stack = table.addNewStack ('COL5', 'TABLEAU', 4.8, 1.12, 0.0, 0.25);
-	stack.setVSpreadFaceDown (0.15);
-	stack.setPlaceholderImage ('images/kingFoundationPlaceholder.svg');
-	stack = table.addNewStack ('COL6', 'TABLEAU', 6.0, 1.12, 0.0, 0.25);
-	stack.setVSpreadFaceDown (0.15);
-	stack.setPlaceholderImage ('images/kingFoundationPlaceholder.svg');
-	stack = table.addNewStack ('COL7', 'TABLEAU', 7.2, 1.12, 0.0, 0.25);
-	stack.setVSpreadFaceDown (0.15);
-	stack.setPlaceholderImage ('images/kingFoundationPlaceholder.svg');
+	table.addNewStack ('WASTE', 'WASTE', 0.0, 0.0, 0.0, 0.0).setPlaceholderImage ('images/klondikeWastePlaceholder.svg');
+	table.addNewStack ('DIAMONDS', 'FOUNDATION', 0.0, 0.0, 0.0, 0.0).setPlaceholderImage ('images/diamondFoundationPlaceholder.svg');
+	table.addNewStack ('CLUBS', 'FOUNDATION', 0.0, 0.0, 0.0, 0.0).setPlaceholderImage ('images/clubFoundationPlaceholder.svg');
+	table.addNewStack ('HEARTS', 'FOUNDATION', 0.0, 0.0, 0.0, 0.0).setPlaceholderImage ('images/heartFoundationPlaceholder.svg');
+	table.addNewStack ('SPADES', 'FOUNDATION', 0.0, 0.0, 0.0, 0.0).setPlaceholderImage ('images/spadeFoundationPlaceholder.svg');
+
+	for (i = 0; i < 7; i += 1) {
+		table.addNewStack ('COL' + (i + 1), 'TABLEAU', 0.0, 0.0, 0.0, columnVSpread).setPlaceholderImage ('images/kingFoundationPlaceholder.svg').setVSpreadFaceDown (columnVSpreadFaceDown);
+	}
+
+	arrangeTable ();
+}
+
+// --------------------------------------------------------------------------------- arrangeTable ()
+// Places the stacks for the current arrangement. In the top row: the stock and waste over the first
+// two columns, the foundations over the last four. In the side arrangement, right of the last column:
+// the stock and waste, and under them the foundations, two by two.
+//
+// A stack's position is a public property the engine reads whenever it lays the stack out; the
+// stacks are laid out again by set_column_maximum_extents (), which follows this on every resize.
+
+function arrangeTable () {
+	"use strict";
+	var stockStack = table.stackWithIdentifier ('STOCK');
+	var wasteStack = table.stackWithIdentifier ('WASTE');
+	var foundationStacks = table.stacksWithRole ('FOUNDATION');
+	var columnStacks = table.stacksWithRole ('TABLEAU');
+	var isSide = (arrangement === sideArrangement);
+	var pilesHPosition = isSide ? ((6 * horizontalSpacing) + 1.0 + sidePilesGap) : 0.0;
+	var i;
+
+	stockStack.hPosition = pilesHPosition;
+	stockStack.vPosition = topRowVPosition;
+	wasteStack.hPosition = pilesHPosition + horizontalSpacing;
+	wasteStack.vPosition = topRowVPosition;
+
+	for (i = 0; i < foundationStacks.length; i += 1) {
+		if (isSide) {
+			foundationStacks[i].hPosition = pilesHPosition + ((i % 2) * horizontalSpacing);
+			foundationStacks[i].vPosition = topRowVPosition + ((1 + Math.floor (i / 2)) * sidePilesVSpacing);
+		} else {
+			foundationStacks[i].hPosition = (3 + i) * horizontalSpacing;
+			foundationStacks[i].vPosition = topRowVPosition;
+		}
+	}
+
+	for (i = 0; i < columnStacks.length; i += 1) {
+		columnStacks[i].hPosition = i * horizontalSpacing;
+		columnStacks[i].vPosition = arrangement.columnVPosition;
+	}
+
+	// The piles stand where the game's label is, so klondike.css hides it.
+	document.getElementById ('content').className = isSide ? 'side_arrangement' : '';
 }
 
 // ------------------------------------------------------------------------------ dealInitialHand ()
@@ -639,9 +726,9 @@ function evaluate_if_game_over () {
 	return gameOver;
 }
 
-// ----------------------------------------------------------------------------- new_button_click ()
+// ------------------------------------------------------------------------------- start_new_game ()
 
-function new_button_click () {
+function start_new_game () {
 	gameOver = false;
 	table.reset ();
 
@@ -652,6 +739,25 @@ function new_button_click () {
 	}
 
 	begin_game (null);
+}
+
+// ----------------------------------------------------------------------------- new_button_click ()
+// Starting over loses the game in progress, so ask first (unless there's nothing to lose): the New
+// Game button sits right below the left columns, where a long column's top card may be picked up.
+
+function new_button_click () {
+	if ((playerHasNotYetMoved) || (gameWon)) {
+		start_new_game ();
+	} else {
+		newgame_modal.open ();
+	}
+}
+
+// ------------------------------------------------------------------------ newgame_confirm_click ()
+
+function newgame_confirm_click () {
+	newgame_modal.close ();
+	start_new_game ();
 }
 
 // ---------------------------------------------------------------------------- undo_button_click ()
@@ -697,17 +803,168 @@ function deal_button_click () {
 	evaluate_table ();
 }
 
+// ------------------------------------------------------------------------ cardWidthForFieldSize ()
+// The largest card width at which an arrangement fits a field of this size, from smallestCardWidth
+// to 'largestWidth'.
+
+function cardWidthForFieldSize (cardArrangement, width, height, largestWidth) {
+	var widthToFitWidth = (width - fieldRightMargin) / cardArrangement.widthInCards;
+	var widthToFitHeight = (height / cardArrangement.heightInCards) * 2.5 / 3.5;
+	var cardWidth = Math.floor (Math.min (widthToFitWidth, widthToFitHeight));
+
+	return Math.max (smallestCardWidth, Math.min (largestWidth, cardWidth));
+}
+
+// ------------------------------------------------------------------------- steady_window_height ()
+// The window's height with the browser's own bars showing. Safari on a phone hides its address bar
+// as the page is scrolled, which makes the window taller and sends a resize: sized to that, the
+// table would change size as the player scrolls down to the help. The CSS unit svh (small viewport
+// height) is the height with the bars showing, and stays put; on a desktop it's simply the window's
+// height. Measured with a hidden element; a browser without svh falls back to the window's current
+// height.
+
+function steady_window_height () {
+	var probe = document.getElementById ('steady_height_probe');
+
+	if (!probe) {
+		probe = document.createElement ('div');
+		probe.id = 'steady_height_probe';
+		probe.style.position = 'fixed';
+		probe.style.top = '0';
+		probe.style.left = '0';
+		probe.style.width = '0';
+		probe.style.visibility = 'hidden';
+		probe.style.pointerEvents = 'none';
+		probe.style.height = '100svh';
+		document.body.appendChild (probe);
+	}
+
+	if ((probe.style.height === '') || (probe.offsetHeight === 0)) {
+		return window.innerHeight;
+	}
+
+	return probe.offsetHeight;
+}
+
+// --------------------------------------------------------------------- place_field_below_header ()
+// The field starts below the header's line of text ("Enjoy this ad-free game? ..."). That is 32
+// pixels down (the field's top in klondike.css) while the line fits on one line, but in a narrow
+// window it wraps onto two or more and runs down past the header, where it would overlap the
+// foundations. The header is at the top of the page, so the line's bottom within it is its
+// distance from the top; its own padding keeps it a few pixels clear of the cards.
+
+function place_field_below_header () {
+	var fieldNode = document.getElementById ("field");
+	var headerText = document.querySelector ("#header .buy_me_a_coffee");
+	var fieldTop = 32;
+
+	fieldNode.style.top = '';
+	if (headerText) {
+		fieldTop = Math.max (fieldNode.offsetTop, headerText.offsetTop + headerText.offsetHeight);
+	}
+	fieldNode.style.top = fieldTop + 'px';
+}
+
+// ----------------------------------------------------------------------------- scale_the_corner ()
+// The page has no viewport <meta> tag, so a phone lays it out about 980 pixels wide and shrinks it to
+// fit the screen: to well under half size when held upright, much less on its side. There the logo
+// and buttons in the corner are enlarged to make up for it, up to twice their size. Only in the
+// full-width arrangement: beside the columns a larger corner would cost the cards room.
+//
+// How much the page is shrunk is its width against the screen's (upright, the shorter side of the
+// screen; some browsers report the screen's sides swapped when turned, others never do). A desktop
+// window is no wider than its screen, so nothing changes there.
+
+var largestCornerScale = 2;
+
+function scale_the_corner (isFullWidth, pageWidth) {
+	"use strict";
+	var scale = 1;
+
+	if (isFullWidth) {
+		scale = pageWidth / Math.min (window.screen.width, window.screen.height);
+		scale = Math.max (1, Math.min (largestCornerScale, scale));
+	}
+
+	document.getElementById ('content').style.setProperty ('--corner-scale', scale);
+}
+
 // -------------------------------------------------------------------------- size_the_card_table ()
+// The cards are sized to fit both the field's width and the window's height. In a tall window (a
+// phone held upright) width is short, so the field takes the full width and the left columns share
+// the lower-left corner with the logo and buttons. Otherwise the field moves right of the corner,
+// whenever that costs the cards nothing, and every column gets the full height (as in Yukon and
+// Cobweb). In a short, wide window (a phone on its side) the stock, waste and foundations move to
+// the right of the columns, for larger cards.
 
 function size_the_card_table () {
-	fieldWidth = document.getElementById ('field').offsetWidth;
+	var fieldNode = document.getElementById ("field");
+	var pageWidth = document.getElementById ("content").offsetWidth;
+	var fieldLeft = fieldLeftBesideButtons;
+	var fieldHeight;
+	var cardWidthFullWidth;
+	var cardWidth;
+	var cardWidthSide;
 
-	if (fieldWidth < 880) {
-		table.setCardWidth (72);
-	} else if (fieldWidth < 960) {
-		table.setCardWidth (86);
-	} else {
-		table.setCardWidth (100);
+	place_field_below_header ();
+	fieldHeight = steady_window_height () - fieldNode.offsetTop;
+	arrangement = topRowArrangement;
+	cardWidthFullWidth = cardWidthForFieldSize (topRowArrangement, pageWidth - fieldLeftFullWidth, fieldHeight, largestCardWidth);
+	cardWidth = cardWidthForFieldSize (topRowArrangement, pageWidth - fieldLeftBesideButtons, fieldHeight, largestCardWidth);
+
+	if (cardWidth < cardWidthFullWidth) {
+		// Only now may the cards pass the usual limit: allowed to when choosing, they would pull the
+		// field over the corner in a desktop window too.
+		fieldLeft = fieldLeftFullWidth;
+		cardWidth = cardWidthForFieldSize (topRowArrangement, pageWidth - fieldLeftFullWidth, fieldHeight, largestCardWidthFullWidth);
+	}
+
+	cardWidthSide = cardWidthForFieldSize (sideArrangement, pageWidth - fieldLeftBesideButtons, fieldHeight, largestCardWidth);
+	if (cardWidthSide >= cardWidth * sideArrangementCardWidthGain) {
+		arrangement = sideArrangement;
+		fieldLeft = fieldLeftBesideButtons;
+		cardWidth = cardWidthSide;
+	}
+
+	fieldNode.style.left = fieldLeft + 'px';
+	fieldWidth = fieldNode.offsetWidth;
+
+	// Before the columns are given their room: some of them stop at the buttons.
+	scale_the_corner (fieldLeft === fieldLeftFullWidth, pageWidth);
+
+	arrangeTable ();
+	table.setCardWidth (cardWidth);
+	set_column_maximum_extents ();
+}
+
+// ------------------------------------------------------------------- set_column_maximum_extents ()
+// A column may reach the bottom of the window (less a margin); past that the engine squeezes its
+// cards closer together. A column over the New Game and Undo buttons in the lower-left corner may
+// cover the logo and run on behind the buttons (which draw over the cards), but only until half of
+// its top card is hidden. Set again on every resize: a player who makes the window taller to give a
+// long column more room gets it.
+
+function set_column_maximum_extents () {
+	var fieldNode = document.getElementById ("field");
+	var fieldBounds = fieldNode.getBoundingClientRect ();
+	var newButtonBounds = document.getElementById ("new_button").getBoundingClientRect ();
+	var undoButtonBounds = document.getElementById ("undo_button").getBoundingClientRect ();
+	var buttonsRight = Math.max (newButtonBounds.right, undoButtonBounds.right);
+	var fieldHeight = steady_window_height () - fieldNode.offsetTop;
+	var cardWidth = table.cardWidth;
+	var cardHeight = table.cardHeight;
+	var columnStacks = table.stacksWithRole ('TABLEAU');
+	var extent;
+	var columnLeft;
+	var i;
+
+	for (i = 0; i < columnStacks.length; i += 1) {
+		extent = (fieldHeight / cardHeight) - arrangement.columnVPosition - columnBottomMargin;
+		columnLeft = fieldBounds.left + (columnStacks[i].hPosition * cardWidth);
+		if (columnLeft < buttonsRight) {
+			extent = ((newButtonBounds.top - fieldBounds.top) / cardHeight) + 0.5 - arrangement.columnVPosition;
+		}
+		columnStacks[i].setMaximumVExtent (extent);
 	}
 }
 
@@ -715,9 +972,7 @@ function size_the_card_table () {
 
 function size_the_basement () {
 	basement = document.getElementById ("basement");
-	if (basement) {
-		basement.style.top = window.innerHeight + 'px';
-	}
+	basement.style.top = steady_window_height () + 'px';
 }
 
 // ------------------------------------------------------------------------------- window_resized ()
@@ -733,12 +988,16 @@ function evaluate_table () {
 	determineIfCardsCanBePutAway (table);
 	evaulateUndoState ();
 	gameOver = evaluate_if_game_over ();
+	if (gameOver) {
+		gameWon = true;
+	}
 }
 
 // ----------------------------------------------------------------------------------- begin_game ()
 
 function begin_game (dealNumber) {
 	playerHasNotYetMoved = true;
+	gameWon = false;
 
 	// Create deck of cards, shuffle them.
 	var deck = table.newDeck (false);
@@ -754,18 +1013,11 @@ function begin_game (dealNumber) {
 	});
 }
 
-// ------------------------------------------------------------------------------ document.onload ()
-
-// document.onload = function () {
- 	// Get the width of our play field. Size the 'basement'.
-// 	size_the_card_table ();
-// 	size_the_basement ();
-// }
-
 // -------------------------------------------------------------------------------- window.onload ()
 
 window.onload = function () {
-	// Get the width of our play field. Size the 'basement'.
+	// Layout the Klondike table, then size it for the window.
+	layoutTable ();
 	size_the_card_table ();
 	size_the_basement ();
 
@@ -778,11 +1030,9 @@ window.onload = function () {
         window['onresize'] = window_resized;
     }
 
-	// Prepare 'Game Over' modal window.
+	// Prepare the modal windows.
 	gameover_modal = prepare_modal_window ('gameover_modal', 'gameover_close');
-
-	// Layout the Klondike table.
-	layoutTable ();
+	newgame_modal = prepare_modal_window ('newgame_modal', 'newgame_close');
 
 	// Assign callback functions to enforce Klondike logic.
 	table.canDragCardFromStack = canDragCardFromStack;

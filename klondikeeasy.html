@@ -11,24 +11,27 @@
 <body>
 	<div id="content">
 		
-		<div id="leftsidebar" class="unselectable">
-			<a href="index.html">
-			<img src="images/KardLandLogo.svg" width="128" height="96" id="logo" draggable="false">
-			</a>
-			<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
-			<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
-			<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
-		</div>
-		
 		<div id="header">
 			<p class="buy_me_a_coffee">
 				Enjoy this ad-free game? <a href="https://ko-fi.com/engineersneedart">Buy me a <s>sake</s> coffee&hellip;</a>
 			</p>
 		</div>
 		
-		<div id="field" class="unselectable" style="background:url(images/KlondikeEasyLabel.svg) bottom right no-repeat">
+		<div id="field_label"></div>
+		<div id="field" class="unselectable">
 		</div>
 		
+		<!-- After #field, so the logo draws over the empty field (and takes clicks) but under the
+		     cards, while the buttons draw over the cards (see #leftsidebar in klondike.css). -->
+		<div id="leftsidebar" class="unselectable">
+			<a href="index.html">
+			<img src="images/KardLandLogo.svg" width="128" height="96" id="logo" draggable="false">
+			</a>
+			<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()">New Game</span>
+			<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()">Undo</span>
+			<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+		</div>
+
 <!-- 416, 448, 480, 512, 544, 576, 608 -->
 
 		<div id="basement" class="unselectable">
@@ -69,7 +72,20 @@
 			<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
 		</div>
 	</div>
-	
+
+	<!-- New Game Modal Window -->
+	<div id="newgame_modal" class="modal">
+		<div class="modal-content" style="width:420px;">
+			<span class="close_modal" id="newgame_close">&times;</span>
+			<p class="modal_header" style="text-align:center;">Start a new game?</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">The game in progress will be lost.</p>
+			<br>
+			<span class="pillbutton unselectable" onclick="newgame_confirm_click()" style="width:110px;">New Game</span>
+			<br>
+		</div>
+	</div>
+
 <script type="text/javascript" src="scripts/fiftytwo.js"></script>
 <script type="text/javascript" src="scripts/modal.js"></script>
 <script type="text/javascript" src="scripts/stats.js"></script>

@@ -21,28 +21,81 @@ a:visited
     color: rgba(255, 255, 255, 0.5);
 }
 
+/* At least the window's height with Safari's bars showing (svh), so the buttons in its lower-left
+   corner stay put when Safari hides its bars on a scroll (see steady_window_height () in
+   klondike.js). A browser without svh keeps 100%. */
 #content
 {
 	min-height: 100%;
+	min-height: 100svh;
 	position: relative;
 	background-image: url("images/cherry.jpg");
 	background-size: 425px 425px;
+}
+
+/* The logo, buttons and Info Scroll, stacked in the lower-left corner (an experiment, to give the
+   cards the full width of the window). The field runs under this corner. The sidebar comes after
+   #field in the page, so the logo and Info Scroll draw over the empty field (the logo still takes
+   clicks) but under the cards, while the buttons draw over the cards (below a card being dragged or
+   flying, at fiftytwo.FLYING_CARD_Z_INDEX). A long column above the buttons may cover the logo and
+   run behind the buttons until only half its top card shows (see set_column_maximum_extents () in
+   klondike.js). Only the sidebar's contents take the mouse, so an empty patch of the corner doesn't
+   hide the field. */
+/* Everything in the corner is sized by --corner-scale, 1 unless scale_the_corner () in klondike.js
+   says otherwise (up to 2 on a phone held upright, where the browser shrinks the page most). */
+#content
+{
+	--corner-scale: 1;
 }
 
 #leftsidebar
 {
 	position: absolute;
 	left: 0;
-	top: 0;
-	width: 160px;
 	bottom: 0;
+	width: calc(160px * var(--corner-scale));
+	height: calc(224px * var(--corner-scale));
+	pointer-events: none;
 /*	border: 1px solid white;*/
 }
 
-/* Logo in the top left corner */
+/* The look is .pillbutton's, in kardland.css; its sizes are repeated here to be scaled. */
+#new_button, #undo_button
+{
+	position: absolute;
+	left: calc(26px * var(--corner-scale));
+	width: calc(92px * var(--corner-scale));
+	padding: calc(6px * var(--corner-scale));
+	border-width: calc(3px * var(--corner-scale));
+	border-radius: calc(6px * var(--corner-scale));
+	font-size: calc(15px * var(--corner-scale));
+	z-index: 500;
+}
+
+#new_button
+{
+	bottom: calc(72px * var(--corner-scale));
+}
+
+#undo_button
+{
+	bottom: calc(24px * var(--corner-scale));
+}
+
+#leftsidebar a, #leftsidebar span, #leftsidebar img
+{
+	pointer-events: auto;
+}
+
+/* Logo just above the New Game button */
 #logo
 {
-	margin: 12px 16px;
+	position: absolute;
+	left: calc(16px * var(--corner-scale));
+	bottom: calc(116px * var(--corner-scale));
+	width: calc(128px * var(--corner-scale));
+	height: calc(96px * var(--corner-scale));
+	margin: 0;
 }
 
 /* FeeCell label in the lower-right corner */
@@ -51,10 +104,14 @@ a:visited
 	float: right;
 }
 
+/* Where it always sat, just right of the buttons: given outright, since the logo (now positioned)
+   no longer pushes it there. */
 #info_scroll
 {
 	position: absolute;
+	left: calc(160px * var(--corner-scale));
 	bottom: 0;
+	width: calc(100px * var(--corner-scale));
 }
 
 /* Narrow strip along top of screen that includes login information */
@@ -68,11 +125,13 @@ a:visited
 /*	border: 1px solid white;*/
 }
 
-/* Region in the center where card game is played */
+/* Region in which the card game is played. Its left edge is set by size_the_card_table () in
+   klondike.js: 16px in a tall window, 160px (right of the logo and buttons) in a wide one. Its
+   top is moved down when the header's line of text wraps (place_field_below_header ()). */
 #field
 {
 	position: absolute;
-	left: 160px;
+	left: 16px;
 	top: 32px;
 	right: 0;
 	bottom: 0;
@@ -89,4 +148,35 @@ a:visited
 	top: 800px;
 	width: 100%;
 /*	border: 1px solid rgba(0, 255, 0, 1);*/
+}
+
+/* Klondike (easy)'s label in the field's bottom-right corner (only its page has this element;
+   Klondike's own label is the field's background). As in the newer games, it is a masked element:
+   the file gives only the shape, drawn solid, and its size and color are set here. The color
+   matches the strength Klondike's label has in its file. It comes before #field in the page, so
+   the cards draw over it. */
+#field_label
+{
+	position: absolute;
+	right: 15px;
+	bottom: 15px;
+	width: 252px;
+	height: 54px;
+	pointer-events: none;
+	background-color: rgba(0, 0, 0, 0.4);
+	-webkit-mask: url("images/KlondikeEasyLabel.svg") center / 252px 54px no-repeat;
+	mask: url("images/KlondikeEasyLabel.svg") center / 252px 54px no-repeat;
+}
+
+/* In a short, wide window (a phone on its side) the stock, waste and foundations stand at the right,
+   where the label is: no label then, whether an element (Klondike (easy)) or the field's background
+   (Klondike, set in the page, hence !important). See arrangeTable () in klondike.js. */
+.side_arrangement #field_label
+{
+	display: none;
+}
+
+.side_arrangement #field
+{
+	background-image: none !important;
 }
