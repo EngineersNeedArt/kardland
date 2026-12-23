@@ -2,6 +2,8 @@
 // Klondike
 // =================================================================================================
 
+// Two games share this file: Klondike (three cards dealt at a time) and Klondike (easy), one card at
+// a time. The easy game's page also loads klondikeeasy.js, which changes the settings below.
 
 // --------------------------------------------------- klondike_card_image_path_for_rank_and_suit ()
 // The engine has no card art: it asks the game for the path of every card image (see "Card art" in
@@ -25,7 +27,11 @@ autoPutAwayCards = [];
 fieldWidth = 0;
 gameOver = false;
 playerHasNotYetMoved = true;
+
+// The settings klondikeeasy.js changes: how many cards the stock deals at a time, and the name the
+// game's stats are kept under (see stats.js).
 cardsToDeal = 3;
+klondikeStatsName = 'KLONDIKE';
 
 // ---------------------------------------------------------------------------------- layoutTable ()
 
@@ -482,6 +488,11 @@ function cardDoubleClicked (card, stackContaining) {
 		return;
 	}
 
+	// Nor on a face-down card: clicking quickly through the stock must not play a card from it.
+	if (!card.faceUp) {
+		return;
+	}
+
 	// Disallow double-clicking the foundation (card will just get put up again).
 	if (stackContaining.role === 'FOUNDATION') {
 		return;
@@ -562,20 +573,20 @@ function cardClicked (card, stackContaining) {
 // --------------------------------------------------------------------- indicate_played_klondike ()
 
 function indicate_played_klondike () {
-	count_game_begun ('KLONDIKE');
+	count_game_begun (klondikeStatsName);
 }
 
 // ------------------------------------------------------------------------ indicate_won_klondike ()
 
 function indicate_won_klondike () {
-	return count_game_won ('KLONDIKE');
+	return count_game_won (klondikeStatsName);
 }
 
 // ------------------------------------------------------------------------------ displayGameOver ()
 
 function displayGameOver () {
 	// Load and store games played and won from local storage.
-	var gamesPlayed = +(localStorage.getItem ("KARDLAND0_KLONDIKE_PLAYED"));
+	var gamesPlayed = +(localStorage.getItem ('KARDLAND0_' + klondikeStatsName + '_PLAYED'));
 	if (gamesPlayed === null) {
 		gamesPlayed = 0;
 	}

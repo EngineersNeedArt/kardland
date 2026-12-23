@@ -33,7 +33,7 @@ DAYS_IN_CHART = 30
 
 # The games there are. Add a new game's name here (the one its script gives count_game_begun ()).
 GAMES = {'BAKERSDOZEN', 'CANFIELD', 'COBWEB', 'EIGHTOFF', 'FORTYTHIEVES', 'FREECELL', 'GOLF',
-         'KLONDIKE', 'MONTANA', 'PYRAMID', 'SCORPION', 'YUKON'}
+         'KLONDIKE', 'KLONDIKEEASY', 'MONTANA', 'PYRAMID', 'SCORPION', 'YUKON'}
 
 # A line is the time in seconds, the method and the query, just as stats.js and statspage.js put it
 # together. Anyone can ask for count.txt with anything after it, so whatever doesn't match exactly is

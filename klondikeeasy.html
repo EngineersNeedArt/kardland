@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kardland - Klondike (easy)</title>
+<link rel="icon" type="image/png" href="http://www.kardland.com/favicon.png">
+<link rel="icon" type="image/vnd.microsoft.icon" href="http://www.kardland.com/favicon.ico">
+<link rel="stylesheet" type="text/css" href="kardland.css">
+<link rel="stylesheet" type="text/css" href="klondike.css">
+</head>
+
+<body>
+	<div id="content">
+		
+		<div id="leftsidebar" class="unselectable">
+			<a href="index.html">
+			<img src="images/KardLandLogo.svg" width="128" height="96" id="logo" draggable="false">
+			</a>
+			<span id="new_button" class="pillbutton unselectable" onclick="new_button_click()" style="position:absolute; bottom:72px; left:26px; width:92px;">New Game</span>
+			<span id="undo_button" class="pillbutton unselectable" onclick="undo_button_click()" style="position:absolute; bottom:24px; left:26px; width:92px;">Undo</span>
+			<img src="images/info_scroll.svg" width="100" id="info_scroll" draggable="false">
+		</div>
+		
+		<div id="header">
+			<p class="buy_me_a_coffee">
+				Enjoy this ad-free game? <a href="https://ko-fi.com/engineersneedart">Buy me a <s>sake</s> coffee&hellip;</a>
+			</p>
+		</div>
+		
+		<div id="field" class="unselectable" style="background:url(images/KlondikeEasyLabel.svg) bottom right no-repeat">
+		</div>
+		
+<!-- 416, 448, 480, 512, 544, 576, 608 -->
+
+		<div id="basement" class="unselectable">
+			<div class="text_box" style="width:416px;">
+				<img src="images/klondike_regions.svg" width="200" draggable="false" class="illustration">
+				<p class="text_heading">What is Klondike (easy)?</p>
+				<p>Klondike is the card game most people think of when they think of <i>solitaire</i>. This is the gentler way to play it: cards are dealt from the stock <span class="red_text">one at a time</span> instead of three, so every card in the stock comes within reach each time you go through it. With careful play you can expect to win about half your games, far more than in Kardland's other Klondike, which deals three.</p>
+				<p class="text_heading">How to play Klondike:</p>
+				<p>Move all fifty-two cards to the foundations (four spaces in the top-right &mdash; shown in green in the illustration). They must be built up on the foundations by suit in order: Ace first, King last. You may move the top-most, face-up cards from either the seven columns in the tableau (shown in blue in the illustration) or from the waste pile (shown in yellow). In addition to the foundations, cards may also be moved to columns of the tableau if the  resulting stack of cards will descend in rank by one (for example, 9-8-7) and alternate in color (for example, red-black-red). When a column is empty only a King may be initially placed there. When you wish, click the stock pile (shown in red) to deal a card to the waste. When the stock runs out, click its empty space to turn the waste back over and go through it again, as many times as you like.</p>
+			</div>
+			
+			<div class="text_box" style="width:576px;">
+				<p class="text_heading">Short cuts:</p>
+				<p>&bull; Try <span class="red_text">double-clicking</span> on a card. If a good location can be found for the card you clicked on, this implementation of Klondike will move it for you.</p>
+				<p>&bull; <span class="red_text">Cards are put up in the foundation automatically</span> for you when it is prudent to do so. Note: not every card is always put away for you automatically when it can be put up! Since cards of alternating colors are used to build ordered stacks in the tableau, it might not be wise, for example, to put a good deal more of the red cards away in the foundation when few black cards have been put away. You may need those red cards still in the tableau in order to move a black card off of something buried beneath it. For this reason, this Klondike doesn't automatically put away cards that would imbalance the rank of red and black cards in the foundations. You may of course put away to the foundation any (allowable) card yourself.</p>
+				<p>&bull; Cards are put up <span class="red_text">from the <i>waste</i> pile too</span>, by the same rule. With one card dealt at a time and no limit on going through the stock, there is nothing to gain by holding one back.</p>
+			</div>
+			
+			<div class="text_box" style="width:416px;">
+				<p class="text_heading">Esoterica:</p>
+				<p>&bull; You may <span class="red_text">bring a card back down from the foundation</span> and return it to the tableau. This is called "worrying back" a card. I am not aware as to whether this is considered legal in Klondike. This version of Klondike allows it though and allowing it slightly increases your chance of winning Klondike.</p>
+				<p>&bull; Note: <span class="red_text">cards you worry-back are not automatically put away again</span> &mdash; you'll have to put them away yourself. This is true also for cards moved back down when you click the "Undo" button.</p>
+				<p>&bull; <span class="red_text">Undo is honest.</span> You can take back a move, but not one that dealt from the stock or turned over a card in the tableau &mdash; otherwise Undo would let you peek. After a move like that, the "Undo" button is grayed out.</p>
+			</div>
+		</div>
+	</div>
+	
+	<!-- Game Over Modal Window -->
+	<div id="gameover_modal" class="modal">
+		<div class="modal-content" style="width:480px;">
+			<span class="close_modal" id="gameover_close">&times;</span>
+			<img src="images/KardLandLogoHorizontal.svg" width="200" style="display:block; margin-left:auto; margin-right:auto; margin-top:8px; padding:8px;">
+			<p class="modal_header" style="text-align:center;">Congratulations, you completed Klondike (easy)!</p>
+			<br>
+			<p class="modal_text" style="text-align:center;">Klondike (easy) games played: <span class="modal_text" id="gameover_played">0</span></p>
+			<p class="modal_text" style="text-align:center;">Klondike (easy) games won: <span class="modal_text" id="gameover_won">0</span></p>
+			<br>
+			<p class="modal_text">Thank you for visiting Kardland and playing my solitaire. I hope you are having fun.</p>
+		</div>
+	</div>
+	
+<script type="text/javascript" src="scripts/fiftytwo.js"></script>
+<script type="text/javascript" src="scripts/modal.js"></script>
+<script type="text/javascript" src="scripts/stats.js"></script>
+<script type="text/javascript" src="scripts/klondike.js"></script>
+<script type="text/javascript" src="scripts/klondikeeasy.js"></script>
+	
+</body>
+</html>

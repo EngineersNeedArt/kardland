@@ -2,7 +2,7 @@
 
 Solitaire games for the browser, written in plain JavaScript (ES5, no frameworks, no build step),
 served as static files at kardland.com (the server adds up the games played from its own log: see Stats). Currently: Baker's Dozen, FreeCell, Klondike, Canfield,
-Golf, Forty Thieves, Cobweb (Easy Spider), Yukon, Pyramid, Scorpion, Montana and Eight Off. The ongoing work is **adding new solitaire games** to the lineup.
+Golf, Forty Thieves, Cobweb (Easy Spider), Yukon, Pyramid, Scorpion, Montana, Eight Off and Klondike (easy). The ongoing work is **adding new solitaire games** to the lineup.
 
 ## Layout
 
@@ -14,7 +14,8 @@ Golf, Forty Thieves, Cobweb (Easy Spider), Yukon, Pyramid, Scorpion, Montana and
 | `stats.html` + `stats.css` + `scripts/statspage.js` | The unlinked page that shows Kardland's own stats (see Stats). |
 | `server/` | What the server runs to count games, installed by hand, **never uploaded to the site's folder**: `kardland_count.py`, its systemd service and timer, and Apache's settings (see Stats). `count.php` there isn't in use. |
 | `scripts/freecell.js` + `freecell.html` + `freecell.css` | FreeCell: page markup, page CSS, game logic in its own file. **Model new games on this.** |
-| `scripts/klondike.js` + `klondike.html` + `klondike.css` | Klondike: same pattern as FreeCell. |
+| `scripts/klondike.js` + `klondike.html` + `klondike.css` | Klondike: same pattern as FreeCell. Its script is shared with Klondike (easy). |
+| `scripts/klondikeeasy.js` + `klondikeeasy.html` | Klondike (easy): one card dealt at a time, unlimited passes. **Not a copy:** its page loads `klondike.js`, then `klondikeeasy.js`, which only changes two settings (`cardsToDeal`, `klondikeStatsName`), and uses `klondike.css` and Klondike's artwork, except `images/KlondikeEasyLabel.svg` (a copy of Klondike's label, a placeholder for the author to replace). So a change to `klondike.js` changes both games: test both. The waste is put away automatically at any time here (nothing to gain by holding back). A simple simulated player that sees only the face-up cards won 53% of 20,000 deals, against 14% dealing three. |
 | `scripts/canfield.js` + `canfield.html` + `canfield.css` | Canfield: built on FreeCell's pattern. Draws its own markings for empty stacks (see "Placeholders and table markings"). |
 | `scripts/golf.js` + `golf.html` + `golf.css` | Golf: one foundation, a single click plays a card, nine-hole rounds on a scorecard (finished holes kept in `KARDLAND0_GOLF_ROUND`). Its art files (`images/golf*`, `Golf*`) are copies of other games' art, placeholders for the author to replace. |
 | `scripts/fortythieves.js` + `fortythieves.html` + `fortythieves.css` | Forty Thieves: two decks (104 cards), eight foundations (`DIAMONDS1`…`SPADES2`), ten columns built down by suit. Its art files (`images/fortyThieves*`, `FortyThieves*`, `fortythieves_*`) are copies of other games' art, placeholders for the author to replace. |

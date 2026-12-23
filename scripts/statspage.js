@@ -15,6 +15,7 @@ gameTitles = {
 	FREECELL: 'FreeCell',
 	GOLF: 'Golf',
 	KLONDIKE: 'Klondike',
+	KLONDIKEEASY: 'Klondike (easy)',
 	MONTANA: 'Montana',
 	PYRAMID: 'Pyramid',
 	SCORPION: 'Scorpion',
