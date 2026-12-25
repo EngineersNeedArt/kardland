@@ -865,30 +865,6 @@ function place_field_below_header () {
 	fieldNode.style.top = fieldTop + 'px';
 }
 
-// ----------------------------------------------------------------------------- scale_the_corner ()
-// The page has no viewport <meta> tag, so a phone lays it out about 980 pixels wide and shrinks it to
-// fit the screen: to well under half size when held upright, much less on its side. There the logo
-// and buttons in the corner are enlarged to make up for it, up to twice their size. Only in the
-// full-width arrangement: beside the columns a larger corner would cost the cards room.
-//
-// How much the page is shrunk is its width against the screen's (upright, the shorter side of the
-// screen; some browsers report the screen's sides swapped when turned, others never do). A desktop
-// window is no wider than its screen, so nothing changes there.
-
-var largestCornerScale = 2;
-
-function scale_the_corner (isFullWidth, pageWidth) {
-	"use strict";
-	var scale = 1;
-
-	if (isFullWidth) {
-		scale = pageWidth / Math.min (window.screen.width, window.screen.height);
-		scale = Math.max (1, Math.min (largestCornerScale, scale));
-	}
-
-	document.getElementById ('content').style.setProperty ('--corner-scale', scale);
-}
-
 // -------------------------------------------------------------------------- size_the_card_table ()
 // The cards are sized to fit both the field's width and the window's height. In a tall window (a
 // phone held upright) width is short, so the field takes the full width and the left columns share
@@ -906,6 +882,7 @@ function size_the_card_table () {
 	var cardWidth;
 	var cardWidthSide;
 
+	set_phone_scale_for_page_size (pageWidth, steady_window_height ());
 	place_field_below_header ();
 	fieldHeight = steady_window_height () - fieldNode.offsetTop;
 	arrangement = topRowArrangement;
@@ -930,7 +907,7 @@ function size_the_card_table () {
 	fieldWidth = fieldNode.offsetWidth;
 
 	// Before the columns are given their room: some of them stop at the buttons.
-	scale_the_corner (fieldLeft === fieldLeftFullWidth, pageWidth);
+	scale_the_corner (fieldLeft === fieldLeftFullWidth);
 
 	arrangeTable ();
 	table.setCardWidth (cardWidth);
@@ -965,6 +942,14 @@ function set_column_maximum_extents () {
 			extent = ((newButtonBounds.top - fieldBounds.top) / cardHeight) + 0.5 - arrangement.columnVPosition;
 		}
 		columnStacks[i].setMaximumVExtent (extent);
+	}
+
+	// The other piles have no maximum, but are laid out again the same way, to their new places (the
+	// arrangement can change without the cards changing size).
+	for (i = 0; i < table.stacks.length; i += 1) {
+		if (table.stacks[i].role !== 'TABLEAU') {
+			table.stacks[i].setMaximumVExtent (0);
+		}
 	}
 }
 

@@ -98,7 +98,7 @@ var layoutHeightInCards = extrasVPosition + 1.0 + layoutBottomMargin;
 
 // Where the field may start: at the window's left edge, above the logo and buttons in the lower-
 // left corner, or just right of that corner (see size_the_card_table ()). The corner is the
-// sidebar's height (#leftsidebar in montana.css).
+// sidebar's height (#leftsidebar in phone.css), times phoneScale on a phone held upright.
 var fieldLeftFullWidth = 16;
 var fieldLeftBesideButtons = 160;
 var leftSidebarHeight = 224;
@@ -878,16 +878,19 @@ function size_the_card_table () {
 	var cardWidth;
 	var spillsBesideButtons;
 	var clearsCornerInFullWidth;
+	var cornerHeight;
 
+	set_phone_scale_for_page_size (pageWidth, steady_window_height ());
 	place_field_below_header ();
+	cornerHeight = leftSidebarHeight * phoneScale;
 	fieldHeight = steady_window_height () - fieldNode.offsetTop;
-	cardWidthFullWidth = Math.min (cardWidthForFieldSize (pageWidth - fieldLeftFullWidth, fieldHeight - leftSidebarHeight, gridHeightInCards),
+	cardWidthFullWidth = Math.min (cardWidthForFieldSize (pageWidth - fieldLeftFullWidth, fieldHeight - cornerHeight, gridHeightInCards),
 			cardWidthForFieldSize (pageWidth - fieldLeftFullWidth, fieldHeight, layoutHeightInCards));
 	cardWidthBesideButtons = cardWidthForFieldSize (pageWidth - fieldLeftBesideButtons, fieldHeight, layoutHeightInCards);
 	cardWidth = cardWidthFullWidth;
 
 	spillsBesideButtons = (layoutWidthInCards * cardWidthBesideButtons > pageWidth - fieldLeftBesideButtons);
-	clearsCornerInFullWidth = (gridHeightInCards * cardWidthFullWidth * 3.5 / 2.5 <= fieldHeight - leftSidebarHeight);
+	clearsCornerInFullWidth = (gridHeightInCards * cardWidthFullWidth * 3.5 / 2.5 <= fieldHeight - cornerHeight);
 
 	if ((cardWidthBesideButtons >= cardWidthFullWidth) && (!((spillsBesideButtons) && (clearsCornerInFullWidth)))) {
 		fieldLeft = fieldLeftBesideButtons;
@@ -897,6 +900,7 @@ function size_the_card_table () {
 	fieldNode.style.left = fieldLeft + 'px';
 	fieldWidth = fieldNode.offsetWidth;
 
+	scale_the_corner (fieldLeft === fieldLeftFullWidth);
 	table.setCardWidth (cardWidth);
 	place_gap_markings ();
 }

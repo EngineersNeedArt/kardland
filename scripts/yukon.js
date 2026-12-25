@@ -46,9 +46,11 @@ var foundationPlaceholderForSuit = ['', 'images/diamondFoundationPlaceholder.svg
 		'images/spadeFoundationPlaceholder.svg'];
 
 // The smallest and largest card widths the table may use (see size_the_card_table ()), and the room
-// kept clear right of the last column, matching the field's margin on the left.
+// kept clear right of the last column, matching the field's margin on the left. Across the full width
+// of a phone held upright the cards may grow larger, until they reach from edge to edge.
 var smallestCardWidth = 48;
 var largestCardWidth = 111;
+var largestCardWidthFullWidth = 132;
 var fieldRightMargin = 16;
 
 // The layout in card widths and card heights. Columns are 1.08 card widths apart. The top row (the
@@ -56,22 +58,46 @@ var fieldRightMargin = 16;
 // pile half a pixel taller for each card in it, and a full foundation of thirteen rises 6 pixels.
 var horizontalSpacing = 1.08;
 var topRowVPosition = 0.06;
-var columnVPosition = topRowVPosition + 1.15;
 var columnVSpread = 0.25;
 var columnVSpreadFaceDown = 0.12;
-var layoutWidthInCards = (6 * horizontalSpacing) + 1.0;
 
 // Room left below the longest column, in card heights, so a squeezed column doesn't touch the
 // bottom of the window.
 var columnBottomMargin = 0.1;
 
-// The cards are sized so the deepest column, the seventh with its six turned-down cards, fits with
-// a whole suit's worth (King to Ace) over them when squeezed as tight as the engine allows
+// The longest column the cards are sized for, in card heights: the seventh, with its six turned-down
+// cards, and a whole suit's worth (King to Ace) over them when squeezed as tight as the engine allows
 // (fiftytwo.SQUEEZED_SPREAD_..._MINIMUM). Columns spread out whenever there's room (see
 // set_column_maximum_extents ()), and a longer one runs on below.
-var layoutHeightInCards = columnVPosition + 1.0 +
+var columnHeightInCards = 1.0 +
 		(6 * columnVSpreadFaceDown * fiftytwo.SQUEEZED_SPREAD_FACE_DOWN_MINIMUM) +
-		(12 * columnVSpread * fiftytwo.SQUEEZED_SPREAD_FACE_UP_MINIMUM) + columnBottomMargin;
+		(12 * columnVSpread * fiftytwo.SQUEEZED_SPREAD_FACE_UP_MINIMUM);
+
+// In the side arrangement, the room between the last column and the foundations, in card widths
+// (wider than the gap between columns, so they don't read as more columns), and the spacing of the
+// foundations' two rows, in card heights.
+var sidePilesGap = 0.2;
+var sidePilesVSpacing = 1.05;
+
+// The two arrangements (see arrangeTable ()): their size in card widths and card heights, and where
+// the columns start. In the top row, the foundations are over the columns. In the side arrangement
+// they are to the right of the columns, two by two, and the columns start at the top: for a short,
+// wide window (a phone on its side), where height is scarce.
+var topRowArrangement = {
+	widthInCards: (6 * horizontalSpacing) + 1.0,
+	heightInCards: topRowVPosition + 1.15 + columnHeightInCards + columnBottomMargin,
+	columnVPosition: topRowVPosition + 1.15
+};
+var sideArrangement = {
+	widthInCards: (6 * horizontalSpacing) + 1.0 + sidePilesGap + horizontalSpacing + 1.0,
+	heightInCards: topRowVPosition + columnHeightInCards + columnBottomMargin,
+	columnVPosition: topRowVPosition
+};
+var arrangement = topRowArrangement;
+
+// The side arrangement is used only when its cards come out this many times larger than the top
+// row's, so a desktop window keeps the familiar top row unless it is very short.
+var sideArrangementCardWidthGain = 1.15;
 
 // Where the field may start: at the window's left edge, with the columns over the logo and buttons
 // in the lower-left corner, or just right of that corner (see size_the_card_table ()).
@@ -79,8 +105,8 @@ var fieldLeftFullWidth = 16;
 var fieldLeftBesideButtons = 160;
 
 // ---------------------------------------------------------------------------------- layoutTable ()
-// Top row: the four foundations, centered over the seven columns (half a column off the columns'
-// grid, since seven less four is odd, as Baker's Dozen does it). There is no stock.
+// The stacks are created once; arrangeTable () places them for the arrangement in use. There is no
+// stock.
 
 function layoutTable () {
 	"use strict";
@@ -88,11 +114,43 @@ function layoutTable () {
 	var i;
 
 	for (suit = 1; suit <= 4; suit += 1) {
-		table.addNewStack (suitNameForSuit[suit], 'FOUNDATION', (1.5 + suit - 1) * horizontalSpacing, topRowVPosition, 0.0, 0.0).setPlaceholderImage (foundationPlaceholderForSuit[suit]);
+		table.addNewStack (suitNameForSuit[suit], 'FOUNDATION', 0.0, 0.0, 0.0, 0.0).setPlaceholderImage (foundationPlaceholderForSuit[suit]);
 	}
 
 	for (i = 0; i < 7; i += 1) {
-		table.addNewStack ('COL' + (i + 1), 'TABLEAU', i * horizontalSpacing, columnVPosition, 0.0, columnVSpread).setPlaceholderImage ('images/yukonColumnPlaceholder.svg').setVSpreadFaceDown (columnVSpreadFaceDown);
+		table.addNewStack ('COL' + (i + 1), 'TABLEAU', 0.0, 0.0, 0.0, columnVSpread).setPlaceholderImage ('images/yukonColumnPlaceholder.svg').setVSpreadFaceDown (columnVSpreadFaceDown);
+	}
+
+	arrangeTable ();
+}
+
+// --------------------------------------------------------------------------------- arrangeTable ()
+// Places the stacks for the current arrangement. In the top row: the four foundations, centered over
+// the seven columns (half a column off the columns' grid, since seven less four is odd, as Baker's
+// Dozen does it). In the side arrangement: the foundations two by two, right of the last column.
+//
+// A stack's position is a public property the engine reads whenever it lays the stack out; the
+// stacks are laid out again by set_column_maximum_extents (), which follows this on every resize.
+
+function arrangeTable () {
+	"use strict";
+	var foundationStacks = table.stacksWithRole ('FOUNDATION');
+	var columnStacks = table.stacksWithRole ('TABLEAU');
+	var i;
+
+	for (i = 0; i < foundationStacks.length; i += 1) {
+		if (arrangement === sideArrangement) {
+			foundationStacks[i].hPosition = (6 * horizontalSpacing) + 1.0 + sidePilesGap + ((i % 2) * horizontalSpacing);
+			foundationStacks[i].vPosition = topRowVPosition + (Math.floor (i / 2) * sidePilesVSpacing);
+		} else {
+			foundationStacks[i].hPosition = (1.5 + i) * horizontalSpacing;
+			foundationStacks[i].vPosition = topRowVPosition;
+		}
+	}
+
+	for (i = 0; i < columnStacks.length; i += 1) {
+		columnStacks[i].hPosition = i * horizontalSpacing;
+		columnStacks[i].vPosition = arrangement.columnVPosition;
 	}
 }
 
@@ -500,14 +558,15 @@ function undo_button_click () {
 }
 
 // ------------------------------------------------------------------------ cardWidthForFieldSize ()
-// The largest card width at which the layout fits a field of this size, within the allowed range.
+// The largest card width at which an arrangement fits a field of this size, from smallestCardWidth
+// to 'largestWidth'.
 
-function cardWidthForFieldSize (width, height) {
-	var widthToFitWidth = (width - fieldRightMargin) / layoutWidthInCards;
-	var widthToFitHeight = (height / layoutHeightInCards) * 2.5 / 3.5;
+function cardWidthForFieldSize (cardArrangement, width, height, largestWidth) {
+	var widthToFitWidth = (width - fieldRightMargin) / cardArrangement.widthInCards;
+	var widthToFitHeight = (height / cardArrangement.heightInCards) * 2.5 / 3.5;
 	var cardWidth = Math.floor (Math.min (widthToFitWidth, widthToFitHeight));
 
-	return Math.max (smallestCardWidth, Math.min (largestCardWidth, cardWidth));
+	return Math.max (smallestCardWidth, Math.min (largestWidth, cardWidth));
 }
 
 // ------------------------------------------------------------------------- steady_window_height ()
@@ -564,31 +623,47 @@ function place_field_below_header () {
 // The cards are sized to fit both the field's width and the window's height. In a tall window (a
 // phone held upright) width is short, so the field takes the full width and the left columns share
 // the lower-left corner with the logo and buttons. Otherwise the field moves right of the corner,
-// whenever that costs the cards nothing, and every column gets the full height (as in Cobweb).
+// whenever that costs the cards nothing, and every column gets the full height (as in Cobweb). In a
+// short, wide window (a phone on its side) the foundations move to the right of the columns, for
+// larger cards.
 
 function size_the_card_table () {
 	var fieldNode = document.getElementById ("field");
 	var pageWidth = document.getElementById ("content").offsetWidth;
+	var fieldLeft = fieldLeftBesideButtons;
 	var fieldHeight;
 	var cardWidthFullWidth;
-	var cardWidthBesideButtons;
-	var fieldLeft = fieldLeftFullWidth;
 	var cardWidth;
+	var cardWidthSide;
 
+	set_phone_scale_for_page_size (pageWidth, steady_window_height ());
 	place_field_below_header ();
 	fieldHeight = steady_window_height () - fieldNode.offsetTop;
-	cardWidthFullWidth = cardWidthForFieldSize (pageWidth - fieldLeftFullWidth, fieldHeight);
-	cardWidthBesideButtons = cardWidthForFieldSize (pageWidth - fieldLeftBesideButtons, fieldHeight);
-	cardWidth = cardWidthFullWidth;
+	arrangement = topRowArrangement;
+	cardWidthFullWidth = cardWidthForFieldSize (topRowArrangement, pageWidth - fieldLeftFullWidth, fieldHeight, largestCardWidth);
+	cardWidth = cardWidthForFieldSize (topRowArrangement, pageWidth - fieldLeftBesideButtons, fieldHeight, largestCardWidth);
 
-	if (cardWidthBesideButtons >= cardWidthFullWidth) {
+	if (cardWidth < cardWidthFullWidth) {
+		// Only now may the cards pass the usual limit: allowed to when choosing, they would pull the
+		// field over the corner in a desktop window too.
+		fieldLeft = fieldLeftFullWidth;
+		cardWidth = cardWidthForFieldSize (topRowArrangement, pageWidth - fieldLeftFullWidth, fieldHeight, largestCardWidthFullWidth);
+	}
+
+	cardWidthSide = cardWidthForFieldSize (sideArrangement, pageWidth - fieldLeftBesideButtons, fieldHeight, largestCardWidth);
+	if (cardWidthSide >= cardWidth * sideArrangementCardWidthGain) {
+		arrangement = sideArrangement;
 		fieldLeft = fieldLeftBesideButtons;
-		cardWidth = cardWidthBesideButtons;
+		cardWidth = cardWidthSide;
 	}
 
 	fieldNode.style.left = fieldLeft + 'px';
 	fieldWidth = fieldNode.offsetWidth;
 
+	// Before the columns are given their room: some of them stop at the buttons.
+	scale_the_corner (fieldLeft === fieldLeftFullWidth);
+
+	arrangeTable ();
 	table.setCardWidth (cardWidth);
 	set_column_maximum_extents ();
 }
@@ -615,12 +690,20 @@ function set_column_maximum_extents () {
 	var i;
 
 	for (i = 0; i < columnStacks.length; i += 1) {
-		extent = (fieldHeight / cardHeight) - columnVPosition - columnBottomMargin;
+		extent = (fieldHeight / cardHeight) - arrangement.columnVPosition - columnBottomMargin;
 		columnLeft = fieldBounds.left + (columnStacks[i].hPosition * cardWidth);
 		if (columnLeft < buttonsRight) {
-			extent = ((newButtonBounds.top - fieldBounds.top) / cardHeight) + 0.5 - columnVPosition;
+			extent = ((newButtonBounds.top - fieldBounds.top) / cardHeight) + 0.5 - arrangement.columnVPosition;
 		}
 		columnStacks[i].setMaximumVExtent (extent);
+	}
+
+	// The foundations have no maximum, but are laid out again the same way, to their new places (the
+	// arrangement can change without the cards changing size).
+	for (i = 0; i < table.stacks.length; i += 1) {
+		if (table.stacks[i].role !== 'TABLEAU') {
+			table.stacks[i].setMaximumVExtent (0);
+		}
 	}
 }
 

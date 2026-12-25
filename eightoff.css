@@ -41,13 +41,12 @@ a:visited
    run behind the buttons until only half its top card shows (see set_column_maximum_extents () in
    eightoff.js). Only the sidebar's contents take the mouse, so an empty patch of the corner doesn't
    hide the field. */
+/* The sizes and places of everything in the corner are in phone.css. */
 #leftsidebar
 {
 	position: absolute;
 	left: 0;
 	bottom: 0;
-	width: 160px;
-	height: 224px;
 	pointer-events: none;
 /*	border: 1px solid white;*/
 }
@@ -66,8 +65,6 @@ a:visited
 #logo
 {
 	position: absolute;
-	left: 16px;
-	bottom: 116px;
 	margin: 0;
 }
 
@@ -82,7 +79,6 @@ a:visited
 #info_scroll
 {
 	position: absolute;
-	left: 160px;
 	bottom: 0;
 }
 

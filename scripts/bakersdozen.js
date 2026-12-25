@@ -41,9 +41,11 @@ var foundationPlaceholderForSuit = ['', 'images/diamondFoundationPlaceholder.svg
 		'images/spadeFoundationPlaceholder.svg'];
 
 // The smallest and largest card widths the table may use (see size_the_card_table ()), and the room
-// kept clear right of the last column, matching the field's margin on the left.
+// kept clear right of the last column, matching the field's margin on the left. Across the full width
+// of a phone held upright the cards may grow larger, until they reach from edge to edge.
 var smallestCardWidth = 48;
 var largestCardWidth = 111;
+var largestCardWidthFullWidth = 132;
 var fieldRightMargin = 16;
 
 // The layout in card widths and card heights. Columns are 1.08 card widths apart. The top row (the
@@ -481,15 +483,15 @@ function undo_button_click () {
 }
 
 // ----------------------------------------------------------------------- cardWidthForFieldSize ()
-// The largest card width at which an arrangement fits a field of this size, no larger than the
-// largest allowed. Not held to the smallest allowed: size_the_card_table () compares arrangements
+// The largest card width at which an arrangement fits a field of this size, no larger than
+// 'largestWidth'. Not held to the smallest allowed: size_the_card_table () compares arrangements
 // by this, and one that fits only with cards too small to play must lose to one that fits better.
 
-function cardWidthForFieldSize (layout, width, height) {
+function cardWidthForFieldSize (layout, width, height, largestWidth) {
 	var widthToFitWidth = (width - fieldRightMargin) / layout.widthInCards;
 	var widthToFitHeight = (height / layout.heightInCards) * 2.5 / 3.5;
 
-	return Math.min (largestCardWidth, Math.floor (Math.min (widthToFitWidth, widthToFitHeight)));
+	return Math.min (largestWidth, Math.floor (Math.min (widthToFitWidth, widthToFitHeight)));
 }
 
 // ------------------------------------------------------------------------- steady_window_height ()
@@ -565,19 +567,27 @@ function size_the_card_table () {
 	var cardWidth;
 	var i;
 
+	set_phone_scale_for_page_size (pageWidth, steady_window_height ());
 	place_field_below_header ();
 	fieldHeight = steady_window_height () - fieldNode.offsetTop;
 
 	for (i = 0; i < choices.length; i += 1) {
-		cardWidth = cardWidthForFieldSize (choices[i].layout, pageWidth - choices[i].fieldLeft, fieldHeight);
+		cardWidth = cardWidthForFieldSize (choices[i].layout, pageWidth - choices[i].fieldLeft, fieldHeight, largestCardWidth);
 		if ((best === null) || (cardWidth > bestCardWidth)) {
 			best = choices[i];
 			bestCardWidth = cardWidth;
 		}
 	}
 
+	if (best.fieldLeft === fieldLeftFullWidth) {
+		// Only now may the cards pass the usual limit: allowed to when choosing, they would pull the
+		// field over the corner in a desktop window too.
+		bestCardWidth = cardWidthForFieldSize (best.layout, pageWidth - fieldLeftFullWidth, fieldHeight, largestCardWidthFullWidth);
+	}
+
 	fieldNode.style.left = best.fieldLeft + 'px';
 	fieldWidth = fieldNode.offsetWidth;
+	scale_the_corner (best.fieldLeft === fieldLeftFullWidth);
 
 	arrangement = best.layout;
 	arrangeTable ();

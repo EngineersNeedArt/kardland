@@ -41,45 +41,19 @@ a:visited
    run behind the buttons until only half its top card shows (see set_column_maximum_extents () in
    klondike.js). Only the sidebar's contents take the mouse, so an empty patch of the corner doesn't
    hide the field. */
-/* Everything in the corner is sized by --corner-scale, 1 unless scale_the_corner () in klondike.js
-   says otherwise (up to 2 on a phone held upright, where the browser shrinks the page most). */
-#content
-{
-	--corner-scale: 1;
-}
-
+/* The sizes and places of everything in the corner are in phone.css. */
 #leftsidebar
 {
 	position: absolute;
 	left: 0;
 	bottom: 0;
-	width: calc(160px * var(--corner-scale));
-	height: calc(224px * var(--corner-scale));
 	pointer-events: none;
 /*	border: 1px solid white;*/
 }
 
-/* The look is .pillbutton's, in kardland.css; its sizes are repeated here to be scaled. */
 #new_button, #undo_button
 {
-	position: absolute;
-	left: calc(26px * var(--corner-scale));
-	width: calc(92px * var(--corner-scale));
-	padding: calc(6px * var(--corner-scale));
-	border-width: calc(3px * var(--corner-scale));
-	border-radius: calc(6px * var(--corner-scale));
-	font-size: calc(15px * var(--corner-scale));
 	z-index: 500;
-}
-
-#new_button
-{
-	bottom: calc(72px * var(--corner-scale));
-}
-
-#undo_button
-{
-	bottom: calc(24px * var(--corner-scale));
 }
 
 #leftsidebar a, #leftsidebar span, #leftsidebar img
@@ -91,10 +65,6 @@ a:visited
 #logo
 {
 	position: absolute;
-	left: calc(16px * var(--corner-scale));
-	bottom: calc(116px * var(--corner-scale));
-	width: calc(128px * var(--corner-scale));
-	height: calc(96px * var(--corner-scale));
 	margin: 0;
 }
 
@@ -109,9 +79,7 @@ a:visited
 #info_scroll
 {
 	position: absolute;
-	left: calc(160px * var(--corner-scale));
 	bottom: 0;
-	width: calc(100px * var(--corner-scale));
 }
 
 /* Narrow strip along top of screen that includes login information */

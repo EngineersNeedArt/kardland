@@ -510,6 +510,25 @@ function steady_window_height () {
 	return probe.offsetHeight;
 }
 
+// --------------------------------------------------------------------- place_field_below_header ()
+// The field starts below the header's line of text ("Enjoy this ad-free game? ..."). That is 32
+// pixels down (the field's top in cobweb.css) while the line fits on one line, but in a narrow
+// window it wraps onto two or more and runs down past the header, where it would overlap the top
+// row. The header is at the top of the page, so the line's bottom within it is its distance from
+// the top; its own padding keeps it a few pixels clear of the cards.
+
+function place_field_below_header () {
+	var fieldNode = document.getElementById ("field");
+	var headerText = document.querySelector ("#header .buy_me_a_coffee");
+	var fieldTop = 32;
+
+	fieldNode.style.top = '';
+	if (headerText) {
+		fieldTop = Math.max (fieldNode.offsetTop, headerText.offsetTop + headerText.offsetHeight);
+	}
+	fieldNode.style.top = fieldTop + 'px';
+}
+
 // -------------------------------------------------------------------------- size_the_card_table ()
 // Ten columns make the widest table in Kardland, and the columns grow long, so the cards are sized
 // to fit both the field's width and the window's height. (An experiment: the other games choose
@@ -524,11 +543,18 @@ function steady_window_height () {
 function size_the_card_table () {
 	var fieldNode = document.getElementById ("field");
 	var pageWidth = document.getElementById ("content").offsetWidth;
-	var fieldHeight = steady_window_height () - fieldNode.offsetTop;
-	var cardWidthFullWidth = cardWidthForFieldSize (pageWidth - fieldLeftFullWidth, fieldHeight);
-	var cardWidthBesideButtons = cardWidthForFieldSize (pageWidth - fieldLeftBesideButtons, fieldHeight);
+	var fieldHeight;
+	var cardWidthFullWidth;
+	var cardWidthBesideButtons;
 	var fieldLeft = fieldLeftFullWidth;
-	var cardWidth = cardWidthFullWidth;
+	var cardWidth;
+
+	set_phone_scale_for_page_size (pageWidth, steady_window_height ());
+	place_field_below_header ();
+	fieldHeight = steady_window_height () - fieldNode.offsetTop;
+	cardWidthFullWidth = cardWidthForFieldSize (pageWidth - fieldLeftFullWidth, fieldHeight);
+	cardWidthBesideButtons = cardWidthForFieldSize (pageWidth - fieldLeftBesideButtons, fieldHeight);
+	cardWidth = cardWidthFullWidth;
 
 	if (cardWidthBesideButtons >= cardWidthFullWidth) {
 		fieldLeft = fieldLeftBesideButtons;
@@ -538,6 +564,7 @@ function size_the_card_table () {
 	fieldNode.style.left = fieldLeft + 'px';
 	fieldWidth = fieldNode.offsetWidth;
 
+	scale_the_corner (fieldLeft === fieldLeftFullWidth);
 	table.setCardWidth (cardWidth);
 	set_column_maximum_extents ();
 }

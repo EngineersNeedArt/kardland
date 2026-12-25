@@ -592,6 +592,7 @@ function size_the_card_table () {
 	var fieldLeft = fieldLeftFullWidth;
 	var cardWidth;
 
+	set_phone_scale_for_page_size (pageWidth, steady_window_height ());
 	place_field_below_header ();
 	fieldHeight = steady_window_height () - fieldNode.offsetTop;
 	cardWidthFullWidth = cardWidthForFieldSize (pageWidth - fieldLeftFullWidth, fieldHeight);
@@ -606,6 +607,7 @@ function size_the_card_table () {
 	fieldNode.style.left = fieldLeft + 'px';
 	fieldWidth = fieldNode.offsetWidth;
 
+	scale_the_corner (fieldLeft === fieldLeftFullWidth);
 	table.setCardWidth (cardWidth);
 	set_column_maximum_extents ();
 }

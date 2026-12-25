@@ -1,0 +1,106 @@
+/* The corner (logo, New Game, Undo, Info Scroll), the ko-fi line and the dialogs, sized to be read
+   and tapped on a phone held upright. Shared by the games with the logo and buttons in the lower-left
+   corner; loaded after the game's own style sheet, which says how the corner behaves.
+
+   These pages have no viewport <meta> tag, so a phone lays them out about 980 pixels wide and shrinks
+   them to fit: to well under half size upright. scripts/phone.js sets the two scales below (up to 2)
+   to make up for it. Everywhere else they are 1, and everything has its usual size. */
+
+:root
+{
+	--phone-scale: 1;		/* the ko-fi line and the dialogs */
+	--corner-scale: 1;		/* the corner: the same, but only when the cards take the full width */
+}
+
+/* ---- The corner ---- */
+
+#leftsidebar
+{
+	width: calc(160px * var(--corner-scale));
+	height: calc(224px * var(--corner-scale));
+}
+
+/* The look is .pillbutton's, in kardland.css; its sizes are repeated here to be scaled. */
+#new_button, #undo_button
+{
+	position: absolute;
+	left: calc(26px * var(--corner-scale));
+	width: calc(92px * var(--corner-scale));
+	padding: calc(6px * var(--corner-scale));
+	border-width: calc(3px * var(--corner-scale));
+	border-radius: calc(6px * var(--corner-scale));
+	font-size: calc(15px * var(--corner-scale));
+}
+
+#new_button
+{
+	bottom: calc(72px * var(--corner-scale));
+}
+
+#undo_button
+{
+	bottom: calc(24px * var(--corner-scale));
+}
+
+/* Just above the New Game button. */
+#logo
+{
+	left: calc(16px * var(--corner-scale));
+	bottom: calc(116px * var(--corner-scale));
+	width: calc(128px * var(--corner-scale));
+	height: calc(96px * var(--corner-scale));
+}
+
+/* Just right of the buttons. */
+#info_scroll
+{
+	left: calc(160px * var(--corner-scale));
+	width: calc(100px * var(--corner-scale));
+}
+
+/* ---- The ko-fi line ---- (the field starts below it: place_field_below_header ()) */
+
+#header .buy_me_a_coffee
+{
+	font-size: calc(15px * var(--phone-scale));
+}
+
+/* ---- The dialogs ---- Only upright, by the class phone.js sets: the widths are written in the
+   pages, hence !important, and differ a little from game to game. */
+
+.phone_upright .modal-content
+{
+	width: min(860px, calc(480px * var(--phone-scale))) !important;
+	font-size: calc(16px * var(--phone-scale));		/* the height of the blank lines */
+}
+
+.phone_upright .modal-content img
+{
+	width: calc(200px * var(--phone-scale));
+}
+
+.phone_upright .modal_header
+{
+	font-size: calc(20px * var(--phone-scale));
+}
+
+.phone_upright .modal_text
+{
+	font-size: calc(14px * var(--phone-scale));
+}
+
+/* Room around the close box, so a finger can find it. */
+.phone_upright .close_modal
+{
+	font-size: calc(24px * var(--phone-scale));
+	padding: 0 calc(8px * var(--phone-scale));
+}
+
+.phone_upright .modal .pillbutton
+{
+	width: calc(110px * var(--phone-scale)) !important;
+	padding: calc(6px * var(--phone-scale));
+	border-width: calc(3px * var(--phone-scale));
+	border-radius: calc(6px * var(--phone-scale));
+	font-size: calc(15px * var(--phone-scale));
+}
