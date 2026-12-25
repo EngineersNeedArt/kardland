@@ -289,8 +289,6 @@ clicks. Any test move counts a game played, so note the `KARDLAND0_*` stats befo
 restore them after. The browser may keep serving a cached CSS or JS file after an edit: fetch it
 with `{cache: 'reload'}` and reload the page.
 
-Known, harmless: the drag shadow covers only one card when dragging several.
-
 Input is **Pointer Events**, so mouse, touch and pen share one code path: a card has
 `touch-action: none` (a touch drags it rather than scrolling the page), the drag follows one
 pointer (a second finger is ignored), and `pointercancel` sends the cards back. Mobile browsers

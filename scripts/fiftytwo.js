@@ -3093,7 +3093,7 @@ fiftytwo.Table.prototype._pointerMoved = function (event)
 			minX = cardRect.left;
 			minY = cardRect.top;
 			maxX = cardRect.left + cardWidth;
-			minY = cardRect.top + cardHeight;
+			maxY = cardRect.top + cardHeight;
 		}
 		
 		if (cardRect.left < minX)
